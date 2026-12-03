@@ -26,3 +26,4 @@ Python 3.13 · ffmpeg 9.0.2 · Node 24 · git 2.56 · gh 없음 · Claude Code C
 - 2026-12-04 T0015: 부업 인터뷰 상위편 2/5편(oqnDkP1FEg8·FfWQMdOH5LY) 비교 → research/findings/2026-12-04_side-hustle-top5-compare.md. compare.py 자막 지표 추가. 화자별 자막 색(출연자 흰/진행자 노랑) 발견, subs.py 는 흰색만 → T0025. 나머지 3편 yt-dlp 봇 차단 → T0026 blocked(정책상 6시간 대기 후 재시도, 쿠키 우회 금지).
 - 2026-12-04 T0020: 유튜브 차단(YT_BLOCKED 03:14, 6시간 대기) 중이라 측정 못 함 → todo 유지(09:14 이후 재시도). 대신 T0018: engine/question_chapters.py(질문 챕터 자막 TY-002 v0.1) 구현, 김작가 실측 질문 자막 7개 대비 재현율 6/7·정밀도 6/7(±5s), tests/test_question_chapters.py. 같은 영상으로 규칙을 맞춰 과적합 가능 → 다른 채널 재검증 필요.
 T0020 03:31 YT_BLOCKED 6시간 대기 중, 측정 못함(blocked). 09:14 이후 재시도
+- 2026-12-04 T0021(1차): AI윙스랩 로컬 편집본 2편 진단 → research/findings/2026-12-04_own-channel-diagnosis.md. 외주본 음량 -27.3 LUFS(레퍼런스보다 9~13 LU 작음), P2 편집점 소리 급상승 4.0/분·아이콘 슬라이드 정지 7.7s·문장 안 쉼 11.1/분. analyze/evidence.py 추가. 후속 T0029~T0031. 다른 3채널은 YT 차단으로 미진단.
