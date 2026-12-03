@@ -424,17 +424,18 @@
   "status": "in_progress",
   "created": "2026-12-04T03:02:53",
   "started": "2026-12-04T03:32:03",
-  "updated": "2026-12-04T05:22:11",
+  "updated": "2026-12-04T05:26:11",
   "attempts": 0,
-  "progress": "3차: 코딩하는 과일장수 로컬 최종 합본 3편(윙스_1204m·1205m·1206m) 전 구간 측정+plan json 대조. F-1 hook 첫 8.2/8.7s 정지 슬라이드, F-2 질문 카드 뒤 1.4s 무음 6곳, F-3 반복 발화 미제거, F-4 소리 급상승 7~12건, F-5 LRA 6.7~8.2. 잘 된 점: 문장 안 무음 1.2~5.6/분, 질문 카드 3~5s(W-1 참고안). subs.py 는 색상자 자막 놓침(plan 커버율 98~99%). 통합 우선순위표 갱신",
+  "progress": "4차: YT 차단 중이라 AI롱폼(lyfd5kOC1GY·xfSYy9MyHfw)·AI윙스스쿨(NMdI0vUGIXc·0rFb0zlLW4E) 첫 120s 를 Gemini 로 1차 진단(추정). 상위편은 첫 2초 결과물/수익 화면·정지 없음 → F-1·W-1 방향과 일치(G-1). AI롱폼은 화면녹화 강의 형식이라 W-1 적용 가설 보류(L-0). Gemini 가 구간 밖 시각 지어냄 3/4편",
   "done_steps": [],
   "outputs": [
    "research/findings/2026-12-04_own-channel-diagnosis.md",
    "analyze/evidence.py",
-   "tests/test_evidence.py"
+   "tests/test_evidence.py",
+   "research/prompts/gemini_hook120.txt"
   ],
   "blocked_reason": "",
-  "next": "09:13 YT 차단 해제 후 AI윙스스쿨·AI롱폼연구소 업로드본 각 2~3편 측정(T0020 과 함께) → 4채널 완료 후 needs_review; 후속 T0034(hook 정지)·T0035(질문 카드 무음)·T0032·T0033"
+  "next": "09:13 이후 4편 다운로드(scripts/measure_refs.sh, 3편씩) → vlab all → 첫 10초 정지·카드 길이·급상승·쉼·LUFS 로 확정 → needs_review. L-0(롱폼이 윙스랩과 같은 방식인 범위) 사용자 확인"
  },
  {
   "id": "T0022",
@@ -700,6 +701,25 @@
   "created": "2026-12-04T05:22:03",
   "started": null,
   "updated": "2026-12-04T05:22:03",
+  "attempts": 0,
+  "progress": "",
+  "done_steps": [],
+  "outputs": [],
+  "blocked_reason": "",
+  "next": ""
+ },
+ {
+  "id": "T0036",
+  "title": "gemini_video.py 구간 밖 시각 검출: --start/--end 지정 시 결과 시각이 범위 밖이면 경고·플래그",
+  "goal": "T0021 4차에서 0~120s 요청에 144~199s 시각을 적은 응답 3/4편. 지어낸 시각을 근거로 쓰는 사고 방지",
+  "done_when": "범위 밖 시각을 result 에 out_of_range 목록으로 기록 + tests 에 합성 JSON 테스트",
+  "priority": 3,
+  "agent": "engine-developer",
+  "related": "",
+  "status": "todo",
+  "created": "2026-12-04T05:26:11",
+  "started": null,
+  "updated": "2026-12-04T05:26:11",
   "attempts": 0,
   "progress": "",
   "done_steps": [],

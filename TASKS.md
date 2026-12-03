@@ -22,7 +22,8 @@
 | T0035 | 2 | todo | 과일장수 질문 카드 길이 = 질문 음성+0.3s, 반복 질문 발화 자르기 | cut-editor |  |  |
 | T0013 | 3 | todo | 마스터링 기준 재검토 (−16.2 LUFS, −2.7 dBTP) | audio-mixer |  |  |
 | T0031 | 3 | todo | P2 아이콘 슬라이드 정지 줄이기: 요소를 말 단어 시점에 순차 등장 | motion-camera |  |  |
-| T0021 | 1 | in_progress | 운영 채널 편집 진단 리포트 (레퍼런스 대비 차이와 개선안) | viewer-psychology | 3차: 코딩하는 과일장수 로컬 최종 합본 3편(윙스_1204m·1205m·1206m) 전 구간 측정+plan json 대조. F-1 hook 첫 | 09:13 YT 차단 해제 후 AI윙스스쿨·AI롱폼연구소 업로드본 각 2~3편 측정(T0020 과 함께) → |
+| T0036 | 3 | todo | gemini_video.py 구간 밖 시각 검출: --start/--end 지정 시 결과 시각이 범위 밖이면 경고·플래그 | engine-developer |  |  |
+| T0021 | 1 | in_progress | 운영 채널 편집 진단 리포트 (레퍼런스 대비 차이와 개선안) | viewer-psychology | 4차: YT 차단 중이라 AI롱폼(lyfd5kOC1GY·xfSYy9MyHfw)·AI윙스스쿨(NMdI0vUGIXc·0rFb0zlLW4E) 첫 12 | 09:13 이후 4편 다운로드(scripts/measure_refs.sh, 3편씩) → vlab all →  |
 | T0030 | 2 | in_progress | OZ 외주 편집본 음량 정규화 기준 적용 (-27.3 -> -16 LUFS) | audio-mixer | engine/loudness.py(자동 이득 2단 측정)+presets/audio/mixed-loudness-16.json+tests/test_ | 느린 이득(dynaudnorm 큰 창 또는 loudnorm 동적)+리미터 천장 0.80~0.84 로 재시험해 |
 | T0020 | 1 | blocked | 운영 4채널 기준선 측정 (AI윙스랩·코딩하는 과일장수·AI롱폼연구소·AI윙스스쿨) | frame-analyst | 03:31 재확인: YT_BLOCKED 6시간 안 지남(09:14 이후). 다운로드 시도 안 함, 8편 미측정 | 막힘: YouTube 봇 차단 대기(09:14 이후 재시도) 또는 사용자가 영상을 lab-work/refs/ 에 직접 배치 |
 | T0028 | 1 | blocked | 편집 Claude 연결: 연구 결과를 편집 스킬로 배포 | engine-developer | AI윙스랩·AI롱폼연구소는 같은 편집 방식(사용자 2026-12-04). 편집 프로젝트 위치·렌더 도구는 아직 미확인 | 막힘: 사용자 확인 필요: 다른 PC에서 인터뷰 편집에 쓰는 프로젝트 폴더/스킬 이름과 렌더 방식. .claude/skills 작성은 대화 세션에서 |
