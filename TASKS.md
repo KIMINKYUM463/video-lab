@@ -6,6 +6,7 @@
 |---|---|---|---|---|---|---|
 | T0020 | 1 | todo | 운영 4채널 기준선 측정 (AI윙스랩·코딩하는 과일장수·AI롱폼연구소·AI윙스스쿨) | frame-analyst |  | 유튜브 봇 확인 차단 중(automation/state/YT_BLOCKED 기록 시각 + 6시간 후 재시도) |
 | T0021 | 1 | todo | 운영 채널 편집 진단 리포트 (레퍼런스 대비 차이와 개선안) | viewer-psychology |  |  |
+| T0027 | 1 | todo | 자막 문구 결합: subs.py 구간 + Gemini 문구 짝짓기 | engine-developer |  |  |
 | T0002 | 2 | todo | 정보형 대형 채널 레퍼런스 후보 10편 선정 | reference-researcher | 후보 64편(research/references/side_hustle_interview_candidates.md). 상위 5편은 대화 세션이 s | N잡연구소 채널 확인(사용자), 다음 측정 묶음 선정 |
 | T0003 | 2 | todo | 장면 전환 vs 자막/요소 교체 구분 | engine-developer |  |  |
 | T0005 | 2 | todo | 정지 화면 구간 분포 비교 (H2) | frame-analyst | EO 시각 변화 간격 p90 5.5s/정지 최장 8s, 우리 p90 23s/13.3s. 인터뷰라 직접 비교 한계 | 설명형 레퍼런스 측정 |

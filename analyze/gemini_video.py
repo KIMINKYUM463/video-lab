@@ -1,0 +1,87 @@
+"""Gemini 로 유튜브 영상을 다운로드 없이 분석 (공식 YouTube URL 입력).
+
+python analyze/gemini_video.py <영상ID 또는 URL> [--model gemini-flash-latest] [--fps 1] [--res low]
+→ ../lab-work/<영상ID>/gemini.json (원문 응답 + 사용 토큰)
+
+역할 분담 (CLAUDE.md): Gemini 는 '내용·구성·자막 문구·편집 의도 가설'용. 초당 약 1장만 보므로
+프레임 단위 시각·픽셀·음량 수치는 vlab/subs 측정값을 쓰고, Gemini 수치는 '추정'으로만 기록한다.
+키: lab/.env 의 GEMINI_API_KEY (git 제외). 유료 API — 호출마다 usage 를 logs/gemini_usage.jsonl 에 남긴다.
+"""
+import argparse, datetime as dt, json, os, re, sys, time, urllib.request, urllib.error
+from pathlib import Path
+
+LAB = Path(__file__).resolve().parents[1]
+WORK = Path(os.environ.get("VLAB_WORK", LAB.parent / "lab-work"))
+
+PROMPT = """너는 유튜브 인터뷰·정보 영상의 편집을 역설계하는 분석가다. 영상 전체를 보고 아래 JSON 만 출력하라 (설명 문장 금지).
+시각은 영상 시작 기준 초(숫자). 확실하지 않으면 confidence 를 low 로 두고, 보지 못한 것은 지어내지 마라.
+{
+ "format": "인터뷰(진행자+게스트)|1인 인터뷰|강의|기타",
+ "people": [{"role":"진행자|게스트|기타","on_screen_name_caption":"화면에 뜬 이름표 문구 또는 null"}],
+ "hook_first_30s": {"what_happens":"...", "captions_shown":["..."], "techniques":["..."]},
+ "sections": [{"t0":0,"t1":0,"topic":"...","how_marked":"질문자막|타이틀카드|없음|기타"}],
+ "captions": {
+   "dialogue_subtitles": "모든 발화|일부|없음",
+   "dialogue_style": "글꼴 굵기·색·테두리·위치를 말로 묘사",
+   "special_captions": [{"t":0,"type":"질문|후킹|강조|상황설명|이름표|홍보|기타","text":"화면 문구 그대로","confidence":"high|medium|low"}]
+ },
+ "broll_and_graphics": [{"t0":0,"t1":0,"what":"...","purpose_guess":"..."}],
+ "camera": {"angles":"사용된 앵글 종류","switch_pattern":"화자 전환 시 앵글 전환 방식 묘사"},
+ "sound": {"bgm":"있음/없음/구간","sfx_examples":[{"t":0,"what":"..."}]},
+ "editing_notes": ["눈에 띄는 편집 기법과 그렇게 했을 이유(가설)"],
+ "things_not_determinable": ["이 방식으로 판단할 수 없었던 것"]
+}"""
+
+
+def key():
+    for l in (LAB / ".env").read_text(encoding="utf-8").splitlines():
+        if l.startswith("GEMINI_API_KEY="):
+            return l.split("=", 1)[1].strip()
+    sys.exit("lab/.env 에 GEMINI_API_KEY 없음")
+
+
+def run(vid, model="gemini-flash-latest", fps=1.0, res="low", prompt=PROMPT, tries=3):
+    vid = re.sub(r".*(?:v=|youtu\.be/)", "", vid)[:11]
+    url = f"https://www.youtube.com/watch?v={vid}"
+    body = {"contents": [{"parts": [{"file_data": {"file_uri": url}, "video_metadata": {"fps": fps}}, {"text": prompt}]}],
+            "generationConfig": {"responseMimeType": "application/json", "temperature": 0.2,
+                                 "mediaResolution": {"low": "MEDIA_RESOLUTION_LOW", "medium": "MEDIA_RESOLUTION_MEDIUM"}[res]}}
+    req = urllib.request.Request(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+                                 data=json.dumps(body).encode(), headers={"x-goog-api-key": key(), "Content-Type": "application/json"})
+    for i in range(tries):
+        t0 = time.time()
+        try:
+            r = json.load(urllib.request.urlopen(req, timeout=900))
+            break
+        except urllib.error.HTTPError as e:
+            msg = e.read().decode("utf-8", "replace")[:500]
+            if e.code in (429, 500, 503) and i < tries - 1:  # 한도·일시 오류만 재시도
+                time.sleep(30 * (i + 1)); continue
+            sys.exit(f"Gemini HTTP {e.code}: {msg}")
+    text = "".join(p.get("text", "") for p in r["candidates"][0]["content"]["parts"])
+    try:
+        parsed = json.loads(text)
+    except Exception:
+        parsed = None
+    usage = r.get("usageMetadata", {})
+    rec = {"video": vid, "model": model, "fps": fps, "media_resolution": res, "seconds": round(time.time() - t0, 1),
+           "usage": usage, "at": dt.datetime.now().isoformat(timespec="seconds")}
+    d = WORK / vid
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "gemini.json").write_text(json.dumps({**rec, "result": parsed, "raw": None if parsed else text},
+                                              ensure_ascii=False, indent=1), encoding="utf-8")
+    (LAB / "logs").mkdir(exist_ok=True)
+    with open(LAB / "logs" / "gemini_usage.jsonl", "a", encoding="utf-8") as f:
+        f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+    return rec, parsed
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
+    ap = argparse.ArgumentParser()
+    ap.add_argument("video"); ap.add_argument("--model", default="gemini-flash-latest")
+    ap.add_argument("--fps", type=float, default=1.0); ap.add_argument("--res", default="low", choices=["low", "medium"])
+    a = ap.parse_args()
+    rec, parsed = run(a.video, a.model, a.fps, a.res)
+    print(json.dumps({k: rec[k] for k in ("video", "model", "seconds", "usage")}, ensure_ascii=False))
+    print("JSON 파싱", "성공" if parsed else "실패 — gemini.json 의 raw 확인")

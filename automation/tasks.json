@@ -522,5 +522,24 @@
   "outputs": [],
   "blocked_reason": "YouTube 봇 확인 차단(2026-12-04 03:0x). REFERENCE_POLICY: 쿠키·프록시 우회 금지, 6시간 이상 대기 후 scripts/measure_refs.sh 로 재시도(YT_BLOCKED 기록함). 또는 사용자가 파일을 ../lab-work/refs/ 에 직접 넣기",
   "next": "2026-12-04 09:10 이후 scripts/measure_refs.sh B0a5ak9dxaU Zb5vC6OAMCk mtt8jIsIdQg"
+ },
+ {
+  "id": "T0027",
+  "title": "자막 문구 결합: subs.py 구간 + Gemini 문구 짝짓기",
+  "goal": "측정 시각·위치는 subs.py, 문구는 Gemini 로 채운 자막 타임라인 생성",
+  "done_when": "김작가 5iV7NuZBBoA 질문 자막 7개 중 6개 이상이 측정 시각 + 맞는 문구로 짝지어짐, 테스트 포함",
+  "priority": 1,
+  "agent": "engine-developer",
+  "related": "",
+  "status": "todo",
+  "created": "2026-12-04T03:19:39",
+  "started": null,
+  "updated": "2026-12-04T03:19:39",
+  "attempts": 0,
+  "progress": "",
+  "done_steps": [],
+  "outputs": [],
+  "blocked_reason": "",
+  "next": ""
  }
 ]

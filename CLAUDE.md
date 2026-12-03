@@ -53,6 +53,11 @@
 - 기술 DB 상태는 증거가 있어야 올라간다 (`lab.py tech-check` 가 강제: 구현 완료=코드, 검수 완료=코드+테스트+검수 리포트).
 - 원본 영상은 읽기만. 출력은 `../lab-work/` 또는 각 엔진의 out/.
 
+## Gemini 영상 분석 사용 규칙 (사용자 승인 2026-12-04, 키: lab/.env, git 제외)
+- `python analyze/gemini_video.py <영상ID>` — 다운로드 없이 유튜브 URL로 분석. 호출마다 logs/gemini_usage.jsonl 에 토큰 기록.
+- 검증 결과(research/findings/2026-12-04_gemini-accuracy.md): 자막 **문구**·내용·구성은 잘 읽지만 **시각·스타일은 자주 틀린다**. 수치는 vlab/subs 측정값만 쓴다.
+- 같은 영상을 반복 호출하지 않는다 (lab-work/<ID>/gemini.json 있으면 재사용).
+
 ## 승인 없이 하지 않는 것 (원문 §60)
 유료 API·외부 서비스 가입·계정/인증 변경·중요 파일 삭제·보안 설정 변경·민감정보 외부 전송·검증 안 된 코드의 안정 버전 반영·GitHub 원격 push.
 이런 일이 필요하면 과제를 `blocked` 로 두고 `blocked_reason` 에 무엇을 승인받아야 하는지 쓴다.
