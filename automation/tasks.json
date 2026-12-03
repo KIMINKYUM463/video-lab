@@ -421,12 +421,12 @@
   "priority": 1,
   "agent": "viewer-psychology",
   "related": "",
-  "status": "in_progress",
+  "status": "blocked",
   "created": "2026-12-04T03:02:53",
   "started": "2026-12-04T03:32:03",
-  "updated": "2026-12-04T06:30:43",
+  "updated": "2026-12-04T06:33:47",
   "attempts": 0,
-  "progress": "8차(06:30): YT_BLOCKED(03:13) 6시간 미경과로 4편 다운로드·vlab 측정 불가. 로컬 lab-work 에는 4편 gemini_0-120 만 있음 확인. 진행 없음",
+  "progress": "9차(06:33): YT_BLOCKED 미경과 재확인, refs 에 4편 없음. 진행 없음",
   "done_steps": [],
   "outputs": [
    "research/findings/2026-12-04_own-channel-diagnosis.md",
@@ -438,8 +438,8 @@
    "research/scripts/t21g_white_slides.py",
    "research/scripts/t21g_grid.py"
   ],
-  "blocked_reason": "",
-  "next": "09:14 이후 YT_BLOCKED 삭제 → 4편(lyfd5kOC1GY·xfSYy9MyHfw·NMdI0vUGIXc·0rFb0zlLW4E) measure_refs.sh(3편씩) → vlab 지표로 4-D 확정 → needs_review. L-0 사용자 확인"
+  "blocked_reason": "YT_BLOCKED(03:13) 6시간 미경과 — 09:14 이후 자동 해제",
+  "next": "09:14 이후 YT_BLOCKED 삭제 → 4편(lyfd5kOC1GY·xfSYy9MyHfw·NMdI0vUGIXc·0rFb0zlLW4E) measure_refs.sh → vlab 지표로 4-D 확정 → needs_review. L-0 사용자 확인"
  },
  {
   "id": "T0022",
@@ -607,18 +607,19 @@
   "status": "in_progress",
   "created": "2026-12-04T04:04:52",
   "started": "2026-12-04T04:37:45",
-  "updated": "2026-12-04T05:54:44",
+  "updated": "2026-12-04T06:44:30",
   "attempts": 0,
-  "progress": "engine/loudness.py(자동 이득 2단 측정)+presets/audio/mixed-loudness-16.json+tests/test_loudness.py(합성 -28.3→-16.0 통과). OZ 재처리: 선형 이득 불가(+11dB 필요, TP -1.7). v1 강압축 -16.0/TP-2.3/LRA4.9 이나 음성-배경 차이 6.8~9.4dB 감소→QC 실패기준. v3 약압축 -16.5/TP-2.0/LRA6.6, 차이 감소 3.3~5.3dB, 0:00~0:20 효과음 강조 소실 → qc-inspector PASS-WITH-ISSUES 2회. 엔진 실행본 -16.5/TP-3.0/LRA6.1",
+  "progress": "재렌더(수정 엔진) OZ_engine_v2: -16.5/TP-3.1/LRA6.1, 원본 대비 지연 4.96ms→-0.05ms(qc-inspector 120창 확인), 영상 패킷 MD5 동일. 판정 PASS-WITH-ISSUES: 음성-배경 차이 감소 4.1~6.2dB(기준3, v3보다 0.7 나쁨), 0:00~0:20 효과음 4곳 강조 소실. 변형: dynaudnorm(f3000 g31) -16.9/TP-3.3/LRA6.1(LRA 개선 없음), 리미터 천장 0.65 -16.2/TP-1.7/LRA6.9(TP 여유 0.2)",
   "done_steps": [],
   "outputs": [
    "engine/loudness.py",
    "presets/audio/mixed-loudness-16.json",
    "tests/test_loudness.py",
-   "quality-control/2026-12-04_T0030_OZ-loudness_qc.md"
+   "quality-control/2026-12-04_T0030_OZ-loudness_qc.md",
+   "quality-control/2026-12-04_T0030_OZ-engine-v2_qc.md"
   ],
   "blocked_reason": "",
-  "next": "T0037 에서 preset 리미터 5ms 지연 발견·수정(atrim) + TP 재시도 추가 → OZ 결과물 재렌더 필요. 그 다음 느린 이득(dynaudnorm) 재시험"
+  "next": "OZ_l65·OZ_dyn 의 음성-배경 차이를 qc-inspector 로 측정(qc.py 방법) → 기준 3dB 안이면 preset limit 갱신. 안 되면 섞인 오디오는 LRA·배경차 기준을 '보고만'으로 낮추는 결정 기록"
  },
  {
   "id": "T0031",

@@ -22,9 +22,9 @@
 | T0038 | 2 | todo | 흰 아이콘 슬라이드 정지 해소 (W-5): 슬라이드 1장 ≤10s, 변화 간격 ≤5s | motion-camera |  |  |
 | T0013 | 3 | todo | 마스터링 기준 재검토 (−16.2 LUFS, −2.7 dBTP) | audio-mixer |  |  |
 | T0031 | 3 | todo | P2 아이콘 슬라이드 정지 줄이기: 요소를 말 단어 시점에 순차 등장 | motion-camera |  |  |
-| T0021 | 1 | in_progress | 운영 채널 편집 진단 리포트 (레퍼런스 대비 차이와 개선안) | viewer-psychology | 8차(06:30): YT_BLOCKED(03:13) 6시간 미경과로 4편 다운로드·vlab 측정 불가. 로컬 lab-work 에는 4편 gemi | 09:14 이후 YT_BLOCKED 삭제 → 4편(lyfd5kOC1GY·xfSYy9MyHfw·NMdI0vUG |
-| T0030 | 2 | in_progress | OZ 외주 편집본 음량 정규화 기준 적용 (-27.3 -> -16 LUFS) | audio-mixer | engine/loudness.py(자동 이득 2단 측정)+presets/audio/mixed-loudness-16.json+tests/test_ | T0037 에서 preset 리미터 5ms 지연 발견·수정(atrim) + TP 재시도 추가 → OZ 결과물 |
+| T0030 | 2 | in_progress | OZ 외주 편집본 음량 정규화 기준 적용 (-27.3 -> -16 LUFS) | audio-mixer | 재렌더(수정 엔진) OZ_engine_v2: -16.5/TP-3.1/LRA6.1, 원본 대비 지연 4.96ms→-0.05ms(qc-inspect | OZ_l65·OZ_dyn 의 음성-배경 차이를 qc-inspector 로 측정(qc.py 방법) → 기준 3 |
 | T0020 | 1 | blocked | 운영 4채널 기준선 측정 (AI윙스랩·코딩하는 과일장수·AI롱폼연구소·AI윙스스쿨) | frame-analyst | 03:31 재확인: YT_BLOCKED 6시간 안 지남(09:14 이후). 다운로드 시도 안 함, 8편 미측정 | 막힘: YouTube 봇 차단 대기(09:14 이후 재시도) 또는 사용자가 영상을 lab-work/refs/ 에 직접 배치 |
+| T0021 | 1 | blocked | 운영 채널 편집 진단 리포트 (레퍼런스 대비 차이와 개선안) | viewer-psychology | 9차(06:33): YT_BLOCKED 미경과 재확인, refs 에 4편 없음. 진행 없음 | 막힘: YT_BLOCKED(03:13) 6시간 미경과 — 09:14 이후 자동 해제 |
 | T0028 | 1 | blocked | 편집 Claude 연결: 연구 결과를 편집 스킬로 배포 | engine-developer | AI윙스랩·AI롱폼연구소는 같은 편집 방식(사용자 2026-12-04). 편집 프로젝트 위치·렌더 도구는 아직 미확인 | 막힘: 사용자 확인 필요: 다른 PC에서 인터뷰 편집에 쓰는 프로젝트 폴더/스킬 이름과 렌더 방식. .claude/skills 작성은 대화 세션에서 |
 | T0026 | 2 | blocked | 부업 인터뷰 미확보 3편 측정 (B0a5ak9dxaU Zb5vC6OAMCk mtt8jIsIdQg) |  |  | 막힘: YouTube 봇 확인 차단(2026-12-04 03:0x). REFERENCE_POLICY: 쿠키·프록시 우회 금지, 6시간 이상 대기 후 scripts/measure_refs.sh 로 재시도(YT_BLOCKED 기록함). 또는 사용자가 파일을 ../lab-work/refs/ 에 직접 넣기 |
 | T0010 | 1 | needs_review | 프로젝트 서브에이전트 실제 호출 확인 | knowledge-keeper | Agent 도구 목록에 프로젝트 에이전트 14개 모두 인식됨. qc-inspector 실제 호출 성공(도구 37회, 6분) → quality-c | T0014 해결 후 qc-inspector 재호출해 vlab probe/audio 재측정 일치 확인, QC  |
