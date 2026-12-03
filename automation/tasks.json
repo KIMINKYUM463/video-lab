@@ -424,9 +424,9 @@
   "status": "in_progress",
   "created": "2026-12-04T03:02:53",
   "started": "2026-12-04T03:32:03",
-  "updated": "2026-12-04T05:26:11",
+  "updated": "2026-12-04T05:26:51",
   "attempts": 0,
-  "progress": "4차: YT 차단 중이라 AI롱폼(lyfd5kOC1GY·xfSYy9MyHfw)·AI윙스스쿨(NMdI0vUGIXc·0rFb0zlLW4E) 첫 120s 를 Gemini 로 1차 진단(추정). 상위편은 첫 2초 결과물/수익 화면·정지 없음 → F-1·W-1 방향과 일치(G-1). AI롱폼은 화면녹화 강의 형식이라 W-1 적용 가설 보류(L-0). Gemini 가 구간 밖 시각 지어냄 3/4편",
+  "progress": "4차: YT 차단 중이라 AI롱폼(lyfd5kOC1GY·xfSYy9MyHfw)·AI윙스스쿨(NMdI0vUGIXc·0rFb0zlLW4E) 첫 120s 를 Gemini 로 1차 진단(추정). 상위편은 첫 2초 결과물/수익 화면·정지 없음 → F-1·W-1 방향과 일치(G-1). AI롱폼은 화면녹화 강의 형식이라 W-1 적용 가설 보류(L-0). Gemini 구간 밖 시각 4/4편(T0036)",
   "done_steps": [],
   "outputs": [
    "research/findings/2026-12-04_own-channel-diagnosis.md",
@@ -716,15 +716,18 @@
   "priority": 3,
   "agent": "engine-developer",
   "related": "",
-  "status": "todo",
+  "status": "needs_review",
   "created": "2026-12-04T05:26:11",
   "started": null,
-  "updated": "2026-12-04T05:26:11",
+  "updated": "2026-12-04T05:26:51",
   "attempts": 0,
-  "progress": "",
+  "progress": "out_of_range() 추가: --start/--end 지정 시 t/t0/t1/hook_ends_t 가 범위(±1s) 밖이면 경고 출력+gemini_*.json 에 out_of_range 기록. 합성 테스트 5건 통과, 실제 T0021 4차 응답 4/4편 검출",
   "done_steps": [],
-  "outputs": [],
+  "outputs": [
+   "analyze/gemini_video.py",
+   "tests/test_gemini_range.py"
+  ],
   "blocked_reason": "",
-  "next": ""
+  "next": "qc 검토. 구간 상대 시각(0 기준)으로 답하는 경우와 구분할지 결정"
  }
 ]

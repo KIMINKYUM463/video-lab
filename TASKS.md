@@ -22,7 +22,6 @@
 | T0035 | 2 | todo | 과일장수 질문 카드 길이 = 질문 음성+0.3s, 반복 질문 발화 자르기 | cut-editor |  |  |
 | T0013 | 3 | todo | 마스터링 기준 재검토 (−16.2 LUFS, −2.7 dBTP) | audio-mixer |  |  |
 | T0031 | 3 | todo | P2 아이콘 슬라이드 정지 줄이기: 요소를 말 단어 시점에 순차 등장 | motion-camera |  |  |
-| T0036 | 3 | todo | gemini_video.py 구간 밖 시각 검출: --start/--end 지정 시 결과 시각이 범위 밖이면 경고·플래그 | engine-developer |  |  |
 | T0021 | 1 | in_progress | 운영 채널 편집 진단 리포트 (레퍼런스 대비 차이와 개선안) | viewer-psychology | 4차: YT 차단 중이라 AI롱폼(lyfd5kOC1GY·xfSYy9MyHfw)·AI윙스스쿨(NMdI0vUGIXc·0rFb0zlLW4E) 첫 12 | 09:13 이후 4편 다운로드(scripts/measure_refs.sh, 3편씩) → vlab all →  |
 | T0030 | 2 | in_progress | OZ 외주 편집본 음량 정규화 기준 적용 (-27.3 -> -16 LUFS) | audio-mixer | engine/loudness.py(자동 이득 2단 측정)+presets/audio/mixed-loudness-16.json+tests/test_ | 느린 이득(dynaudnorm 큰 창 또는 loudnorm 동적)+리미터 천장 0.80~0.84 로 재시험해 |
 | T0020 | 1 | blocked | 운영 4채널 기준선 측정 (AI윙스랩·코딩하는 과일장수·AI롱폼연구소·AI윙스스쿨) | frame-analyst | 03:31 재확인: YT_BLOCKED 6시간 안 지남(09:14 이후). 다운로드 시도 안 함, 8편 미측정 | 막힘: YouTube 봇 차단 대기(09:14 이후 재시도) 또는 사용자가 영상을 lab-work/refs/ 에 직접 배치 |
@@ -33,6 +32,7 @@
 | T0004 | 2 | needs_review | 문장 간 쉼 길이 분포 비교 (H1) | cut-editor | 인터뷰 2편 vs 윙스팜 비교: 우리 TTS가 더 느리고(5.5 vs 6.5음절/s) 문장끝 쉼이 더 김(0.22 vs 0.12~0.15s).  | 슈카월드 glG__Zh1woE 측정 후 판정 |
 | T0015 | 2 | needs_review | 부업 인터뷰 상위 5편 측정 결과 비교 분석 | viewer-psychology | subs.json 있는 5편(김작가·EO·윙스팜·oqnDkP1FEg8·FfWQMdOH5LY)으로 compare 표 작성. FfWQ subs.py | T0026 해결 시 3편 추가 측정해 표 갱신; T0025 노란 자막 측정 후 자막 지표 재계산; 독립 검토 |
 | T0018 | 2 | needs_review | 질문 챕터 자막 자동 생성 모듈 (TY-002 구현) | engine-developer | engine/question_chapters.py v0.1 구현, tests/test_question_chapters.py(합성 정답+김작가 실 | 다른 채널 질문 자막 정답으로 재검증(과적합 확인), preset 으로 렌더 비교, 독립 검토 |
+| T0036 | 3 | needs_review | gemini_video.py 구간 밖 시각 검출: --start/--end 지정 시 결과 시각이 범위 밖이면 경고·플래그 | engine-developer | out_of_range() 추가: --start/--end 지정 시 t/t0/t1/hook_ends_t 가 범위(±1s) 밖이면 경고 출력+ge | qc 검토. 구간 상대 시각(0 기준)으로 답하는 경우와 구분할지 결정 |
 | T0001 | 1 | done | 레퍼런스 영상 접근 정책 결정 받기 | reference-researcher | 사용자 허용(2026-12-04): 분석용 다운로드 허용. 조건·저장 규칙 기록 |  |
 | T0008 | 1 | done | Claude Code CLI 설치 확인과 자율 루프 실제 1회 실행 | release-manager | run --once 실제 실행 성공(645s, 사용량 약 $2.66): 과제 선택→qc-inspector 호출→리포트→상태 기록. 문제 2건(P | run --once 결과 확인 |
 | T0014 | 1 | done | 서브에이전트 tools 에 PowerShell 추가 (Windows 셸 실행) | release-manager | 사용자 승인(2026-12-04 '권한 줘'): 에이전트 14개 tools 에 PowerShell 추가, 자율 실행 allowedTools 에  | 승인 후 편집 → 새 세션에서 qc-inspector 로 vlab probe 실행 확인 |

@@ -41,7 +41,26 @@ def key():
     sys.exit("lab/.env 에 GEMINI_API_KEY 없음")
 
 
-def run(vid, model="gemini-flash-latest", fps=0.5, res="low", prompt=PROMPT, tries=3, start=None, end=None):
+TIME_KEYS = {"t", "t0", "t1", "hook_ends_t"}
+
+
+def out_of_range(obj, start, end, tol=1.0, path=""):
+    """요청 구간 밖 시각 목록 [(경로, 값)]. T0021 4차: 0~120s 요청에 144~199s 를 지어낸 응답 3/4편."""
+    if start is None and end is None: return []
+    lo, hi = (start or 0) - tol, (float("inf") if end is None else end + tol)
+    bad = []
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            if k in TIME_KEYS and isinstance(v, (int, float)) and not lo <= v <= hi:
+                bad.append((f"{path}.{k}", v))
+            else:
+                bad += out_of_range(v, start, end, tol, f"{path}.{k}")
+    elif isinstance(obj, list):
+        for i, v in enumerate(obj): bad += out_of_range(v, start, end, tol, f"{path}[{i}]")
+    return bad
+
+
+def run(vid,model="gemini-flash-latest", fps=0.5, res="low", prompt=PROMPT, tries=3, start=None, end=None):
     vid = re.sub(r".*(?:v=|youtu\.be/)", "", vid)[:11]
     url = f"https://www.youtube.com/watch?v={vid}"
     vm = {"fps": fps}
@@ -73,7 +92,9 @@ def run(vid, model="gemini-flash-latest", fps=0.5, res="low", prompt=PROMPT, tri
     d = WORK / vid
     d.mkdir(parents=True, exist_ok=True)
     name = "gemini.json" if start is None and end is None else f"gemini_{start}-{end}.json"
-    (d / name).write_text(json.dumps({**rec, "result": parsed, "raw": None if parsed else text},
+    oor = out_of_range(parsed, start, end)
+    if oor: print(f"경고: 요청 구간 밖 시각 {len(oor)}개 (지어낸 시각일 수 있음): {oor[:5]}")
+    (d / name).write_text(json.dumps({**rec, "result": parsed, "raw": None if parsed else text, "out_of_range": oor},
                                               ensure_ascii=False, indent=1), encoding="utf-8")
     (LAB / "logs").mkdir(exist_ok=True)
     with open(LAB / "logs" / "gemini_usage.jsonl", "a", encoding="utf-8") as f:
