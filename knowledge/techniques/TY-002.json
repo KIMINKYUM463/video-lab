@@ -1,0 +1,100 @@
+{
+ "id": "TY-002",
+ "name": "인터뷰 질문(챕터) 자막 — 질문 발화 +0.85s, 문어체 압축",
+ "category": "자막/구성",
+ "status": "분석 완료",
+ "version": "0.1.0",
+ "analyzed_at": "2026-12-04",
+ "agent": "총괄 세션",
+ "references": [
+  {
+   "channel": "김작가 TV",
+   "video_url": "https://www.youtube.com/watch?v=5iV7NuZBBoA",
+   "range": {
+    "t0": 0,
+    "t1": 2001.9,
+    "f0": 0,
+    "f1": 59993
+   }
+  }
+ ],
+ "observed": "대사 자막 없이 진행자 질문마다 'Q. ~는가?' 한 줄 자막을 굵은 흰 글씨+짙은 테두리+그림자로 표시.",
+ "measured": {
+  "question_captions": 7,
+  "onset_after_question_speech_s": [
+   1.3,
+   0.6,
+   1.2,
+   0.9,
+   0.8,
+   0.5
+  ],
+  "dur_s": [
+   5.8,
+   4.7,
+   3.7,
+   5.3,
+   8.5,
+   5.8,
+   7.7
+  ],
+  "line_h_px": "66~70",
+  "glyph_bottom_y": 986,
+  "outline_px": "4~5",
+  "shadow_offset_px": [
+   6,
+   6
+  ],
+  "outline_rgb": [
+   24,
+   24,
+   24
+  ]
+ },
+ "estimated": {
+  "values": {
+   "font": "여기어때 잘난고딕",
+   "font_px_1080": 72.9
+  },
+  "confidence": "폰트 중간(IoU 0.653), 타이밍 높음(6/6)"
+ },
+ "unknown": [
+  "질문 자막을 넣지 않은 질문이 있는지(모든 질문 대비 비율)"
+ ],
+ "purpose": "긴 대담에서 구간을 나누고 지금 무슨 얘기인지 알려줌 (가설)",
+ "apply_when": [
+  "진행자 질문으로 주제가 바뀔 때"
+ ],
+ "avoid_when": [
+  "짧은 맞장구·후속 질문"
+ ],
+ "genres": {
+  "인터뷰": "관찰(1채널)"
+ },
+ "tools": [
+  "subs.py",
+  "words.json"
+ ],
+ "license": "잘난체: 원문 확인 필요",
+ "implementation": {
+  "method": "질문 탐지(진행자 의문문) → 문어체 압축 → 발화 시작+0.85s 표시 4.7~8.5s — 미구현",
+  "code": "",
+  "preset": "presets/captions/interview-question-chapter.json"
+ },
+ "tests": [],
+ "qc": {
+  "report": "",
+  "result": ""
+ },
+ "comparison": "",
+ "failures": [],
+ "stable_version": "",
+ "applied_in": [],
+ "performance": "",
+ "history": [
+  {
+   "at": "2026-12-04",
+   "change": "측정"
+  }
+ ]
+}

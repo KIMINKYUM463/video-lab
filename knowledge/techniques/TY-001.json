@@ -1,0 +1,92 @@
+{
+ "id": "TY-001",
+ "name": "인터뷰 대사 자막 — 무테두리 1줄 연속 자막",
+ "category": "자막/타이포그래피",
+ "status": "분석 완료",
+ "version": "0.1.0",
+ "analyzed_at": "2026-12-04",
+ "agent": "총괄 세션",
+ "references": [
+  {
+   "channel": "EO Korea",
+   "video_url": "https://www.youtube.com/watch?v=5ZGsrbQbcbE",
+   "range": {
+    "t0": 0,
+    "t1": 934.2,
+    "f0": 0,
+    "f1": 22397
+   }
+  }
+ ],
+ "observed": "모든 발화를 1줄 흰 무테두리 자막으로, 빈틈 없이 이어서 표시. 위치·크기 고정.",
+ "measured": {
+  "coverage": 0.989,
+  "segments": 364,
+  "line_h_px": 49,
+  "line_h_ratio": 0.0454,
+  "glyph_bottom_y": 985,
+  "center_x": 0.5,
+  "dur_s_p10_50_90": [
+   1.33,
+   2.5,
+   3.67
+  ],
+  "onset_minus_word_start_s_p10_50_90": [
+   -0.187,
+   0.067,
+   0.253
+  ],
+  "gap_le_0.2s_ratio": 0.981,
+  "syllables_per_s": 6.46
+ },
+ "estimated": {
+  "values": {
+   "font": "Pretendard SemiBold, tracking -4%",
+   "font_px_1080": 55.4
+  },
+  "confidence": "폰트 중간(IoU 0.687), 위치·크기 높음"
+ },
+ "unknown": [
+  "줄바꿈·분할 규칙(문장 텍스트 OCR 미구현)",
+  "그림자 유무(어두운 배경과 분리 불가)"
+ ],
+ "purpose": "소리 없이 보는 시청자도 내용을 따라가게 함 (가설)",
+ "apply_when": [
+  "인터뷰 대사 전체"
+ ],
+ "avoid_when": [
+  "질문 챕터 자막과 같은 위치에 동시 표시"
+ ],
+ "genres": {
+  "인터뷰": "관찰(1채널)"
+ },
+ "tools": [
+  "subs.py",
+  "font_match.py",
+  "reproduce.py"
+ ],
+ "license": "Pretendard: OFL 1.1",
+ "implementation": {
+  "method": "프리셋",
+  "code": "experiments/typography/reproduce.py",
+  "preset": "presets/captions/interview-dialogue-clean.json"
+ },
+ "tests": [
+  "tests/test_subs.py"
+ ],
+ "qc": {
+  "report": "",
+  "result": ""
+ },
+ "comparison": "",
+ "failures": [],
+ "stable_version": "",
+ "applied_in": [],
+ "performance": "",
+ "history": [
+  {
+   "at": "2026-12-04",
+   "change": "측정·재현"
+  }
+ ]
+}

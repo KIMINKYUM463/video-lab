@@ -189,16 +189,21 @@
   "priority": 1,
   "agent": "knowledge-keeper",
   "related": "",
-  "status": "todo",
+  "status": "needs_review",
   "created": "2026-12-04T01:17:17",
-  "started": null,
-  "updated": "2026-12-04T01:17:17",
-  "attempts": 0,
-  "progress": "",
-  "done_steps": [],
-  "outputs": [],
+  "started": "2026-12-04T02:44:11",
+  "updated": "2026-12-04T03:30:00",
+  "attempts": 1,
+  "progress": "Agent 도구 목록에 프로젝트 에이전트 14개 모두 인식됨. qc-inspector 실제 호출 성공(도구 37회, 6분) → quality-control/2026-12-04_wingsfarm-e20_qc.md 생성(판정 PASS-WITH-ISSUES: 스크롤 저더 4구간, 90.6s 팝인, 정적 장면, 청취 확인 5곳). 문제: 에이전트 tools 에 Bash만 있어 Windows(셸=PowerShell)에서 서브에이전트가 셸을 못 씀 → vlab 재측정·task-add 못함(T0014)",
+  "done_steps": [
+   "14개 에이전트 인식 확인",
+   "qc-inspector 호출·리포트 생성"
+  ],
+  "outputs": [
+   "quality-control/2026-12-04_wingsfarm-e20_qc.md"
+  ],
   "blocked_reason": "",
-  "next": ""
+  "next": "T0014 해결 후 qc-inspector 재호출해 vlab probe/audio 재측정 일치 확인, QC 리포트 §6 재편집 과제 4건 등록"
  },
  {
   "id": "T0011",
@@ -261,5 +266,24 @@
   "outputs": [],
   "blocked_reason": "",
   "next": ""
+ },
+ {
+  "id": "T0014",
+  "title": "서브에이전트 tools 에 PowerShell 추가 (Windows 셸 실행)",
+  "goal": "Windows PC에서 프로젝트 서브에이전트가 python/vlab 을 직접 실행할 수 있게 한다",
+  "done_when": ".claude/agents/*.md 14개 tools 줄에 PowerShell 추가 후 qc-inspector 가 vlab probe 를 실제 실행한 로그",
+  "priority": 1,
+  "agent": "release-manager",
+  "related": "T0010",
+  "status": "blocked",
+  "created": "2026-12-04T03:30:00",
+  "started": null,
+  "updated": "2026-12-04T03:30:00",
+  "attempts": 0,
+  "progress": "원인 확인: tools 에 Bash만 있고 이 PC 셸 도구는 PowerShell. 수정 내용 = 각 파일 4행 'Grep, Bash' → 'Grep, Bash, PowerShell' (다른 PC용 Bash 유지)",
+  "done_steps": [],
+  "outputs": [],
+  "blocked_reason": "자율 세션 권한에서 .claude/agents 쓰기와 python 실행(lab.py·vlab.py)이 거부됨. 사용자 승인 필요: (1) .claude/agents/*.md 14개 편집 (2) 자율 실행 시 python 명령 허용 설정",
+  "next": "승인 후 편집 → 새 세션에서 qc-inspector 로 vlab probe 실행 확인"
  }
 ]
