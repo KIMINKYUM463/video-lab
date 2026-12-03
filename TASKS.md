@@ -15,7 +15,6 @@
 | T0017 | 2 | todo | 구독자 100만+ 인터뷰 채널 측정 (지식인사이드·휴먼스토리·월급쟁이부자들·신사임당·삼프로) | reference-researcher |  |  |
 | T0022 | 2 | todo | CT-001 실험 재설계: 운영 채널 영상에서 화면 전환을 발화 도중으로 | engine-developer |  |  |
 | T0023 | 2 | todo | 운영 채널 영상 독립 검수 (qc-inspector) | qc-inspector |  |  |
-| T0024 | 2 | todo | 유튜브 차단 해제 후 실패한 3편 재측정 (B0a5ak9dxaU Zb5vC6OAMCk mtt8jIsIdQg) | reference-researcher |  |  |
 | T0025 | 2 | todo | subs.py 색 자막(노란 진행자 자막) 측정 확장 | typography |  |  |
 | T0013 | 3 | todo | 마스터링 기준 재검토 (−16.2 LUFS, −2.7 dBTP) | audio-mixer |  |  |
 | T0020 | 1 | blocked | 운영 4채널 기준선 측정 (AI윙스랩·코딩하는 과일장수·AI롱폼연구소·AI윙스스쿨) | frame-analyst | 03:31 재확인: YT_BLOCKED 6시간 안 지남(09:14 이후). 다운로드 시도 안 함, 8편 미측정 | 막힘: YouTube 봇 차단 대기(09:14 이후 재시도) 또는 사용자가 영상을 lab-work/refs/ 에 직접 배치 |
@@ -23,11 +22,12 @@
 | T0010 | 1 | needs_review | 프로젝트 서브에이전트 실제 호출 확인 | knowledge-keeper | Agent 도구 목록에 프로젝트 에이전트 14개 모두 인식됨. qc-inspector 실제 호출 성공(도구 37회, 6분) → quality-c | T0014 해결 후 qc-inspector 재호출해 vlab probe/audio 재측정 일치 확인, QC  |
 | T0012 | 1 | needs_review | 레퍼런스 자막 디자인 측정 (EO·김작가) | typography | EO(대사 자막 98.9%, Pretendard SemiBold 후보 -4%자간, 49px, 하단 8.8%) / 김작가(대사 자막 없음, Q 질 | findings 문서 정리, EO 자막-발화 타이밍 차이 계산 |
 | T0004 | 2 | needs_review | 문장 간 쉼 길이 분포 비교 (H1) | cut-editor | 인터뷰 2편 vs 윙스팜 비교: 우리 TTS가 더 느리고(5.5 vs 6.5음절/s) 문장끝 쉼이 더 김(0.22 vs 0.12~0.15s).  | 슈카월드 glG__Zh1woE 측정 후 판정 |
-| T0009 | 2 | needs_review | GitHub private 저장소 연결 | release-manager | https://github.com/KIMINKYUM463/video-lab 에 main push 완료 | 다른 PC에서 clone + scripts/update.ps1 실행 결과 확인 |
 | T0015 | 2 | needs_review | 부업 인터뷰 상위 5편 측정 결과 비교 분석 | viewer-psychology | subs.json 있는 5편(김작가·EO·윙스팜·oqnDkP1FEg8·FfWQMdOH5LY)으로 compare 표 작성. FfWQ subs.py | T0026 해결 시 3편 추가 측정해 표 갱신; T0025 노란 자막 측정 후 자막 지표 재계산; 독립 검토 |
 | T0018 | 2 | needs_review | 질문 챕터 자막 자동 생성 모듈 (TY-002 구현) | engine-developer | engine/question_chapters.py v0.1 구현, tests/test_question_chapters.py(합성 정답+김작가 실 | 다른 채널 질문 자막 정답으로 재검증(과적합 확인), preset 으로 렌더 비교, 독립 검토 |
 | T0001 | 1 | done | 레퍼런스 영상 접근 정책 결정 받기 | reference-researcher | 사용자 허용(2026-12-04): 분석용 다운로드 허용. 조건·저장 규칙 기록 |  |
 | T0008 | 1 | done | Claude Code CLI 설치 확인과 자율 루프 실제 1회 실행 | release-manager | run --once 실제 실행 성공(645s, 사용량 약 $2.66): 과제 선택→qc-inspector 호출→리포트→상태 기록. 문제 2건(P | run --once 결과 확인 |
 | T0014 | 1 | done | 서브에이전트 tools 에 PowerShell 추가 (Windows 셸 실행) | release-manager | 사용자 승인(2026-12-04 '권한 줘'): 에이전트 14개 tools 에 PowerShell 추가, 자율 실행 allowedTools 에  | 승인 후 편집 → 새 세션에서 qc-inspector 로 vlab probe 실행 확인 |
+| T0009 | 2 | done | GitHub private 저장소 연결 | release-manager | https://github.com/KIMINKYUM463/video-lab push 완료, 자동 실행이 매 실행 push 중 | 다른 PC에서 clone + scripts/update.ps1 실행 결과 확인 |
 | T0011 | 1 | dropped | CT-001 실험: explainer 장면 전환을 문장 도중으로 옮기기 | engine-developer | 사용자 지시(2026-12-04): 윙스팜은 개선 대상 아님. CT-001 실험은 운영 채널 영상으로 재설계(T0022) |  |
 | T0019 | 2 | dropped | 윙스팜 20편 QC 지적사항 실험 (E1 스크롤 저더·E2 흰 화면·E4 정지 장면) | engine-developer | 사용자 지시(2026-12-04): 윙스팜은 개선 대상 아님 |  |
+| T0024 | 2 | dropped | 유튜브 차단 해제 후 실패한 3편 재측정 (B0a5ak9dxaU Zb5vC6OAMCk mtt8jIsIdQg) | reference-researcher | T0026 과 중복 |  |

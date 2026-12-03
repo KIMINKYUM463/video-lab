@@ -58,6 +58,11 @@
 - 검증 결과(research/findings/2026-12-04_gemini-accuracy.md): 자막 **문구**·내용·구성은 잘 읽지만 **시각·스타일은 자주 틀린다**. 수치는 vlab/subs 측정값만 쓴다.
 - 같은 영상을 반복 호출하지 않는다 (lab-work/<ID>/gemini.json 있으면 재사용).
 
+## 유튜브 차단 풀기 (매 실행 시작 때 확인)
+automation/state/YT_BLOCKED 파일의 시각에서 6시간이 지났으면: 그 파일을 지우고, blocked_reason 에 "YouTube"/"봇"/"YT_BLOCKED" 가 들어간 과제를
+`python automation/lab.py task-set <ID> status=todo blocked_reason=""` 로 되돌린다. 다운로드는 한 번에 최대 3편(scripts/measure_refs.sh).
+사용자 운영 채널 원본 영상이 ../lab-work/refs/ 에 있으면 다운로드 대신 그 파일을 쓴다 (원본 화질, 차단 없음).
+
 ## 승인 없이 하지 않는 것 (원문 §60)
 유료 API·외부 서비스 가입·계정/인증 변경·중요 파일 삭제·보안 설정 변경·민감정보 외부 전송·검증 안 된 코드의 안정 버전 반영·GitHub 원격 push.
 이런 일이 필요하면 과제를 `blocked` 로 두고 `blocked_reason` 에 무엇을 승인받아야 하는지 쓴다.
