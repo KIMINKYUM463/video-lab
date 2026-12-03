@@ -7,14 +7,16 @@
   "priority": 1,
   "agent": "reference-researcher",
   "related": "",
-  "status": "blocked",
+  "status": "done",
   "created": "2026-12-04T01:16:18",
   "started": null,
-  "updated": "2026-12-04T01:16:19",
+  "updated": "2026-12-04T01:23:06",
   "attempts": 0,
-  "progress": "",
+  "progress": "사용자 허용(2026-12-04): 분석용 다운로드 허용. 조건·저장 규칙 기록",
   "done_steps": [],
-  "outputs": [],
+  "outputs": [
+   "docs/REFERENCE_POLICY.md"
+  ],
   "blocked_reason": "사용자 결정 필요: 타 채널 영상 다운로드 분석 허용 여부",
   "next": ""
  },
