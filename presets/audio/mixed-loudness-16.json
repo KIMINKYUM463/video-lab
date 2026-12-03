@@ -1,17 +1,31 @@
-﻿{
+{
   "id": "mixed-loudness-16",
   "status": "테스트 중",
   "use": "스템 없이 섞여 납품된 편집본(음성+BGM+효과음) 음량 맞추기. 외주 납품 검수 기준.",
   "evidence": "T0021 OZ-1/OZ-2, T0030. quality-control/2026-12-04_T0030_OZ-loudness_qc.md",
-  "targets": {"integrated_lufs": -16.0, "tolerance_lu": 1.0, "true_peak_max_dbtp": -1.5, "lra_max_lu": 5.0,
-              "speech_bg_gap_loss_max_db": 3.0},
+  "targets": {
+    "integrated_lufs": -16.0,
+    "tolerance_lu": 1.0,
+    "true_peak_max_dbtp": -1.5,
+    "lra_max_lu": 5.0,
+    "speech_bg_gap_loss_max_db": 3.0
+  },
   "compressor": "acompressor=threshold=-24dB:ratio=2:attack=20:release=250:makeup=1",
-  "limiter": "alimiter=limit=0.55:attack=5:release=100:level=false",
-  "audio_codec": ["-c:a", "aac", "-b:a", "192k", "-ar", "48000"],
+  "limiter": "alimiter=limit=0.55:attack=5:release=100:level=false,atrim=start=0.005,asetpts=PTS-STARTPTS,apad=pad_dur=0.005",
+  "audio_codec": [
+    "-c:a",
+    "aac",
+    "-b:a",
+    "192k",
+    "-ar",
+    "48000"
+  ],
   "notes": [
     "선형 이득만으로는 안 됨: OZ 원본 TP -1.7 에서 +11 dB 가 필요해 클리핑.",
     "v1(threshold -30, ratio 3)은 LRA 4.9 였지만 음성-배경 차이가 6.8~9.4 dB 줄어 QC 기준(3 dB) 초과 → 약한 압축으로 바꿈.",
     "limit 0.55(-5.2 dBFS)인 이유: AAC 인코딩 후 true peak 가 리미터 천장보다 약 2.1~2.2 dB 높게 나옴(0.79 → +0.2, 0.6 → -2.0~-1.4 dBTP 실측, 그래서 여유를 더 둠).",
-    "섞인 오디오에서는 LRA<=5 와 배경 차이 보존이 충돌한다(v3 LRA 6.6). LRA<=5 는 스템이 있을 때 BGM 더킹으로 맞춘다."
+    "섞인 오디오에서는 LRA<=5 와 배경 차이 보존이 충돌한다(v3 LRA 6.6). LRA<=5 는 스템이 있을 때 BGM 더킹으로 맞춘다.",
+    "리미터 lookahead 지연(attack 5ms)을 atrim=start=0.005(+apad)로 직접 뺀다. 안 빼면 소리가 영상보다 5ms 늦다(T0037 QC 239표본 실측, tests/test_loudness.py 가 검사). alimiter latency=1 은 지연은 0 이 되지만 피크가 통과해(T1 TP -2.1→-0.9) 쓰지 않는다. attack 을 바꾸면 atrim 도 같이 바꿀 것.",
+    "이미 -16~-17 LUFS 인 편집본의 클리핑만 막을 때(T0037 T1): compressor=anull, 목표 LUFS=원본값, limit 0.65 → TP +0.8→-2.1, 클리핑 24→0, LUFS -0.2 LU, 3dB 넘는 감쇠 50ms 창의 0.07%. limit 0.55 는 100ms 블록 22.6% 에서 걸려 과함."
   ]
 }

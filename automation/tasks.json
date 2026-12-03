@@ -424,9 +424,9 @@
   "status": "in_progress",
   "created": "2026-12-04T03:02:53",
   "started": "2026-12-04T03:32:03",
-  "updated": "2026-12-04T05:26:51",
+  "updated": "2026-12-04T05:43:48",
   "attempts": 0,
-  "progress": "4차: YT 차단 중이라 AI롱폼(lyfd5kOC1GY·xfSYy9MyHfw)·AI윙스스쿨(NMdI0vUGIXc·0rFb0zlLW4E) 첫 120s 를 Gemini 로 1차 진단(추정). 상위편은 첫 2초 결과물/수익 화면·정지 없음 → F-1·W-1 방향과 일치(G-1). AI롱폼은 화면녹화 강의 형식이라 W-1 적용 가설 보류(L-0). Gemini 구간 밖 시각 4/4편(T0036)",
+  "progress": "5차: YT 차단(09:13까지) 중 로컬 AI윙스랩 새소재 T1(토스쇼핑 강의형 19.2분) vlab all+subs+compare+evidence+클리핑 위치 측정. 신규 T-1 TP +0.8dBTP·클리핑 24(7:13.0·8:18.3 STEP 카드 와이프, 19:07.1 아웃트로). 문장 안 무음 0.47/분·첫10초 정지 없음(잘 됨) → W-2 범위를 인터뷰짬뽕 소재로 좁힘. STEP 카드 1.34s 무음은 의도된 챕터 카드라 유지",
   "done_steps": [],
   "outputs": [
    "research/findings/2026-12-04_own-channel-diagnosis.md",
@@ -435,7 +435,7 @@
    "research/prompts/gemini_hook120.txt"
   ],
   "blocked_reason": "",
-  "next": "09:13 이후 4편 다운로드(scripts/measure_refs.sh, 3편씩) → vlab all → 첫 10초 정지·카드 길이·급상승·쉼·LUFS 로 확정 → needs_review. L-0(롱폼이 윙스랩과 같은 방식인 범위) 사용자 확인"
+  "next": "09:13 이후 4편(lyfd5kOC1GY·xfSYy9MyHfw·NMdI0vUGIXc·0rFb0zlLW4E) measure_refs.sh(3편씩) → vlab 지표로 4-D 확정 → needs_review. L-0 사용자 확인(T1 처럼 윙스랩에도 강의형 있음)"
  },
  {
   "id": "T0022",
@@ -600,7 +600,7 @@
   "status": "in_progress",
   "created": "2026-12-04T04:04:52",
   "started": "2026-12-04T04:37:45",
-  "updated": "2026-12-04T04:53:52",
+  "updated": "2026-12-04T05:54:44",
   "attempts": 0,
   "progress": "engine/loudness.py(자동 이득 2단 측정)+presets/audio/mixed-loudness-16.json+tests/test_loudness.py(합성 -28.3→-16.0 통과). OZ 재처리: 선형 이득 불가(+11dB 필요, TP -1.7). v1 강압축 -16.0/TP-2.3/LRA4.9 이나 음성-배경 차이 6.8~9.4dB 감소→QC 실패기준. v3 약압축 -16.5/TP-2.0/LRA6.6, 차이 감소 3.3~5.3dB, 0:00~0:20 효과음 강조 소실 → qc-inspector PASS-WITH-ISSUES 2회. 엔진 실행본 -16.5/TP-3.0/LRA6.1",
   "done_steps": [],
@@ -611,7 +611,7 @@
    "quality-control/2026-12-04_T0030_OZ-loudness_qc.md"
   ],
   "blocked_reason": "",
-  "next": "느린 이득(dynaudnorm 큰 창 또는 loudnorm 동적)+리미터 천장 0.80~0.84 로 재시험해 음성-배경 감소 ≤3dB·LRA≤5 동시 달성 확인; 안 되면 스템 요청(외주 납품 기준에 스템 포함) 판단"
+  "next": "T0037 에서 preset 리미터 5ms 지연 발견·수정(atrim) + TP 재시도 추가 → OZ 결과물 재렌더 필요. 그 다음 느린 이득(dynaudnorm) 재시험"
  },
  {
   "id": "T0031",
@@ -729,5 +729,29 @@
   ],
   "blocked_reason": "",
   "next": "qc 검토. 구간 상대 시각(0 기준)으로 답하는 경우와 구분할지 결정"
+ },
+ {
+  "id": "T0037",
+  "title": "새소재 파이프라인 마스터 TP 리미터 (T1 TP +0.8, 클리핑 24)",
+  "goal": "새소재 편집 최종 믹스에 TP 리미터를 항상 걸어 클리핑을 없앤다",
+  "done_when": "T1 재믹스 TP<=-1.5 dBTP, 클리핑 0, LUFS 변화<=0.5 LU, qc-inspector 확인",
+  "priority": 1,
+  "agent": "audio-mixer",
+  "related": "",
+  "status": "needs_review",
+  "created": "2026-12-04T05:43:48",
+  "started": "2026-12-04T05:43:56",
+  "updated": "2026-12-04T05:54:44",
+  "attempts": 0,
+  "progress": "T1 리미터 시험. compressor=anull·목표=원본 LUFS. 천장 0.55 는 100ms 블록 22.6% 감쇠라 과함, 0.65 → TP -2.1·클리핑 0. qc-inspector PASS-WITH-ISSUES: 리미터 5ms 지연(239표본). latency=1 은 피크 통과(TP -0.9)라 preset 에 atrim 0.005+apad 로 지연 제거, test_loudness 에 지연 검사 추가(→-1표본). AAC 오버슈트 불규칙(0.5~3.6dB) → loudness.fix 에 인코딩 후 TP 재측정·천장 하향 재시도(최대2). 최종 v4: TP -2.6·클리핑 0·지연 -1표본, 단 LUFS -0.8 LU(조건 0.5 초과)·>3dB 감쇠 5.1%",
+  "done_steps": [],
+  "outputs": [
+   "engine/loudness.py",
+   "presets/audio/mixed-loudness-16.json",
+   "tests/test_loudness.py",
+   "quality-control/2026-12-04_T0037_T1-limiter_qc.md"
+  ],
+  "blocked_reason": "",
+  "next": "qc-inspector 로 v4 재검수(지연·청취 위험 7:13·8:18·19:07). LUFS 감소 해결안: 천장 하향 뒤 이득 재보정 또는 비트레이트 상향 시험. T0030 OZ 결과물도 5ms 지연 있었음 → 재렌더"
  }
 ]

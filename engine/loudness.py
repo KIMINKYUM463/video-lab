@@ -30,9 +30,16 @@ def fix(src, dst, p=PRESET):
     has_video = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v", "-show_entries", "stream=index",
                                 "-of", "csv=p=0", str(src)], capture_output=True, text=True).stdout.strip()
     vmap = ["-map", "0:v", "-c:v", "copy"] if has_video else []
-    subprocess.run(["ffmpeg", "-hide_banner", "-v", "error", "-y", "-i", str(src), *vmap, "-map", "0:a",
-                    "-af", af, *p["audio_codec"], str(dst)], check=True)
-    out = measure(dst)
+    # AAC 인코딩 후 TP 가 리미터 천장보다 0.5~3.6 dB 높게, 일정하지 않게 나온다(T0037 실측) → 인코딩 뒤 재고 천장을 낮춰 최대 2번 다시 한다
+    for _ in range(3):
+        subprocess.run(["ffmpeg", "-hide_banner", "-v", "error", "-y", "-i", str(src), *vmap, "-map", "0:a",
+                        "-af", af, *p["audio_codec"], str(dst)], check=True)
+        out = measure(dst)
+        over = out["true_peak_dbtp"] - t["true_peak_max_dbtp"]
+        if over <= 0:
+            break
+        af = re.sub(r"limit=([\d.]+)", lambda m: f"limit={float(m.group(1)) * 10 ** (-(over + 0.3) / 20):.3f}", af, count=1)
+    out["limiter"] = re.search(r"alimiter=[^,]*", af).group(0)
     out["gain_db"] = round(gain, 1)
     out["ok"] = (abs(out["integrated_lufs"] - t["integrated_lufs"]) <= t["tolerance_lu"]
                  and out["true_peak_dbtp"] <= t["true_peak_max_dbtp"])

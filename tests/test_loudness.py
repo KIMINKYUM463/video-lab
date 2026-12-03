@@ -16,4 +16,13 @@ with tempfile.TemporaryDirectory() as d:
     print("before", before, "after", r)
     assert before["integrated_lufs"] < -25, before
     assert r["ok"], r
+    # 리미터 지연(alimiter 기본 5ms)이 남으면 영상보다 소리가 늦는다 (T0037 QC 에서 239표본 실측)
+    import numpy as np
+    pcm = lambda p: np.abs(np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", str(p), "-ac", "1", "-f", "f32le", "-"],
+                                                         capture_output=True).stdout, np.float32))
+    a, b = pcm(src), pcm(dst)
+    onset = lambda x: int(np.argmax(x[24000:72000] > 0.9 * x[24000:72000].max()))  # 1.0s 클릭 (이득 올라간 톤보다 큼)
+    lag = onset(b) - onset(a)
+    print("click lag samples", lag)
+    assert abs(lag) <= 24, lag  # 0.5ms 이내
 print("test_loudness OK")
