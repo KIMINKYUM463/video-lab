@@ -44,6 +44,7 @@ def metrics(name):
         run = 0 if m else run + 1
         longest = max(longest, run)
     cuts = [c["t"] for c in fr["cuts"]]
+    full = [c["t"] for c in fr["cuts"] if c["area"] >= 0.3]
     iv = np.diff([0] + cuts + [dur])
     return {
         "영상": name, "길이(분)": round(mins, 1),
@@ -55,7 +56,9 @@ def metrics(name):
         "하드변화/분": round(len(cuts) / mins, 1), "하드변화 간격 중앙(s)": pct(iv, 50), "간격 p90(s)": pct(iv, 90),
         "움직임 프레임 비율": round(float(moving.mean()), 3), "정지 최장(s)": round(longest / pr["fps"], 1),
         "움직임 구간/분": round(len(fr["motion_runs"]) / mins, 1),
-        "onset/분": round(au["summary"]["onset_count"] / mins, 1),
+        # onset/분은 뺐다: 실사 발화는 파열음마다 onset이 잡혀 효과음 지표로 못 쓴다 (실측 74~110/분)
+        "전면 컷/분(면적≥0.3)": round(len(full) / mins, 1),
+        "전면 컷 중 발화 도중 비율": round(sum(any(w["t0"] + 0.03 < t < w["t1"] - 0.03 for w in ws) for t in full) / len(full), 2) if full else None,
     }
 
 

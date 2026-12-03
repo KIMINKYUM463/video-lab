@@ -260,11 +260,8 @@ def cutqc(video):
         issues.append({"t": a["t"], "type": a["kind"], "severity": sev,
                        "evidence": f'{a["from_db"]}dB → {a["to_db"]}dB in 10ms',
                        "words": " ".join(w["w"] for w in ws)})
-    for c in (c for c in fr["cuts"] if c.get("area", 1) >= 0.3):  # 화면 전체가 바뀌는 컷만 (자막 교체는 말 도중이 정상)
-        for w in allw:
-            if w["t0"] + 0.03 < c["t"] < w["t1"] - 0.03:
-                issues.append({"t": c["t"], "type": "video_cut_inside_word", "severity": "low",
-                               "evidence": f'cut frame {c["frame"]} inside "{w["w"]}" {w["t0"]}-{w["t1"]}', "words": w["w"]})
+    # 발화 도중 화면 컷은 문제로 잡지 않는다: 대형 인터뷰 채널은 화면 컷의 72~92%를 말 도중에 둔다 (2026-12-04 실측, CT-001).
+    # 문제는 '소리'가 잘릴 때이고, 그건 위 abrupt_end 가 잡는다.
     for s in au["silences"]:
         if s["ms"] >= 1200:
             issues.append({"t": s["t0"], "type": "long_silence", "severity": "medium", "evidence": f'{s["ms"]}ms', "words": ""})
