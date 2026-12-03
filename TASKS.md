@@ -4,7 +4,7 @@
 
 | ID | P | 상태 | 과제 | 담당 | 진행 | 다음 |
 |---|---|---|---|---|---|---|
-| T0020 | 1 | todo | 운영 4채널 기준선 측정 (AI윙스랩·코딩하는 과일장수·AI롱폼연구소·AI윙스스쿨) | frame-analyst |  |  |
+| T0020 | 1 | todo | 운영 4채널 기준선 측정 (AI윙스랩·코딩하는 과일장수·AI롱폼연구소·AI윙스스쿨) | frame-analyst |  | 유튜브 봇 확인 차단 중(automation/state/YT_BLOCKED 기록 시각 + 6시간 후 재시도) |
 | T0021 | 1 | todo | 운영 채널 편집 진단 리포트 (레퍼런스 대비 차이와 개선안) | viewer-psychology |  |  |
 | T0002 | 2 | todo | 정보형 대형 채널 레퍼런스 후보 10편 선정 | reference-researcher | 후보 64편(research/references/side_hustle_interview_candidates.md). 상위 5편은 대화 세션이 s | N잡연구소 채널 확인(사용자), 다음 측정 묶음 선정 |
 | T0003 | 2 | todo | 장면 전환 vs 자막/요소 교체 구분 | engine-developer |  |  |
@@ -16,12 +16,15 @@
 | T0018 | 2 | todo | 질문 챕터 자막 자동 생성 모듈 (TY-002 구현) | engine-developer |  |  |
 | T0022 | 2 | todo | CT-001 실험 재설계: 운영 채널 영상에서 화면 전환을 발화 도중으로 | engine-developer |  |  |
 | T0023 | 2 | todo | 운영 채널 영상 독립 검수 (qc-inspector) | qc-inspector |  |  |
+| T0024 | 2 | todo | 유튜브 차단 해제 후 실패한 3편 재측정 (B0a5ak9dxaU Zb5vC6OAMCk mtt8jIsIdQg) | reference-researcher |  |  |
+| T0025 | 2 | todo | subs.py 색 자막(노란 진행자 자막) 측정 확장 | typography |  |  |
 | T0013 | 3 | todo | 마스터링 기준 재검토 (−16.2 LUFS, −2.7 dBTP) | audio-mixer |  |  |
-| T0015 | 2 | in_progress | 부업 인터뷰 상위 5편 측정 결과 비교 분석 | viewer-psychology |  |  |
+| T0026 | 2 | blocked | 부업 인터뷰 미확보 3편 측정 (B0a5ak9dxaU Zb5vC6OAMCk mtt8jIsIdQg) |  |  | 막힘: YouTube 봇 확인 차단(2026-12-04 03:0x). REFERENCE_POLICY: 쿠키·프록시 우회 금지, 6시간 이상 대기 후 scripts/measure_refs.sh 로 재시도(YT_BLOCKED 기록함). 또는 사용자가 파일을 ../lab-work/refs/ 에 직접 넣기 |
 | T0010 | 1 | needs_review | 프로젝트 서브에이전트 실제 호출 확인 | knowledge-keeper | Agent 도구 목록에 프로젝트 에이전트 14개 모두 인식됨. qc-inspector 실제 호출 성공(도구 37회, 6분) → quality-c | T0014 해결 후 qc-inspector 재호출해 vlab probe/audio 재측정 일치 확인, QC  |
 | T0012 | 1 | needs_review | 레퍼런스 자막 디자인 측정 (EO·김작가) | typography | EO(대사 자막 98.9%, Pretendard SemiBold 후보 -4%자간, 49px, 하단 8.8%) / 김작가(대사 자막 없음, Q 질 | findings 문서 정리, EO 자막-발화 타이밍 차이 계산 |
 | T0004 | 2 | needs_review | 문장 간 쉼 길이 분포 비교 (H1) | cut-editor | 인터뷰 2편 vs 윙스팜 비교: 우리 TTS가 더 느리고(5.5 vs 6.5음절/s) 문장끝 쉼이 더 김(0.22 vs 0.12~0.15s).  | 슈카월드 glG__Zh1woE 측정 후 판정 |
 | T0009 | 2 | needs_review | GitHub private 저장소 연결 | release-manager | https://github.com/KIMINKYUM463/video-lab 에 main push 완료 | 다른 PC에서 clone + scripts/update.ps1 실행 결과 확인 |
+| T0015 | 2 | needs_review | 부업 인터뷰 상위 5편 측정 결과 비교 분석 | viewer-psychology | subs.json 있는 5편(김작가·EO·윙스팜·oqnDkP1FEg8·FfWQMdOH5LY)으로 compare 표 작성. FfWQ subs.py | T0026 해결 시 3편 추가 측정해 표 갱신; T0025 노란 자막 측정 후 자막 지표 재계산; 독립 검토 |
 | T0001 | 1 | done | 레퍼런스 영상 접근 정책 결정 받기 | reference-researcher | 사용자 허용(2026-12-04): 분석용 다운로드 허용. 조건·저장 규칙 기록 |  |
 | T0008 | 1 | done | Claude Code CLI 설치 확인과 자율 루프 실제 1회 실행 | release-manager | run --once 실제 실행 성공(645s, 사용량 약 $2.66): 과제 선택→qc-inspector 호출→리포트→상태 기록. 문제 2건(P | run --once 결과 확인 |
 | T0014 | 1 | done | 서브에이전트 tools 에 PowerShell 추가 (Windows 셸 실행) | release-manager | 사용자 승인(2026-12-04 '권한 줘'): 에이전트 14개 tools 에 PowerShell 추가, 자율 실행 allowedTools 에  | 승인 후 편집 → 새 세션에서 qc-inspector 로 vlab probe 실행 확인 |

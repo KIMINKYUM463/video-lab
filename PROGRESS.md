@@ -23,3 +23,4 @@ Python 3.13 · ffmpeg 9.0.2 · Node 24 · git 2.56 · gh 없음 · Claude Code C
 - 2026-12-04 연구소 구축. wingsfarm-e20 기준선 측정 → research/findings/2026-12-04_wingsfarm-e20_baseline.md. 측정 도구 오류 4건 발견·수정.
 - 2026-12-04 인터뷰 레퍼런스 2편(김작가TV·EO) 측정·비교 → research/findings/2026-12-04_interview-vs-wingsfarm.md. 기술 CT-001(발화 도중 화면 컷) 분석 완료. cutqc 오검출 규칙 제거.
 - 2026-12-04 T0010: 프로젝트 에이전트 14개 인식 확인, qc-inspector 실제 호출 → quality-control/2026-12-04_wingsfarm-e20_qc.md (PASS-WITH-ISSUES). 에이전트 tools 에 PowerShell 이 없어 Windows 에서 셸 불가 → T0014(승인 대기). 이 세션은 python 실행 권한도 없어 tasks.json 을 직접 고침(TASKS.md 재생성 필요).
+- 2026-12-04 T0015: 부업 인터뷰 상위편 2/5편(oqnDkP1FEg8·FfWQMdOH5LY) 비교 → research/findings/2026-12-04_side-hustle-top5-compare.md. compare.py 자막 지표 추가. 화자별 자막 색(출연자 흰/진행자 노랑) 발견, subs.py 는 흰색만 → T0025. 나머지 3편 yt-dlp 봇 차단 → T0026 blocked(정책상 6시간 대기 후 재시도, 쿠키 우회 금지).

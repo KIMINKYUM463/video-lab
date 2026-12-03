@@ -46,6 +46,11 @@ def metrics(name):
     cuts = [c["t"] for c in fr["cuts"]]
     full = [c["t"] for c in fr["cuts"] if c["area"] >= 0.3]
     iv = np.diff([0] + cuts + [dur])
+    sp = d / "subs.json"
+    sj = json.loads(sp.read_text(encoding="utf-8")) if sp.exists() else {"summary": {}, "segments": []}
+    su, segs = sj["summary"], sj["segments"]
+    # 컷이 자막 한 덩어리 안쪽(양끝 0.2s 여유 = 샘플링 오차 1/6s 보다 큼)에서 일어남 = 같은 자막이 컷을 넘어 유지
+    full_in_sub = sum(any(s["t0"] + 0.2 < t < s["t1"] - 0.2 for s in segs) for t in full)
     return {
         "영상": name, "길이(분)": round(mins, 1),
         "단어/분": round(len(ws) / mins, 1), "음절/초(발화 중)": round(syl / speech_time, 2) if speech_time else None,
@@ -59,6 +64,14 @@ def metrics(name):
         # onset/분은 뺐다: 실사 발화는 파열음마다 onset이 잡혀 효과음 지표로 못 쓴다 (실측 74~110/분)
         "전면 컷/분(면적≥0.3)": round(len(full) / mins, 1),
         "전면 컷 중 발화 도중 비율": round(sum(any(w["t0"] + 0.03 < t < w["t1"] - 0.03 for w in ws) for t in full) / len(full), 2) if full else None,
+        # 자막(subs.py, 흰 글자만): subs.json 없으면 None
+        "자막 노출 비율": su.get("coverage_ratio"),
+        "자막 구간/분": round(su["segments"] / mins, 1) if su else None,
+        "자막 노출 중앙(s)": su["dur_s_p10_50_90"][1] if su else None,
+        "자막 글자높이/화면높이": su.get("line_h_ratio_median"),
+        "자막 1줄 비율": su["lines_share"].get("1") if su else None,
+        "자막 아래여백/화면": su["bottom_margin_ratio_p10_50_90"][1] if su else None,
+        "전면 컷 중 자막 유지 비율": round(full_in_sub / len(full), 2) if su and full else None,
     }
 
 
