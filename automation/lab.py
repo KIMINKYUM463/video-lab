@@ -7,6 +7,7 @@ python automation/lab.py task-set T0001 status=done note="..." outputs=a.md,b.js
 python automation/lab.py tech-check             knowledge/techniques/*.json 형식·상태 검증
 python automation/lab.py env                    이 PC 실행 환경 검사 → workers/<PC>.json
 python automation/lab.py report                 오늘 연구 보고서 → logs/daily/YYYY-MM-DD.md
+python automation/lab.py next                   다음에 할 과제 (실행 중 2번째 과제 고를 때)
 python automation/lab.py run [--once]           자율 연구 루프 (claude -p 로 과제 하나씩 실행)
 python automation/lab.py pause|resume|stop      루프 제어 (파일 신호, 실행 중 과제는 끝까지 감)
 """
@@ -209,7 +210,13 @@ DEFAULT_CONF = {
     # 프롬프트는 표준 입력으로 넘긴다: Windows npm 설치본은 claude.cmd 라 여러 줄 인자가 cmd.exe 에서 깨진다
     "claude_cmd": ["claude", "-p", "--output-format", "json", "--permission-mode", "acceptEdits",
                    "--allowedTools", "Read,Write,Edit,Glob,Grep,Bash,PowerShell,Agent,WebSearch,WebFetch"],
-    "run_timeout_min": 120, "max_runs_per_day": 12, "min_disk_free_gb": 15, "pause_between_runs_s": 60,
+    # 토큰 절약 (사용자 승인 2026-12-04, 실측: 실행마다 고정 약 5.7만 토큰, Sonnet 은 Opus 의 약 절반)
+    # 단순 작업(다운로드·측정 실행·기록·배포) → sonnet, 판단·분석·검수·구현 → opus. 과제에 "model" 필드가 있으면 그것이 우선.
+    "default_model": "opus",
+    "model_by_agent": {"reference-researcher": "sonnet", "frame-analyst": "sonnet", "knowledge-keeper": "sonnet", "release-manager": "sonnet"},
+    "max_budget_usd": 5,     # 실행 1회 상한 (평소 약 2.7) — 비정상적으로 길어지는 실행 차단
+    "tasks_per_run": 2,      # 고정비를 나누려고 한 실행에서 과제 최대 2개
+    "run_timeout_min": 150, "max_runs_per_day": 10, "min_disk_free_gb": 15, "pause_between_runs_s": 60,
     "usage_limit_backoff_min": [30, 60, 120, 300], "max_same_error": 3,
     "usage_limit_markers": ["usage limit", "rate limit", "429", "overloaded", "limit reached", "resets at"],
 }
@@ -230,6 +237,9 @@ PROGRESS.md 의 '최근 기록'에 한 줄 추가한다. 새로 필요한 과제
 영상·PNG 같은 대용량 파일과 API 키는 커밋하지 않는다(.gitignore 확인). push 가 실패하면 PROGRESS.md 에 적고 넘어간다.
 이 PC는 Windows 다: 명령은 PowerShell 도구로 실행하고(python, git 사용 가능), 서브에이전트에게도 그렇게 지시한다.
 .claude/ 폴더(에이전트 설정) 수정은 자율 세션에서 막혀 있다 — 필요하면 과제로 남겨 대화 세션에 맡긴다.
+토큰 절약: 이 과제를 기록(task-set)한 뒤 여유가 있으면 `python automation/lab.py next` 가 알려 주는 다음 과제를
+같은 실행에서 하나 더 진행한다 (이번 실행 최대 {tasks_per_run}개, 같은 방식으로 in_progress → 기록 → 커밋).
+Gemini(analyze/gemini_video.py)는 필요한 구간만(--start/--end), 낮은 fps 로 쓰고, 글자만 읽을 때는 --model gemini-flash-lite-latest.
 """
 
 
@@ -267,9 +277,12 @@ def run_loop(once=False):
             task_set(t["id"], status="in_progress")
             wj(STATE / "current.json", {"task": t["id"], "title": t["title"], "since": now(), "pid": os.getpid()})
             prompt = PROMPT.format(tid=t["id"], title=t["title"], goal=t["goal"], done_when=t["done_when"],
-                                   progress=t["progress"] or "없음", next=t["next"] or "없음")
+                                   progress=t["progress"] or "없음", next=t["next"] or "없음",
+                                   tasks_per_run=conf["tasks_per_run"])
             as_arg = any("{prompt}" in c for c in conf["claude_cmd"])
             cmd = [c.replace("{prompt}", prompt) for c in conf["claude_cmd"]]
+            model = t.get("model") or conf["model_by_agent"].get(t["agent"], conf["default_model"])
+            cmd += ["--model", model, "--max-budget-usd", str(conf["max_budget_usd"])]
             cmd[0] = shutil.which(cmd[0]) or cmd[0]  # Windows: claude → claude.CMD 경로 (subprocess는 .cmd를 스스로 못 찾음)
             t0 = time.time()
             try:
@@ -289,7 +302,7 @@ def run_loop(once=False):
             except Exception:
                 res = {}
             ok = code == 0 and not res.get("is_error", False)
-            log("runs.jsonl", {"task": t["id"], "ok": ok, "code": code, "seconds": secs, "cost_usd": res.get("total_cost_usd"),
+            log("runs.jsonl", {"task": t["id"], "ok": ok, "code": code, "seconds": secs, "cost_usd": res.get("total_cost_usd"), "model": model,
                                "note": (res.get("result") or out)[-400:]})
             after = next(x for x in tasks() if x["id"] == t["id"])
             if ok and after["updated"] <= dt.datetime.fromtimestamp(t0).isoformat(timespec="seconds"):
@@ -347,6 +360,9 @@ def main():
         sys.exit(1 if tech_check()[0] else 0)
     elif c == "env":
         print(json.dumps(env_check(), ensure_ascii=False, indent=1))
+    elif c == "next":
+        t = next_task()
+        print(json.dumps({k: t[k] for k in ("id", "title", "goal", "done_when", "progress", "next", "agent")}, ensure_ascii=False, indent=1) if t else "남은 과제 없음")
     elif c == "report":
         print(report())
     elif c == "run":

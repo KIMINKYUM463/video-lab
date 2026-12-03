@@ -9,8 +9,17 @@
   "--allowedTools",
   "Read,Write,Edit,Glob,Grep,Bash,PowerShell,Agent,WebSearch,WebFetch"
  ],
- "run_timeout_min": 120,
- "max_runs_per_day": 12,
+ "default_model": "opus",
+ "model_by_agent": {
+  "reference-researcher": "sonnet",
+  "frame-analyst": "sonnet",
+  "knowledge-keeper": "sonnet",
+  "release-manager": "sonnet"
+ },
+ "max_budget_usd": 5,
+ "tasks_per_run": 2,
+ "run_timeout_min": 150,
+ "max_runs_per_day": 10,
  "min_disk_free_gb": 15,
  "pause_between_runs_s": 60,
  "usage_limit_backoff_min": [

@@ -1,6 +1,7 @@
 """Gemini 로 유튜브 영상을 다운로드 없이 분석 (공식 YouTube URL 입력).
 
-python analyze/gemini_video.py <영상ID 또는 URL> [--model gemini-flash-latest] [--fps 1] [--res low]
+python analyze/gemini_video.py <영상ID 또는 URL> [--model gemini-flash-latest] [--fps 0.5] [--res low] [--start 초 --end 초] [--prompt-file 파일]
+토큰 절약: 필요한 구간만(--start/--end), 낮은 fps(기본 0.5), 글자만 읽을 땐 --model gemini-flash-lite-latest
 → ../lab-work/<영상ID>/gemini.json (원문 응답 + 사용 토큰)
 
 역할 분담 (CLAUDE.md): Gemini 는 '내용·구성·자막 문구·편집 의도 가설'용. 초당 약 1장만 보므로
@@ -40,10 +41,13 @@ def key():
     sys.exit("lab/.env 에 GEMINI_API_KEY 없음")
 
 
-def run(vid, model="gemini-flash-latest", fps=1.0, res="low", prompt=PROMPT, tries=3):
+def run(vid, model="gemini-flash-latest", fps=0.5, res="low", prompt=PROMPT, tries=3, start=None, end=None):
     vid = re.sub(r".*(?:v=|youtu\.be/)", "", vid)[:11]
     url = f"https://www.youtube.com/watch?v={vid}"
-    body = {"contents": [{"parts": [{"file_data": {"file_uri": url}, "video_metadata": {"fps": fps}}, {"text": prompt}]}],
+    vm = {"fps": fps}
+    if start is not None: vm["start_offset"] = f"{start}s"
+    if end is not None: vm["end_offset"] = f"{end}s"
+    body = {"contents": [{"parts": [{"file_data": {"file_uri": url}, "video_metadata": vm}, {"text": prompt}]}],
             "generationConfig": {"responseMimeType": "application/json", "temperature": 0.2,
                                  "mediaResolution": {"low": "MEDIA_RESOLUTION_LOW", "medium": "MEDIA_RESOLUTION_MEDIUM"}[res]}}
     req = urllib.request.Request(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
@@ -64,11 +68,12 @@ def run(vid, model="gemini-flash-latest", fps=1.0, res="low", prompt=PROMPT, tri
     except Exception:
         parsed = None
     usage = r.get("usageMetadata", {})
-    rec = {"video": vid, "model": model, "fps": fps, "media_resolution": res, "seconds": round(time.time() - t0, 1),
+    rec = {"video": vid, "model": model, "fps": fps, "media_resolution": res, "start": start, "end": end, "seconds": round(time.time() - t0, 1),
            "usage": usage, "at": dt.datetime.now().isoformat(timespec="seconds")}
     d = WORK / vid
     d.mkdir(parents=True, exist_ok=True)
-    (d / "gemini.json").write_text(json.dumps({**rec, "result": parsed, "raw": None if parsed else text},
+    name = "gemini.json" if start is None and end is None else f"gemini_{start}-{end}.json"
+    (d / name).write_text(json.dumps({**rec, "result": parsed, "raw": None if parsed else text},
                                               ensure_ascii=False, indent=1), encoding="utf-8")
     (LAB / "logs").mkdir(exist_ok=True)
     with open(LAB / "logs" / "gemini_usage.jsonl", "a", encoding="utf-8") as f:
@@ -80,8 +85,10 @@ if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser()
     ap.add_argument("video"); ap.add_argument("--model", default="gemini-flash-latest")
-    ap.add_argument("--fps", type=float, default=1.0); ap.add_argument("--res", default="low", choices=["low", "medium"])
+    ap.add_argument("--fps", type=float, default=0.5); ap.add_argument("--res", default="low", choices=["low", "medium"])
+    ap.add_argument("--start", type=float); ap.add_argument("--end", type=float); ap.add_argument("--prompt-file")
     a = ap.parse_args()
-    rec, parsed = run(a.video, a.model, a.fps, a.res)
+    pr = Path(a.prompt_file).read_text(encoding="utf-8") if a.prompt_file else PROMPT
+    rec, parsed = run(a.video, a.model, a.fps, a.res, pr, start=a.start, end=a.end)
     print(json.dumps({k: rec[k] for k in ("video", "model", "seconds", "usage")}, ensure_ascii=False))
     print("JSON 파싱", "성공" if parsed else "실패 — gemini.json 의 raw 확인")

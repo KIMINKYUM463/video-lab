@@ -20,6 +20,7 @@ from pathlib import Path
 t = Path(r"{tmp}")
 lab.LAB, lab.TASKS = t, t / "tasks.json"
 mode = sys.argv[1]
+(t / "argv.txt").write_text(" ".join(sys.argv[3:]), encoding="utf-8")
 tid = re.search(r"과제: (T\\d+)", sys.argv[2]).group(1)
 if mode == "limit":
     print("Claude usage limit reached. resets at 5pm", file=sys.stderr); sys.exit(1)
@@ -34,9 +35,11 @@ def conf(mode):
                       "usage_limit_backoff_min": [0], "min_disk_free_gb": 0})
 
 
-# 1) 정상: 과제 2개를 차례로 끝내고 할 일 없음으로 종료
-lab.task_add("A", "g", "d", 1); lab.task_add("B", "g", "d", 2)
+# 1) 정상: 과제 2개를 차례로 끝내고 할 일 없음으로 종료. 담당별 모델·실행 상한이 명령에 붙어야 한다
+lab.task_add("A", "g", "d", 1); lab.task_add("B", "g", "d", 2, agent="frame-analyst")
 conf("ok"); lab.run_loop()
+argv = (tmp / "argv.txt").read_text(encoding="utf-8")
+assert "--model sonnet" in argv and "--max-budget-usd 5" in argv, argv  # 마지막 실행 = B(frame-analyst → sonnet)
 assert [t["status"] for t in lab.tasks()] == ["done", "done"], lab.tasks()
 assert not (lab.STATE / "runner.lock").exists()
 
