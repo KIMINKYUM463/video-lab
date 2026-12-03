@@ -28,18 +28,18 @@
   "priority": 2,
   "agent": "reference-researcher",
   "related": "",
-  "status": "todo",
+  "status": "needs_review",
   "created": "2026-12-04T01:16:18",
   "started": "2026-12-04T01:45:56",
-  "updated": "2026-12-04T02:43:46",
+  "updated": "2026-12-04T08:42:32",
   "attempts": 0,
-  "progress": "후보 64편(research/references/side_hustle_interview_candidates.md). 상위 5편은 대화 세션이 scripts/measure_refs.sh 로 측정 중 — 자율 실행은 이 5편(oqnDkP1FEg8 FfWQMdOH5LY B0a5ak9dxaU Zb5vC6OAMCk mtt8jIsIdQg)을 건드리지 말 것",
+  "progress": "research/references/index.md 에 10편(§7 항목: 채널·URL·제목·업로드·구독·조회·길이·장르·해상도/FPS(미측정은 미확인)·성과·목적·가치·상태) 기록. 장르 분산+성과 상/하 대조. 메타데이터는 기존 후보 파일 값, 다운로드 없음, 대화 세션 측정 5편 미접촉",
   "done_steps": [],
   "outputs": [
    "research/references/index.md"
   ],
   "blocked_reason": "",
-  "next": "N잡연구소 채널 확인(사용자), 다음 측정 묶음 선정"
+  "next": "슈카월드 glG__Zh1woE 제목·채널ID 확인, 다음 측정 묶음(휴먼스토리 scQzcBEC9GA·지식인사이드 u0RtU4u8Pw0) 선정, N잡연구소 채널 사용자 확인"
  },
  {
   "id": "T0003",

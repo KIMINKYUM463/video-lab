@@ -42,3 +42,4 @@ T0020 03:31 YT_BLOCKED 6시간 대기 중, 측정 못함(blocked). 09:14 이후 
 - 2026-12-04 T0032 blocked: V17~V19 는 최종 mp4 만 있고 질문 카드/질문 음성 생성 파이프라인 소스가 이 PC에 없음 → 위치 확인 요청.
 - 2026-12-04 T0034: 과일장수 hook 정지 슬라이드에 발화 동기 카메라 이동(MC-001, edit/src/Video.tsx Cam + build.py clip cam=). 첫 10초 정지 최장 1204m 8.17→2.17s, 1206m 8.70→2.17s(첫 15초 부분 렌더, qc 확인). 오디오는 기존/새 plan wav 표본 동일 — 납품 mp4 의 렌더 후 마스터링(-14 LUFS/-1.5 dBTP 추정) 단계가 기록 없음 → T0039. 전체 길이 재렌더 미실시.
 - 2026-12-04 T0039(done): 과일장수 납품 단계 고정 — edit/scripts/deliver.py(Remotion 렌더→engine/loudness.fix, preset deliver-remotion-14, 출력 out/deliver/). loudness.fix 버그 2건(이득 1회 보정 부족, TP 재시도 시 이득 재보정 없음) 수정. 전체 재렌더 1204m/1206m -14.1/-14.2 LUFS(기존 -14.0/-14.1), TP -3.1/-3.2, 클리핑 0, 첫10초 정지 2.17s. qc PASS-WITH-ISSUES: 1206m 리미터 과다(LRA 8.2→6.5) → T0040. 기존 납품본 교체는 안 함.
+- 2026-12-04 T0002(needs_review): research/references/index.md 에 1차 연구 대상 10편(§7 항목·장르 분산·성과 대조) 정리. 다운로드 없음.
