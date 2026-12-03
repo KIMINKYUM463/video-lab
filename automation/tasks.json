@@ -49,16 +49,20 @@
   "priority": 2,
   "agent": "engine-developer",
   "related": "",
-  "status": "todo",
+  "status": "done",
   "created": "2026-12-04T01:16:18",
-  "started": null,
-  "updated": "2026-12-04T01:16:18",
+  "started": "2026-12-04T08:44:17",
+  "updated": "2026-12-04T08:49:31",
   "attempts": 0,
-  "progress": "",
+  "progress": "vlab.detect_events 하드 변화마다 kind=scene(앞1초 움직인 프레임<0.3)|motion. wingsfarm-e20 plan 기준 scene precision 29/29=1.000 recall 29/31=0.935 (전체 하드변화 precision 0.45). 오검출 37개는 전부 임베드 화면녹화 안 페이지 변화. 실사는 카메라 컷도 motion → T0041",
   "done_steps": [],
-  "outputs": [],
+  "outputs": [
+   "analyze/vlab.py",
+   "tests/test_vlab.py",
+   "research/findings/2026-12-04_T0003_scene-vs-inner-change.md"
+  ],
   "blocked_reason": "",
-  "next": ""
+  "next": "T0041 실사 컷 vs 자막 교체; 압축 유튜브 그래픽 영상에서 0.05 문턱 검증"
  },
  {
   "id": "T0004",
@@ -830,5 +834,24 @@
   "outputs": [],
   "blocked_reason": "",
   "next": "원인 가설: loudness.fix TP 재시도가 천장을 over+0.3dB 씩 낮추고 이득을 올려 메움(첫 시도 천장 0.65 → 0.579, 최종 TP -3.2 로 여유 1.7dB 남음). 재시도 시 낮추는 폭을 줄이거나 true-peak 오버샘플 리미터(alimiter 대신 loudnorm TP 또는 4x 업샘플 후 리미터) 비교. raw: edit/out/raw_e1206m.mp4, 실행: python scripts/deliver.py e1206m --skip-render"
+ },
+ {
+  "id": "T0041",
+  "title": "실사 컷 vs 자막·요소 교체 구분 (인터뷰)",
+  "goal": "실사 영상에서 kind=motion 하드 변화를 카메라 컷과 자막/그래픽 교체로 나눠 인터뷰 컷 통계를 정확히",
+  "done_when": "정답 있는 실사 편집본(우리 렌더 또는 수동 라벨 1편) 기준 카메라 컷 precision/recall 0.9 이상, 테스트 추가",
+  "priority": 3,
+  "agent": "frame-analyst",
+  "related": "",
+  "status": "todo",
+  "created": "2026-12-04T08:49:26",
+  "started": null,
+  "updated": "2026-12-04T08:49:26",
+  "attempts": 0,
+  "progress": "",
+  "done_steps": [],
+  "outputs": [],
+  "blocked_reason": "",
+  "next": ""
  }
 ]

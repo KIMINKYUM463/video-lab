@@ -71,7 +71,7 @@ def read_gray(video, w=160):
 
 def detect_events(diff, fps, area=None):
     """diff: 프레임 i와 i-1의 평균 절대차(0~255). area: 20레벨 넘게 바뀐 픽셀 비율.
-    하드 변화 = 앞뒤보다 3배 이상 튀는 한 프레임 스파이크 (장면 전환 + 자막·요소 교체를 모두 포함).
+    하드 변화 = 앞뒤보다 3배 이상 튀는 한 프레임 스파이크. 각 하드 변화에 kind(scene|motion)를 붙인다 (아래 주석).
     흰 배경 설명 영상은 장면 전환도 diff 3~15 수준이라 절대 문턱을 높게 두면 놓친다 (wingsfarm-e20 실측)."""
     area = np.zeros_like(diff) if area is None else area
     med = float(np.median(diff))
@@ -81,8 +81,16 @@ def detect_events(diff, fps, area=None):
     cuts, runs = [], []
     for i in range(1, len(diff) - 1):
         if diff[i] >= hi and diff[i] > 3 * max(diff[i - 1], diff[i + 1], 0.5):
-            # 장면 전환 vs 자막/요소 교체 구분은 아직 못 한다: 면적 비율로 나누면 흰 배경 설명 영상에서 틀림 (과제 등록됨)
             cuts.append({"frame": i, "t": round(i / fps, 3), "diff": round(float(diff[i]), 2), "area": round(float(area[i]), 3)})
+    # 종류 구분 (T0003): scene = 정지한 1초 뒤의 변화(앞 1초 움직인 프레임 비율 < 0.3), motion = 움직임 도중의 변화.
+    # 그래픽 영상에서 motion = 재생 중인 화면녹화·클립 안 페이지 변화 (wingsfarm-e20: 장면 전환 29/31 이 0.0, 클립 안 변화 37개 모두 >= 0.48).
+    # 실사(인터뷰)는 늘 움직이므로 카메라 컷도 motion 이 된다 → 실사에서 scene/motion 비율은 장면 전환 통계로 쓰지 않는다.
+    # 면적 비율로는 구분 안 됨 (흰 배경 장면 전환 area 0.04~0.13 < 클립 안 변화).
+    active = diff > 0.05
+    w = max(1, int(round(fps)))
+    for c in cuts:
+        pre = active[max(1, c["frame"] - w):c["frame"] - 1]
+        c["kind"] = "scene" if pre.size == 0 or pre.mean() < 0.3 else "motion"
     i = 0
     cutset = {c["frame"] for c in cuts}
     while i < len(diff):
@@ -98,7 +106,7 @@ def detect_events(diff, fps, area=None):
         else:
             i += 1
     return {"thresholds": {"median": round(med, 3), "mad": round(mad, 3), "cut": round(hi, 2), "motion": round(lo, 2)},
-            "cuts": cuts, "motion_runs": runs}
+            "static_frame_ratio": round(float(np.mean(~active)), 3), "cuts": cuts, "motion_runs": runs}
 
 
 def frames(video, sheets=12):
@@ -120,7 +128,9 @@ def frames(video, sheets=12):
     cuts = ev["cuts"]
     gaps = np.diff([0] + [c["t"] for c in cuts] + [meta["duration_s"]])
     black = [i for i, l in enumerate(luma) if l < 8]
+    kinds = [c["kind"] for c in cuts]
     ev["summary"] = {"frames_decoded": len(diff), "frames_expected": meta["frames_est"], "hard_change_count": len(cuts),
+                     "scene_change_count": kinds.count("scene"), "motion_change_count": kinds.count("motion"),
                      "motion_run_count": len(ev["motion_runs"]),
                      "shot_len_s": {"mean": round(float(gaps.mean()), 3), "median": round(float(np.median(gaps)), 3),
                                     "p10": round(float(np.percentile(gaps, 10)), 3), "p90": round(float(np.percentile(gaps, 90)), 3)},
@@ -275,7 +285,7 @@ def cutqc(video):
     issues.sort(key=lambda i: i["t"])
     save(d, "cutqc.json", issues)
     lines = [f"# cutqc — {Path(video).name}", "",
-             f'LUFS {au["integrated_lufs"]} · TruePeak {au["true_peak_dbtp"]} dBTP · hard changes {fr["summary"]["hard_change_count"]} · '
+             f'LUFS {au["integrated_lufs"]} · TruePeak {au["true_peak_dbtp"]} dBTP · hard changes {fr["summary"]["hard_change_count"]} (scene {fr["summary"].get("scene_change_count", "?")}) · '
              f'words {len(allw)} · issues {len(issues)}', "",
              "> 자동 탐지 후보다. 각 항목은 해당 구간을 듣고/프레임을 보고 사람이든 qc 에이전트든 확인해야 확정된다.", "",
              "| t(s) | type | sev | evidence | words |", "|---|---|---|---|---|"]

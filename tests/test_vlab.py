@@ -19,6 +19,13 @@ v = Path(str(v).replace(".mp4", ".mkv"))
 
 ev = vlab.frames(v, sheets=1)
 assert [c["frame"] for c in ev["cuts"]] == [60], ev["cuts"]
+assert ev["cuts"][0]["kind"] == "scene", ev
+
+# 종류 구분 (T0003): 정지 뒤 스파이크 = scene, 움직임 도중 스파이크 = motion, 첫 프레임 근처도 오류 없이 scene
+import numpy as np
+d = np.zeros(900); d[300:600] = 0.5; d[2] = d[100] = d[450] = 10.0
+k = {c["frame"]: c["kind"] for c in vlab.detect_events(d, 30)["cuts"]}
+assert k == {2: "scene", 100: "scene", 450: "motion"}, k
 assert (Path(os.environ["VLAB_WORK"]) / "synth" / "sheets" / "cut_000060.png").exists()
 
 au = vlab.audio(v)
@@ -37,6 +44,11 @@ if vid.exists() and plan.exists():
     cuts = vlab.frames(vid, sheets=0)["cuts"]
     recall = sum(any(abs(c["t"] - t) <= 0.1 for c in cuts) for t in b) / len(b)
     assert recall >= 0.95, recall  # 2026-12-04 기준 30/31
-    print(f"benchmark ok: scene boundary recall {recall:.3f} ({len(b)} boundaries)")
+    sc = [c for c in cuts if c["kind"] == "scene"]
+    s_prec = sum(any(abs(c["t"] - t) <= 0.1 for t in b) for c in sc) / len(sc)
+    s_rec = sum(any(abs(c["t"] - t) <= 0.1 for c in sc) for t in b) / len(b)
+    assert s_prec >= 0.9 and s_rec >= 0.9, (s_prec, s_rec)  # 2026-12-04 기준 29/29, 29/31
+    print(f"benchmark ok: scene boundary recall {recall:.3f} ({len(b)} boundaries); "
+          f"kind=scene precision {s_prec:.3f} recall {s_rec:.3f} ({len(sc)} scene / {len(cuts)} hard)")
 else:
     print("benchmark skipped (영상 없음)")

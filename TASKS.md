@@ -4,7 +4,6 @@
 
 | ID | P | 상태 | 과제 | 담당 | 진행 | 다음 |
 |---|---|---|---|---|---|---|
-| T0003 | 2 | todo | 장면 전환 vs 자막/요소 교체 구분 | engine-developer |  |  |
 | T0005 | 2 | todo | 정지 화면 구간 분포 비교 (H2) | frame-analyst | EO 시각 변화 간격 p90 5.5s/정지 최장 8s, 우리 p90 23s/13.3s. 인터뷰라 직접 비교 한계 | 설명형 레퍼런스 측정 |
 | T0006 | 2 | todo | 자막 OCR·위치·크기 측정 도구 | engine-developer |  |  |
 | T0007 | 2 | todo | 실사 말하기 영상 컷 편집 벤치마크 만들기 | cut-editor |  |  |
@@ -20,6 +19,7 @@
 | T0040 | 2 | todo | 1206m 납품 재마스터링: 리미터 과다 완화 |  |  | 원인 가설: loudness.fix TP 재시도가 천장을 over+0.3dB 씩 낮추고 이득을 올려 메움(첫 |
 | T0013 | 3 | todo | 마스터링 기준 재검토 (−16.2 LUFS, −2.7 dBTP) | audio-mixer |  |  |
 | T0031 | 3 | todo | P2 아이콘 슬라이드 정지 줄이기: 요소를 말 단어 시점에 순차 등장 | motion-camera |  |  |
+| T0041 | 3 | todo | 실사 컷 vs 자막·요소 교체 구분 (인터뷰) | frame-analyst |  |  |
 | T0020 | 1 | blocked | 운영 4채널 기준선 측정 (AI윙스랩·코딩하는 과일장수·AI롱폼연구소·AI윙스스쿨) | frame-analyst | 03:31 재확인: YT_BLOCKED 6시간 안 지남(09:14 이후). 다운로드 시도 안 함, 8편 미측정 | 막힘: YouTube 봇 차단 대기(09:14 이후 재시도) 또는 사용자가 영상을 lab-work/refs/ 에 직접 배치 |
 | T0021 | 1 | blocked | 운영 채널 편집 진단 리포트 (레퍼런스 대비 차이와 개선안) | viewer-psychology | 9차(06:33): YT_BLOCKED 미경과 재확인, refs 에 4편 없음. 진행 없음 | 막힘: YT_BLOCKED(03:13) 6시간 미경과 — 09:14 이후 자동 해제 |
 | T0028 | 1 | blocked | 편집 Claude 연결: 연구 결과를 편집 스킬로 배포 | engine-developer | AI윙스랩·AI롱폼연구소는 같은 편집 방식(사용자 2026-12-04). 편집 프로젝트 위치·렌더 도구는 아직 미확인 | 막힘: 사용자 확인 필요: 다른 PC에서 인터뷰 편집에 쓰는 프로젝트 폴더/스킬 이름과 렌더 방식. .claude/skills 작성은 대화 세션에서 |
@@ -40,6 +40,7 @@
 | T0014 | 1 | done | 서브에이전트 tools 에 PowerShell 추가 (Windows 셸 실행) | release-manager | 사용자 승인(2026-12-04 '권한 줘'): 에이전트 14개 tools 에 PowerShell 추가, 자율 실행 allowedTools 에  | 승인 후 편집 → 새 세션에서 qc-inspector 로 vlab probe 실행 확인 |
 | T0034 | 1 | done | 과일장수 hook 첫 슬라이드 정지 해소: 첫 10초 정지 8.2/8.7s → ≤3s | motion-camera | hook 정지 슬라이드에 발화 단어 시점 카메라 이동(MC-001) 구현: 과일장수 edit/src/Video.tsx Cam, plan.ts c | T0039: 마스터링 단계 고정 후 e1204m·e1206m 전체 길이 재렌더 |
 | T0039 | 1 | done | 과일장수 납품 마스터링 단계 고정 + e1204m·e1206m 전체 재렌더 | motion-camera | 납품 단계 고정: 과일장수 edit/scripts/deliver.py(Remotion 렌더→engine/loudness.fix, preset p | T0040: 1206m 리미터 완화 후 재마스터링, 결과 좋으면 out/deliver 를 납품본으로 교체(사 |
+| T0003 | 2 | done | 장면 전환 vs 자막/요소 교체 구분 | engine-developer | vlab.detect_events 하드 변화마다 kind=scene(앞1초 움직인 프레임<0.3)|motion. wingsfarm-e20 pla | T0041 실사 컷 vs 자막 교체; 압축 유튜브 그래픽 영상에서 0.05 문턱 검증 |
 | T0009 | 2 | done | GitHub private 저장소 연결 | release-manager | https://github.com/KIMINKYUM463/video-lab push 완료, 자동 실행이 매 실행 push 중 | 다른 PC에서 clone + scripts/update.ps1 실행 결과 확인 |
 | T0011 | 1 | dropped | CT-001 실험: explainer 장면 전환을 문장 도중으로 옮기기 | engine-developer | 사용자 지시(2026-12-04): 윙스팜은 개선 대상 아님. CT-001 실험은 운영 채널 영상으로 재설계(T0022) |  |
 | T0019 | 2 | dropped | 윙스팜 20편 QC 지적사항 실험 (E1 스크롤 저더·E2 흰 화면·E4 정지 장면) | engine-developer | 사용자 지시(2026-12-04): 윙스팜은 개선 대상 아님 |  |
