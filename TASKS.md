@@ -4,7 +4,6 @@
 
 | ID | P | 상태 | 과제 | 담당 | 진행 | 다음 |
 |---|---|---|---|---|---|---|
-| T0027 | 1 | todo | 자막 문구 결합: subs.py 구간 + Gemini 문구 짝짓기 | engine-developer |  |  |
 | T0032 | 1 | todo | AI 인터뷰어 질문 카드 정지 줄이기: 질문 음성 1문장(≤4s)+카드 ≤5s | viewer-psychology |  |  |
 | T0034 | 1 | todo | 과일장수 hook 첫 슬라이드 정지 해소: 첫 10초 정지 8.2/8.7s → ≤3s | motion-camera |  |  |
 | T0002 | 2 | todo | 정보형 대형 채널 레퍼런스 후보 10편 선정 | reference-researcher | 후보 64편(research/references/side_hustle_interview_candidates.md). 상위 5편은 대화 세션이 s | N잡연구소 채널 확인(사용자), 다음 측정 묶음 선정 |
@@ -23,13 +22,14 @@
 | T0038 | 2 | todo | 흰 아이콘 슬라이드 정지 해소 (W-5): 슬라이드 1장 ≤10s, 변화 간격 ≤5s | motion-camera |  |  |
 | T0013 | 3 | todo | 마스터링 기준 재검토 (−16.2 LUFS, −2.7 dBTP) | audio-mixer |  |  |
 | T0031 | 3 | todo | P2 아이콘 슬라이드 정지 줄이기: 요소를 말 단어 시점에 순차 등장 | motion-camera |  |  |
-| T0021 | 1 | in_progress | 운영 채널 편집 진단 리포트 (레퍼런스 대비 차이와 개선안) | viewer-psychology | 7차: YT 차단 중 P3~P12 정지≥8s 24곳 전부 3장씩 눈 확인·유형 분류(흰 아이콘 슬라이드 9, 화면녹화+PIP 9, 어두운 슬라이 | 09:14 이후 YT_BLOCKED 삭제 → 4편(lyfd5kOC1GY·xfSYy9MyHfw·NMdI0vUG |
+| T0021 | 1 | in_progress | 운영 채널 편집 진단 리포트 (레퍼런스 대비 차이와 개선안) | viewer-psychology | 8차(06:30): YT_BLOCKED(03:13) 6시간 미경과로 4편 다운로드·vlab 측정 불가. 로컬 lab-work 에는 4편 gemi | 09:14 이후 YT_BLOCKED 삭제 → 4편(lyfd5kOC1GY·xfSYy9MyHfw·NMdI0vUG |
 | T0030 | 2 | in_progress | OZ 외주 편집본 음량 정규화 기준 적용 (-27.3 -> -16 LUFS) | audio-mixer | engine/loudness.py(자동 이득 2단 측정)+presets/audio/mixed-loudness-16.json+tests/test_ | T0037 에서 preset 리미터 5ms 지연 발견·수정(atrim) + TP 재시도 추가 → OZ 결과물 |
 | T0020 | 1 | blocked | 운영 4채널 기준선 측정 (AI윙스랩·코딩하는 과일장수·AI롱폼연구소·AI윙스스쿨) | frame-analyst | 03:31 재확인: YT_BLOCKED 6시간 안 지남(09:14 이후). 다운로드 시도 안 함, 8편 미측정 | 막힘: YouTube 봇 차단 대기(09:14 이후 재시도) 또는 사용자가 영상을 lab-work/refs/ 에 직접 배치 |
 | T0028 | 1 | blocked | 편집 Claude 연결: 연구 결과를 편집 스킬로 배포 | engine-developer | AI윙스랩·AI롱폼연구소는 같은 편집 방식(사용자 2026-12-04). 편집 프로젝트 위치·렌더 도구는 아직 미확인 | 막힘: 사용자 확인 필요: 다른 PC에서 인터뷰 편집에 쓰는 프로젝트 폴더/스킬 이름과 렌더 방식. .claude/skills 작성은 대화 세션에서 |
 | T0026 | 2 | blocked | 부업 인터뷰 미확보 3편 측정 (B0a5ak9dxaU Zb5vC6OAMCk mtt8jIsIdQg) |  |  | 막힘: YouTube 봇 확인 차단(2026-12-04 03:0x). REFERENCE_POLICY: 쿠키·프록시 우회 금지, 6시간 이상 대기 후 scripts/measure_refs.sh 로 재시도(YT_BLOCKED 기록함). 또는 사용자가 파일을 ../lab-work/refs/ 에 직접 넣기 |
 | T0010 | 1 | needs_review | 프로젝트 서브에이전트 실제 호출 확인 | knowledge-keeper | Agent 도구 목록에 프로젝트 에이전트 14개 모두 인식됨. qc-inspector 실제 호출 성공(도구 37회, 6분) → quality-c | T0014 해결 후 qc-inspector 재호출해 vlab probe/audio 재측정 일치 확인, QC  |
 | T0012 | 1 | needs_review | 레퍼런스 자막 디자인 측정 (EO·김작가) | typography | EO(대사 자막 98.9%, Pretendard SemiBold 후보 -4%자간, 49px, 하단 8.8%) / 김작가(대사 자막 없음, Q 질 | findings 문서 정리, EO 자막-발화 타이밍 차이 계산 |
+| T0027 | 1 | needs_review | 자막 문구 결합: subs.py 구간 + Gemini 문구 짝짓기 | engine-developer | engine/caption_join.py v0.1: subs.py 구간 시각·박스 + Gemini 질문 문구를 '자막 문구↔구간 전 15s~후  | 다른 채널(자막·질문 형식 다른 영상)에서 재검증 — 같은 영상으로 만든 규칙이라 과적합 가능. 발화 없는  |
 | T0037 | 1 | needs_review | 새소재 파이프라인 마스터 TP 리미터 (T1 TP +0.8, 클리핑 24) | audio-mixer | T1 리미터 시험. compressor=anull·목표=원본 LUFS. 천장 0.55 는 100ms 블록 22.6% 감쇠라 과함, 0.65 →  | qc-inspector 로 v4 재검수(지연·청취 위험 7:13·8:18·19:07). LUFS 감소 해결안 |
 | T0004 | 2 | needs_review | 문장 간 쉼 길이 분포 비교 (H1) | cut-editor | 인터뷰 2편 vs 윙스팜 비교: 우리 TTS가 더 느리고(5.5 vs 6.5음절/s) 문장끝 쉼이 더 김(0.22 vs 0.12~0.15s).  | 슈카월드 glG__Zh1woE 측정 후 판정 |
 | T0015 | 2 | needs_review | 부업 인터뷰 상위 5편 측정 결과 비교 분석 | viewer-psychology | subs.json 있는 5편(김작가·EO·윙스팜·oqnDkP1FEg8·FfWQMdOH5LY)으로 compare 표 작성. FfWQ subs.py | T0026 해결 시 3편 추가 측정해 표 갱신; T0025 노란 자막 측정 후 자막 지표 재계산; 독립 검토 |

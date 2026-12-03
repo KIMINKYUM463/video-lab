@@ -424,9 +424,9 @@
   "status": "in_progress",
   "created": "2026-12-04T03:02:53",
   "started": "2026-12-04T03:32:03",
-  "updated": "2026-12-04T06:28:47",
+  "updated": "2026-12-04T06:30:43",
   "attempts": 0,
-  "progress": "7차: YT 차단 중 P3~P12 정지≥8s 24곳 전부 3장씩 눈 확인·유형 분류(흰 아이콘 슬라이드 9, 화면녹화+PIP 9, 어두운 슬라이드+PIP 4, 목업 2). 흰 슬라이드 전체 길이 16.3~30.8s(중앙 21.4) 측정. W-5 정정: 아이콘 순차 등장은 이미 구현됨 → 개선안을 슬라이드 ≤10s·변화 간격 ≤5s 로 수정(T0038 갱신)",
+  "progress": "8차(06:30): YT_BLOCKED(03:13) 6시간 미경과로 4편 다운로드·vlab 측정 불가. 로컬 lab-work 에는 4편 gemini_0-120 만 있음 확인. 진행 없음",
   "done_steps": [],
   "outputs": [
    "research/findings/2026-12-04_own-channel-diagnosis.md",
@@ -544,16 +544,19 @@
   "priority": 1,
   "agent": "engine-developer",
   "related": "",
-  "status": "todo",
+  "status": "needs_review",
   "created": "2026-12-04T03:19:39",
-  "started": null,
-  "updated": "2026-12-04T03:19:39",
+  "started": "2026-12-04T06:30:47",
+  "updated": "2026-12-04T06:32:09",
   "attempts": 0,
-  "progress": "",
+  "progress": "engine/caption_join.py v0.1: subs.py 구간 시각·박스 + Gemini 질문 문구를 '자막 문구↔구간 전 15s~후 3s 발화 전사' 글자 2-gram 포함률로 1:1 짝짓기(Gemini 시각은 ±10s 일 때 +0.3 가산만). 김작가 5iV7NuZBBoA: 정답 7개(원본 프레임 눈 확인) 중 6개 시각±0.5s+문구 정답, 오답 0. 누락 1개(1280.8 차이점)는 Gemini 가 문구를 안 줌. 텍스트 점수 1·2위 차 ≥0.17, 직장인 질문만 인트로 자막과 0.04 차라 시각 가산점이 결정. tests/test_caption_join.py(합성+벤치마크)",
   "done_steps": [],
-  "outputs": [],
+  "outputs": [
+   "engine/caption_join.py",
+   "tests/test_caption_join.py"
+  ],
   "blocked_reason": "",
-  "next": ""
+  "next": "다른 채널(자막·질문 형식 다른 영상)에서 재검증 — 같은 영상으로 만든 규칙이라 과적합 가능. 발화 없는 자막(인트로·홍보)은 시각 가산만으로 0.3<문턱 → 짝 안 됨(의도)"
  },
  {
   "id": "T0028",
