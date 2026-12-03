@@ -5,6 +5,7 @@
 | ID | P | 상태 | 과제 | 담당 | 진행 | 다음 |
 |---|---|---|---|---|---|---|
 | T0027 | 1 | todo | 자막 문구 결합: subs.py 구간 + Gemini 문구 짝짓기 | engine-developer |  |  |
+| T0032 | 1 | todo | AI 인터뷰어 질문 카드 정지 줄이기: 질문 음성 1문장(≤4s)+카드 ≤5s | viewer-psychology |  |  |
 | T0002 | 2 | todo | 정보형 대형 채널 레퍼런스 후보 10편 선정 | reference-researcher | 후보 64편(research/references/side_hustle_interview_candidates.md). 상위 5편은 대화 세션이 s | N잡연구소 채널 확인(사용자), 다음 측정 묶음 선정 |
 | T0003 | 2 | todo | 장면 전환 vs 자막/요소 교체 구분 | engine-developer |  |  |
 | T0005 | 2 | todo | 정지 화면 구간 분포 비교 (H2) | frame-analyst | EO 시각 변화 간격 p90 5.5s/정지 최장 8s, 우리 p90 23s/13.3s. 인터뷰라 직접 비교 한계 | 설명형 레퍼런스 측정 |
@@ -17,9 +18,10 @@
 | T0025 | 2 | todo | subs.py 색 자막(노란 진행자 자막) 측정 확장 | typography |  |  |
 | T0029 | 2 | todo | P2 편집점 앞 여유(30~60ms)+크로스페이드 실험 | cut-editor |  |  |
 | T0030 | 2 | todo | OZ 외주 편집본 음량 정규화 기준 적용 (-27.3 -> -16 LUFS) | audio-mixer |  |  |
+| T0033 | 2 | todo | 재사용 시연 클립 쉼 자르기 (1540ms·1360ms → ≤300ms) | cut-editor |  |  |
 | T0013 | 3 | todo | 마스터링 기준 재검토 (−16.2 LUFS, −2.7 dBTP) | audio-mixer |  |  |
 | T0031 | 3 | todo | P2 아이콘 슬라이드 정지 줄이기: 요소를 말 단어 시점에 순차 등장 | motion-camera |  |  |
-| T0021 | 1 | in_progress | 운영 채널 편집 진단 리포트 (레퍼런스 대비 차이와 개선안) | viewer-psychology | AI윙스랩 로컬 편집본 2편(새소재 P2, 외주편집본 0z3IYOjLOdI) 전 구간 측정 후 레퍼런스 4편과 비교. 개선안 5+1개(수치·근거 | T0020 측정(09:13 이후) 뒤 과일장수·AI롱폼연구소·AI윙스스쿨 진단을 같은 문서에 추가; 후속 실 |
+| T0021 | 1 | in_progress | 운영 채널 편집 진단 리포트 (레퍼런스 대비 차이와 개선안) | viewer-psychology | 2차: AI윙스랩 업로드 대응 로컬본 V17~V19(NwIzk-uw278·zJP4Osw1GF8·Qz_SQPcS3pg, 길이·제목 일치) 전 구간 | 09:13 이후 T0020 측정 → 나머지 3채널 진단 추가; 후속 T0032(질문 카드)·T0033(시연  |
 | T0020 | 1 | blocked | 운영 4채널 기준선 측정 (AI윙스랩·코딩하는 과일장수·AI롱폼연구소·AI윙스스쿨) | frame-analyst | 03:31 재확인: YT_BLOCKED 6시간 안 지남(09:14 이후). 다운로드 시도 안 함, 8편 미측정 | 막힘: YouTube 봇 차단 대기(09:14 이후 재시도) 또는 사용자가 영상을 lab-work/refs/ 에 직접 배치 |
 | T0028 | 1 | blocked | 편집 Claude 연결: 연구 결과를 편집 스킬로 배포 | engine-developer | AI윙스랩·AI롱폼연구소는 같은 편집 방식(사용자 2026-12-04). 편집 프로젝트 위치·렌더 도구는 아직 미확인 | 막힘: 사용자 확인 필요: 다른 PC에서 인터뷰 편집에 쓰는 프로젝트 폴더/스킬 이름과 렌더 방식. .claude/skills 작성은 대화 세션에서 |
 | T0026 | 2 | blocked | 부업 인터뷰 미확보 3편 측정 (B0a5ak9dxaU Zb5vC6OAMCk mtt8jIsIdQg) |  |  | 막힘: YouTube 봇 확인 차단(2026-12-04 03:0x). REFERENCE_POLICY: 쿠키·프록시 우회 금지, 6시간 이상 대기 후 scripts/measure_refs.sh 로 재시도(YT_BLOCKED 기록함). 또는 사용자가 파일을 ../lab-work/refs/ 에 직접 넣기 |
