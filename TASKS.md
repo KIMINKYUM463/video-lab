@@ -22,7 +22,6 @@
 | T0038 | 2 | todo | 흰 아이콘 슬라이드 정지 해소 (W-5): 슬라이드 1장 ≤10s, 변화 간격 ≤5s | motion-camera |  |  |
 | T0013 | 3 | todo | 마스터링 기준 재검토 (−16.2 LUFS, −2.7 dBTP) | audio-mixer |  |  |
 | T0031 | 3 | todo | P2 아이콘 슬라이드 정지 줄이기: 요소를 말 단어 시점에 순차 등장 | motion-camera |  |  |
-| T0030 | 2 | in_progress | OZ 외주 편집본 음량 정규화 기준 적용 (-27.3 -> -16 LUFS) | audio-mixer | 재렌더(수정 엔진) OZ_engine_v2: -16.5/TP-3.1/LRA6.1, 원본 대비 지연 4.96ms→-0.05ms(qc-inspect | OZ_l65·OZ_dyn 의 음성-배경 차이를 qc-inspector 로 측정(qc.py 방법) → 기준 3 |
 | T0020 | 1 | blocked | 운영 4채널 기준선 측정 (AI윙스랩·코딩하는 과일장수·AI롱폼연구소·AI윙스스쿨) | frame-analyst | 03:31 재확인: YT_BLOCKED 6시간 안 지남(09:14 이후). 다운로드 시도 안 함, 8편 미측정 | 막힘: YouTube 봇 차단 대기(09:14 이후 재시도) 또는 사용자가 영상을 lab-work/refs/ 에 직접 배치 |
 | T0021 | 1 | blocked | 운영 채널 편집 진단 리포트 (레퍼런스 대비 차이와 개선안) | viewer-psychology | 9차(06:33): YT_BLOCKED 미경과 재확인, refs 에 4편 없음. 진행 없음 | 막힘: YT_BLOCKED(03:13) 6시간 미경과 — 09:14 이후 자동 해제 |
 | T0028 | 1 | blocked | 편집 Claude 연결: 연구 결과를 편집 스킬로 배포 | engine-developer | AI윙스랩·AI롱폼연구소는 같은 편집 방식(사용자 2026-12-04). 편집 프로젝트 위치·렌더 도구는 아직 미확인 | 막힘: 사용자 확인 필요: 다른 PC에서 인터뷰 편집에 쓰는 프로젝트 폴더/스킬 이름과 렌더 방식. .claude/skills 작성은 대화 세션에서 |
@@ -34,6 +33,7 @@
 | T0004 | 2 | needs_review | 문장 간 쉼 길이 분포 비교 (H1) | cut-editor | 인터뷰 2편 vs 윙스팜 비교: 우리 TTS가 더 느리고(5.5 vs 6.5음절/s) 문장끝 쉼이 더 김(0.22 vs 0.12~0.15s).  | 슈카월드 glG__Zh1woE 측정 후 판정 |
 | T0015 | 2 | needs_review | 부업 인터뷰 상위 5편 측정 결과 비교 분석 | viewer-psychology | subs.json 있는 5편(김작가·EO·윙스팜·oqnDkP1FEg8·FfWQMdOH5LY)으로 compare 표 작성. FfWQ subs.py | T0026 해결 시 3편 추가 측정해 표 갱신; T0025 노란 자막 측정 후 자막 지표 재계산; 독립 검토 |
 | T0018 | 2 | needs_review | 질문 챕터 자막 자동 생성 모듈 (TY-002 구현) | engine-developer | engine/question_chapters.py v0.1 구현, tests/test_question_chapters.py(합성 정답+김작가 실 | 다른 채널 질문 자막 정답으로 재검증(과적합 확인), preset 으로 렌더 비교, 독립 검토 |
+| T0030 | 2 | needs_review | OZ 외주 편집본 음량 정규화 기준 적용 (-27.3 -> -16 LUFS) | audio-mixer | qc-inspector 가 OZ_l65·OZ_dyn 독립 측정: l65 -16.2/TP-1.7/LRA6.9 배경차 감소 3.13/4.95/3.1 | 사용자 검토: 섞인 오디오 LRA·배경차 report_only 결정 승인 여부. 효과음 강조 소실은 스템 분 |
 | T0036 | 3 | needs_review | gemini_video.py 구간 밖 시각 검출: --start/--end 지정 시 결과 시각이 범위 밖이면 경고·플래그 | engine-developer | out_of_range() 추가: --start/--end 지정 시 t/t0/t1/hook_ends_t 가 범위(±1s) 밖이면 경고 출력+ge | qc 검토. 구간 상대 시각(0 기준)으로 답하는 경우와 구분할지 결정 |
 | T0001 | 1 | done | 레퍼런스 영상 접근 정책 결정 받기 | reference-researcher | 사용자 허용(2026-12-04): 분석용 다운로드 허용. 조건·저장 규칙 기록 |  |
 | T0008 | 1 | done | Claude Code CLI 설치 확인과 자율 루프 실제 1회 실행 | release-manager | run --once 실제 실행 성공(645s, 사용량 약 $2.66): 과제 선택→qc-inspector 호출→리포트→상태 기록. 문제 2건(P | run --once 결과 확인 |

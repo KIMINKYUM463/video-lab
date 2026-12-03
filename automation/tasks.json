@@ -604,22 +604,23 @@
   "priority": 2,
   "agent": "audio-mixer",
   "related": "",
-  "status": "in_progress",
+  "status": "needs_review",
   "created": "2026-12-04T04:04:52",
   "started": "2026-12-04T04:37:45",
-  "updated": "2026-12-04T06:44:30",
+  "updated": "2026-12-04T06:49:40",
   "attempts": 0,
-  "progress": "재렌더(수정 엔진) OZ_engine_v2: -16.5/TP-3.1/LRA6.1, 원본 대비 지연 4.96ms→-0.05ms(qc-inspector 120창 확인), 영상 패킷 MD5 동일. 판정 PASS-WITH-ISSUES: 음성-배경 차이 감소 4.1~6.2dB(기준3, v3보다 0.7 나쁨), 0:00~0:20 효과음 4곳 강조 소실. 변형: dynaudnorm(f3000 g31) -16.9/TP-3.3/LRA6.1(LRA 개선 없음), 리미터 천장 0.65 -16.2/TP-1.7/LRA6.9(TP 여유 0.2)",
+  "progress": "qc-inspector 가 OZ_l65·OZ_dyn 독립 측정: l65 -16.2/TP-1.7/LRA6.9 배경차 감소 3.13/4.95/3.18dB(v2 4.08/6.16/4.17, 4안 중 최선), dyn -16.9/TP-3.3 감소 3.57/6.34/4.45(개선 없음, 버림). 둘 다 PASS-WITH-ISSUES. 프리셋 limit 0.55→0.65 채택(TP 여유는 엔진 AAC 후 TP 재시도 루프가 막음), 섞인 오디오는 LRA·배경차를 report_only 로 낮추는 결정 기록. test_loudness OK",
   "done_steps": [],
   "outputs": [
    "engine/loudness.py",
    "presets/audio/mixed-loudness-16.json",
    "tests/test_loudness.py",
    "quality-control/2026-12-04_T0030_OZ-loudness_qc.md",
-   "quality-control/2026-12-04_T0030_OZ-engine-v2_qc.md"
+   "quality-control/2026-12-04_T0030_OZ-engine-v2_qc.md",
+   "quality-control/2026-12-04_T0030_OZ-l65-dyn_qc.md"
   ],
   "blocked_reason": "",
-  "next": "OZ_l65·OZ_dyn 의 음성-배경 차이를 qc-inspector 로 측정(qc.py 방법) → 기준 3dB 안이면 preset limit 갱신. 안 되면 섞인 오디오는 LRA·배경차 기준을 '보고만'으로 낮추는 결정 기록"
+  "next": "사용자 검토: 섞인 오디오 LRA·배경차 report_only 결정 승인 여부. 효과음 강조 소실은 스템 분리 납품 요구로만 해결(가설)"
  },
  {
   "id": "T0031",
