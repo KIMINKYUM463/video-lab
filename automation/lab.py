@@ -208,7 +208,7 @@ def report():
 DEFAULT_CONF = {
     # 프롬프트는 표준 입력으로 넘긴다: Windows npm 설치본은 claude.cmd 라 여러 줄 인자가 cmd.exe 에서 깨진다
     "claude_cmd": ["claude", "-p", "--output-format", "json", "--permission-mode", "acceptEdits",
-                   "--allowedTools", "Read,Write,Edit,Glob,Grep,Bash,Agent,WebSearch,WebFetch"],
+                   "--allowedTools", "Read,Write,Edit,Glob,Grep,Bash,PowerShell,Agent,WebSearch,WebFetch"],
     "run_timeout_min": 120, "max_runs_per_day": 12, "min_disk_free_gb": 15, "pause_between_runs_s": 60,
     "usage_limit_backoff_min": [30, 60, 120, 300], "max_same_error": 3,
     "usage_limit_markers": ["usage limit", "rate limit", "429", "overloaded", "limit reached", "resets at"],
@@ -226,6 +226,10 @@ PROMPT = """너는 lab/ 의 자율 연구 세션이다. 먼저 CLAUDE.md, PROGRE
   python automation/lab.py task-set {tid} status=<in_progress|needs_review|blocked|done> note="실제로 한 일" next="다음 할 일" outputs=<만든 파일들,쉼표>
   (blocked 면 blocked_reason="..." 도 적는다. 사용자 승인이 필요한 일은 하지 말고 blocked 로 남긴다.)
 PROGRESS.md 의 '최근 기록'에 한 줄 추가한다. 새로 필요한 과제가 보이면 task-add 로 등록한다.
+마지막으로 GitHub 에 정리한다: git add -A → git commit -m "<과제ID> <한 일 요약>" (메시지 끝 줄: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>) → git push.
+영상·PNG 같은 대용량 파일과 API 키는 커밋하지 않는다(.gitignore 확인). push 가 실패하면 PROGRESS.md 에 적고 넘어간다.
+이 PC는 Windows 다: 명령은 PowerShell 도구로 실행하고(python, git 사용 가능), 서브에이전트에게도 그렇게 지시한다.
+.claude/ 폴더(에이전트 설정) 수정은 자율 세션에서 막혀 있다 — 필요하면 과제로 남겨 대화 세션에 맡긴다.
 """
 
 

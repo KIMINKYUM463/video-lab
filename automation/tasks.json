@@ -149,14 +149,17 @@
   "priority": 1,
   "agent": "release-manager",
   "related": "",
-  "status": "needs_review",
+  "status": "done",
   "created": "2026-12-04T01:16:19",
   "started": "2026-12-04T02:43:52",
-  "updated": "2026-12-04T02:44:00",
+  "updated": "2026-12-04T02:57:27",
   "attempts": 0,
-  "progress": "CLI 2.1.335 설치·로그인 완료(2026-12-04), python→claude.CMD 표준입력 호출 확인",
+  "progress": "run --once 실제 실행 성공(645s, 사용량 약 $2.66): 과제 선택→qc-inspector 호출→리포트→상태 기록. 문제 2건(PowerShell 권한, GitHub 단계 누락)은 T0014로 해결",
   "done_steps": [],
-  "outputs": [],
+  "outputs": [
+   "logs/daily",
+   "quality-control/2026-12-04_wingsfarm-e20_qc.md"
+  ],
   "blocked_reason": "",
   "next": "run --once 결과 확인"
  },
@@ -275,15 +278,18 @@
   "priority": 1,
   "agent": "release-manager",
   "related": "T0010",
-  "status": "blocked",
+  "status": "done",
   "created": "2026-12-04T03:30:00",
   "started": null,
-  "updated": "2026-12-04T03:30:00",
+  "updated": "2026-12-04T02:57:26",
   "attempts": 0,
-  "progress": "원인 확인: tools 에 Bash만 있고 이 PC 셸 도구는 PowerShell. 수정 내용 = 각 파일 4행 'Grep, Bash' → 'Grep, Bash, PowerShell' (다른 PC용 Bash 유지)",
+  "progress": "사용자 승인(2026-12-04 '권한 줘'): 에이전트 14개 tools 에 PowerShell 추가, 자율 실행 allowedTools 에 PowerShell 추가, 지시문에 GitHub commit/push 단계 추가",
   "done_steps": [],
-  "outputs": [],
-  "blocked_reason": "자율 세션 권한에서 .claude/agents 쓰기와 python 실행(lab.py·vlab.py)이 거부됨. 사용자 승인 필요: (1) .claude/agents/*.md 14개 편집 (2) 자율 실행 시 python 명령 허용 설정",
+  "outputs": [
+   "automation/lab.py",
+   "automation/config.example.json"
+  ],
+  "blocked_reason": "",
   "next": "승인 후 편집 → 새 세션에서 qc-inspector 로 vlab probe 실행 확인"
  }
 ]

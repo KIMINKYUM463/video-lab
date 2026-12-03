@@ -2,13 +2,12 @@
  "claude_cmd": [
   "claude",
   "-p",
-  "{prompt}",
   "--output-format",
   "json",
   "--permission-mode",
   "acceptEdits",
   "--allowedTools",
-  "Read,Write,Edit,Glob,Grep,Bash,Agent,WebSearch,WebFetch"
+  "Read,Write,Edit,Glob,Grep,Bash,PowerShell,Agent,WebSearch,WebFetch"
  ],
  "run_timeout_min": 120,
  "max_runs_per_day": 12,
