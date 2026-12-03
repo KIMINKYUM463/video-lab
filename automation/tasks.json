@@ -402,16 +402,16 @@
   "priority": 1,
   "agent": "frame-analyst",
   "related": "",
-  "status": "in_progress",
+  "status": "blocked",
   "created": "2026-12-04T03:02:53",
   "started": "2026-12-04T03:22:16",
-  "updated": "2026-12-04T03:25:56",
+  "updated": "2026-12-04T03:30:56",
   "attempts": 0,
-  "progress": "03:22 확인: YT_BLOCKED(03:14 기록) 6시간 안 됨 → 다운로드 시도 안 함. 8편 모두 lab-work 에 없음",
+  "progress": "03:31 재확인: YT_BLOCKED 6시간 안 지남(09:14 이후). 다운로드 시도 안 함, 8편 미측정",
   "done_steps": [],
   "outputs": [],
-  "blocked_reason": "",
-  "next": "09:14 이후 bash scripts/measure_refs.sh sM1rINvLHXY dBDQ6JGUrOo WuwjjEfkJ4Y XVJ3Dg8FZmA lyfd5kOC1GY hWi3kRCB7ms NMdI0vUGIXc uQI8W-iPMRQ → compare.py 표 → 시트 육안 확인"
+  "blocked_reason": "YouTube 봇 차단 대기(09:14 이후 재시도) 또는 사용자가 영상을 lab-work/refs/ 에 직접 배치",
+  "next": "09:14 이후 measure_refs.sh 로 8편 측정 → compare.py → 시트 육안 확인"
  },
  {
   "id": "T0021",
