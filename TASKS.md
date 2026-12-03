@@ -4,7 +4,7 @@
 
 | ID | P | 상태 | 과제 | 담당 | 진행 | 다음 |
 |---|---|---|---|---|---|---|
-| T0034 | 1 | todo | 과일장수 hook 첫 슬라이드 정지 해소: 첫 10초 정지 8.2/8.7s → ≤3s | motion-camera |  |  |
+| T0039 | 1 | todo | 과일장수 납품 마스터링 단계 고정 + e1204m·e1206m 전체 재렌더 | motion-camera |  |  |
 | T0002 | 2 | todo | 정보형 대형 채널 레퍼런스 후보 10편 선정 | reference-researcher | 후보 64편(research/references/side_hustle_interview_candidates.md). 상위 5편은 대화 세션이 s | N잡연구소 채널 확인(사용자), 다음 측정 묶음 선정 |
 | T0003 | 2 | todo | 장면 전환 vs 자막/요소 교체 구분 | engine-developer |  |  |
 | T0005 | 2 | todo | 정지 화면 구간 분포 비교 (H2) | frame-analyst | EO 시각 변화 간격 p90 5.5s/정지 최장 8s, 우리 p90 23s/13.3s. 인터뷰라 직접 비교 한계 | 설명형 레퍼런스 측정 |
@@ -38,6 +38,7 @@
 | T0001 | 1 | done | 레퍼런스 영상 접근 정책 결정 받기 | reference-researcher | 사용자 허용(2026-12-04): 분석용 다운로드 허용. 조건·저장 규칙 기록 |  |
 | T0008 | 1 | done | Claude Code CLI 설치 확인과 자율 루프 실제 1회 실행 | release-manager | run --once 실제 실행 성공(645s, 사용량 약 $2.66): 과제 선택→qc-inspector 호출→리포트→상태 기록. 문제 2건(P | run --once 결과 확인 |
 | T0014 | 1 | done | 서브에이전트 tools 에 PowerShell 추가 (Windows 셸 실행) | release-manager | 사용자 승인(2026-12-04 '권한 줘'): 에이전트 14개 tools 에 PowerShell 추가, 자율 실행 allowedTools 에  | 승인 후 편집 → 새 세션에서 qc-inspector 로 vlab probe 실행 확인 |
+| T0034 | 1 | done | 과일장수 hook 첫 슬라이드 정지 해소: 첫 10초 정지 8.2/8.7s → ≤3s | motion-camera | hook 정지 슬라이드에 발화 단어 시점 카메라 이동(MC-001) 구현: 과일장수 edit/src/Video.tsx Cam, plan.ts c | T0039: 마스터링 단계 고정 후 e1204m·e1206m 전체 길이 재렌더 |
 | T0009 | 2 | done | GitHub private 저장소 연결 | release-manager | https://github.com/KIMINKYUM463/video-lab push 완료, 자동 실행이 매 실행 push 중 | 다른 PC에서 clone + scripts/update.ps1 실행 결과 확인 |
 | T0011 | 1 | dropped | CT-001 실험: explainer 장면 전환을 문장 도중으로 옮기기 | engine-developer | 사용자 지시(2026-12-04): 윙스팜은 개선 대상 아님. CT-001 실험은 운영 채널 영상으로 재설계(T0022) |  |
 | T0019 | 2 | dropped | 윙스팜 20편 QC 지적사항 실험 (E1 스크롤 저더·E2 흰 화면·E4 정지 장면) | engine-developer | 사용자 지시(2026-12-04): 윙스팜은 개선 대상 아님 |  |

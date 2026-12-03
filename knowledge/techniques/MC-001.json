@@ -1,0 +1,45 @@
+{
+ "id": "MC-001",
+ "name": "정지 슬라이드 hook 의 발화 동기 카메라 이동",
+ "category": "motion-camera",
+ "status": "테스트 중",
+ "version": "0.1.0",
+ "analyzed_at": "2026-12-04",
+ "agent": "motion-camera",
+ "references": [
+  {
+   "channel": "코딩하는 과일장수 (자체)",
+   "video_url": "local: ~/Downloads/코딩하는 과일장수/edit/out/윙스_1204m.mp4, 윙스_1206m.mp4",
+   "range": {"t0": 0.0, "t1": 10.0, "f0": 0, "f1": 300}
+  }
+ ],
+ "observed": "영상 첫 hook 이 강의 화면 녹화(정지 슬라이드) 8.6~8.9s 를 그대로 써서 첫 10초 정지 8.17s/8.70s (vlab frame diff<0.5 연속).",
+ "measured": {
+  "before_first10s_still_max_s": {"1204m": 8.17, "1206m": 8.70},
+  "after_first10s_still_max_s": {"1204m": 2.17, "1206m": 2.17},
+  "key_interval_s": {"1204m": [1.1, 2.5, 1.0, 2.5, 1.0], "1206m": [0.9, 2.5, 2.1, 1.4]},
+  "ease_frames": 12,
+  "audio_change": "기존/새 plan 첫 450프레임 wav 표본 차이 0 (카메라는 오디오에 영향 없음)"
+ },
+ "estimated": {"values": {}, "confidence": ""},
+ "unknown": ["시청 지속률에 미치는 효과(업로드 데이터 없음)", "휴대폰 화면 가독성"],
+ "purpose": "얼굴·움직임 없는 슬라이드로 시작하는 hook 에서 말이 가리키는 숫자·항목으로 시선을 옮겨 첫 10초 정지를 없앤다 (F-1).",
+ "apply_when": ["hook/도입 클립이 정지 슬라이드이고 2.5s 넘게 이어질 때", "말에 슬라이드 속 숫자·항목 지명이 있을 때"],
+ "avoid_when": ["얼굴 화면·화면 녹화처럼 이미 움직임이 있을 때", "말과 무관한 고정 주기 줌(기계적 줌 금지)", "hook 자막 상자 뒤로 강조 대상이 들어가는 구도 — 원점을 옮겨 대상이 자막 위로 오게"],
+ "genres": {"인터뷰+강의 합본": "적용"},
+ "tools": ["Remotion"],
+ "license": "",
+ "implementation": {
+  "method": "plan 의 hook clip 에 cam=[[클립 안 초, 배율, 원점x%, 원점y%],...] — 키 시각은 단어 타임스탬프(전사)에서 숫자·항목을 말하는 단어 시작. 렌더는 원점 기준 배율을 왼위 기준 translate+scale 로 바꿔 키마다 12프레임 inOutCubic 보간(원점 이동 시 튐 없음). 변화 간격 ≤2.5s.",
+  "code": "~/Downloads/코딩하는 과일장수/edit/src/Video.tsx (Cam), scripts/build.py (clip cam=) — 저장소 밖",
+  "preset": ""
+ },
+ "tests": ["lab-work/T0034: before/after 첫 15초 vlab frames 측정, 오디오 wav 표본 비교"],
+ "qc": {"report": "quality-control/2026-12-04_T0034_hook-cam_qc.md", "result": "1차 PASS-WITH-ISSUES(구도 2곳 → 수정), 재검수 결과는 리포트 참조"},
+ "comparison": "",
+ "failures": ["1차: '마이너스 3,070원' 발화 중 확대가 늦음(키를 숫자 단어 끝 5.7s 에 둠) → 발화 시작 단어(4.6s)에 둔다", "1차: 1206m 마지막 키 배율 1.6 이 강조 카드·제목을 자름 → 1.35"],
+ "stable_version": "",
+ "applied_in": ["과일장수 e1204m·e1206m (부분 렌더)"],
+ "performance": "",
+ "history": [{"at": "2026-12-04", "change": "T0034 최초 구현·측정"}]
+}

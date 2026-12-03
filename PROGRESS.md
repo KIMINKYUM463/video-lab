@@ -40,3 +40,4 @@ T0020 03:31 YT_BLOCKED 6시간 대기 중, 측정 못함(blocked). 09:14 이후 
 - 2026-12-04 T0021(9차) 06:33 YT 차단 미해제 → blocked(09:14 해제). T0030: 수정 엔진으로 OZ 재렌더 -16.5/TP-3.1, 지연 4.96→-0.05ms 확인(qc-inspector), 그러나 음성-배경 차이 감소 4.1~6.2dB 로 PASS-WITH-ISSUES. dynaudnorm 변형 LRA 개선 없음, 천장 0.65 변형 TP-1.7 — 배경차 측정 남음.
 - 2026-12-04 T0030(needs_review): OZ_l65·OZ_dyn QC → 천장 0.65 채택(배경차 감소 3.13~4.95dB, 4안 중 최선), dynaudnorm 버림. 섞인 오디오는 LRA·배경차 report_only 결정 → 사용자 검토 대기. quality-control/2026-12-04_T0030_OZ-l65-dyn_qc.md
 - 2026-12-04 T0032 blocked: V17~V19 는 최종 mp4 만 있고 질문 카드/질문 음성 생성 파이프라인 소스가 이 PC에 없음 → 위치 확인 요청.
+- 2026-12-04 T0034: 과일장수 hook 정지 슬라이드에 발화 동기 카메라 이동(MC-001, edit/src/Video.tsx Cam + build.py clip cam=). 첫 10초 정지 최장 1204m 8.17→2.17s, 1206m 8.70→2.17s(첫 15초 부분 렌더, qc 확인). 오디오는 기존/새 plan wav 표본 동일 — 납품 mp4 의 렌더 후 마스터링(-14 LUFS/-1.5 dBTP 추정) 단계가 기록 없음 → T0039. 전체 길이 재렌더 미실시.

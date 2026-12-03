@@ -687,16 +687,20 @@
   "priority": 1,
   "agent": "motion-camera",
   "related": "",
-  "status": "todo",
+  "status": "done",
   "created": "2026-12-04T05:22:03",
-  "started": null,
-  "updated": "2026-12-04T05:22:03",
+  "started": "2026-12-04T06:52:29",
+  "updated": "2026-12-04T07:14:34",
   "attempts": 0,
-  "progress": "",
+  "progress": "hook 정지 슬라이드에 발화 단어 시점 카메라 이동(MC-001) 구현: 과일장수 edit/src/Video.tsx Cam, plan.ts cam 타입, build.py clip(cam=), e1204/e1206 plan + merge_ep 재생성(원본 백업 lab-work/T0034/backup). 첫 15초 부분 렌더 측정 첫10초 정지 최장 1204m 8.17→2.17s, 1206m 8.70→2.17s. qc 1차 구도 2곳 지적 → 수정 → 재검수 PASS-WITH-ISSUES(low: 1206m 제목 위끝·로고 겹침). 오디오 wav 표본 동일, 납품본 후처리 단계 미기록",
   "done_steps": [],
-  "outputs": [],
+  "outputs": [
+   "knowledge/techniques/MC-001.json",
+   "quality-control/2026-12-04_T0034_hook-cam_qc.md",
+   "../lab-work/T0034/"
+  ],
   "blocked_reason": "",
-  "next": ""
+  "next": "T0039: 마스터링 단계 고정 후 e1204m·e1206m 전체 길이 재렌더"
  },
  {
   "id": "T0035",
@@ -781,5 +785,25 @@
   "outputs": [],
   "blocked_reason": "",
   "next": ""
+ },
+ {
+  "id": "T0039",
+  "title": "과일장수 납품 마스터링 단계 고정 + e1204m·e1206m 전체 재렌더",
+  "goal": "기존 납품 mp4 는 Remotion 원시 출력(피크 32767 클리핑)에 기록 안 된 후처리(-13.6 LUFS/-1.5 dBTP, loudnorm 추정)가 있었다. 이 단계를 edit/scripts 에 명시(engine/loudness.py 재사용)하고 T0034 카메라 반영 전체 길이 재렌더. 1204m 5.7s 키·1206m 6.9s 구도는 T0034 에서 이미 수정됨",
+  "done_when": "전체 재렌더 2편 LUFS ±0.3 of 기존, TP<=-1 dBTP, 클리핑 0, 첫 10초 정지 ≤3s, qc 확인",
+  "priority": 1,
+  "agent": "motion-camera",
+  "related": "",
+  "status": "todo",
+  "created": "2026-12-04T07:05:32",
+  "started": null,
+  "updated": "2026-12-04T07:14:22",
+  "attempts": 0,
+  "progress": "",
+  "done_steps": [],
+  "outputs": [],
+  "blocked_reason": "",
+  "next": "",
+  "result": "재검수: 화면 medium 2건 해소, 정지 2.17/2.17s. 남은 것: 최종 렌더가 마스터링(TP<=-1dBTP, before LUFS ±0.2) 거치는지 확인"
  }
 ]
