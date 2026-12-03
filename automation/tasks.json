@@ -424,18 +424,22 @@
   "status": "in_progress",
   "created": "2026-12-04T03:02:53",
   "started": "2026-12-04T03:32:03",
-  "updated": "2026-12-04T06:24:34",
+  "updated": "2026-12-04T06:28:47",
   "attempts": 0,
-  "progress": "6차: YT 차단 중 로컬 AI윙스랩 새소재 인터뷰짬뽕 P3~P12 10편 vlab all+정지 위치+눈 확인 8곳(4-F). 신규 W-5 얼굴 없는 아이콘 슬라이드 정지 8~15s(10/10편 정지≥8s), W-1 질문 카드는 V 계열 한정으로 축소, 편집점 급상승 1.1~10.5/분(T0029 상향), 클리핑 0(T-1 은 T1 한정), 통합 우선순위 6차 갱신",
+  "progress": "7차: YT 차단 중 P3~P12 정지≥8s 24곳 전부 3장씩 눈 확인·유형 분류(흰 아이콘 슬라이드 9, 화면녹화+PIP 9, 어두운 슬라이드+PIP 4, 목업 2). 흰 슬라이드 전체 길이 16.3~30.8s(중앙 21.4) 측정. W-5 정정: 아이콘 순차 등장은 이미 구현됨 → 개선안을 슬라이드 ≤10s·변화 간격 ≤5s 로 수정(T0038 갱신)",
   "done_steps": [],
   "outputs": [
    "research/findings/2026-12-04_own-channel-diagnosis.md",
    "analyze/evidence.py",
    "tests/test_evidence.py",
-   "research/prompts/gemini_hook120.txt"
+   "research/prompts/gemini_hook120.txt",
+   "research/scripts/t21g_stills.py",
+   "research/scripts/t21g_white_luma.py",
+   "research/scripts/t21g_white_slides.py",
+   "research/scripts/t21g_grid.py"
   ],
   "blocked_reason": "",
-  "next": "09:13 이후 4편(lyfd5kOC1GY·xfSYy9MyHfw·NMdI0vUGIXc·0rFb0zlLW4E) measure_refs.sh(3편씩) → vlab 지표로 4-D 확정 → needs_review. L-0 사용자 확인"
+  "next": "09:14 이후 YT_BLOCKED 삭제 → 4편(lyfd5kOC1GY·xfSYy9MyHfw·NMdI0vUGIXc·0rFb0zlLW4E) measure_refs.sh(3편씩) → vlab 지표로 4-D 확정 → needs_review. L-0 사용자 확인"
  },
  {
   "id": "T0022",
@@ -756,16 +760,16 @@
  },
  {
   "id": "T0038",
-  "title": "아이콘 슬라이드 정지 해소 (W-5): 아이콘을 단어 시각에 순차 등장, 슬라이드 정지 ≤5s",
-  "goal": "AI윙스랩 새소재 인터뷰짬뽕 P 계열 11편 공통인 얼굴 없는 아이콘 슬라이드 8~15s 정지를 레퍼런스 정지 최장 3.1~5.5s 수준으로 줄인다 (근거 P8 1:27.2, P12 1:57.8, P6 10:17.1, P3 10:55.8)",
-  "done_when": "편집 파이프라인 아이콘 슬라이드 템플릿이 words.json 시각으로 아이콘을 하나씩 띄우고 5s 넘으면 컷 전환; P8 또는 P12 한 편 재렌더에서 vlab 정지 최장 ≤5.5s·정지≥8s 0개를 qc-inspector 가 확인",
+  "title": "흰 아이콘 슬라이드 정지 해소 (W-5): 슬라이드 1장 ≤10s, 변화 간격 ≤5s",
+  "goal": "P 계열 흰 아이콘 슬라이드가 16.3~30.8s(중앙 21.4s) 화면을 차지하고 아이콘 2~5개 등장 외 변화가 없어 정지 8~15s 가 생긴다(4-G, 아이콘 순차 등장은 이미 구현됨). 슬라이드 ≤10s·변화 간격 ≤5s 로 줄인다 (근거 P8 1:19.0~1:45.2, P12 1:46.7~2:08.1, P4 4:53.6~5:24.3)",
+  "done_when": "파이프라인이 흰 아이콘 슬라이드를 ≤10s 로 자르고 넘는 발화는 얼굴 컷/화면녹화로 넘김; P8 또는 P12 재렌더에서 흰 슬라이드 ≤10s·vlab 정지 최장 ≤5.5s 를 qc-inspector 가 확인",
   "priority": 2,
   "agent": "motion-camera",
   "related": "",
   "status": "todo",
   "created": "2026-12-04T06:24:34",
   "started": null,
-  "updated": "2026-12-04T06:24:34",
+  "updated": "2026-12-04T06:28:47",
   "attempts": 0,
   "progress": "",
   "done_steps": [],
