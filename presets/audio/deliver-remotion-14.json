@@ -1,0 +1,20 @@
+{
+  "id": "deliver-remotion-14",
+  "status": "테스트 중",
+  "use": "Remotion 원시 렌더(음성+BGM+효과음 섞임, 피크 클리핑 가능)를 납품용으로 마스터링. 과일장수 edit/scripts/deliver.py 가 사용.",
+  "evidence": "T0039: 기존 납품 윙스_1204m/1206m 전체 측정 -14.0/-14.1 LUFS, TP -1.2/-0.9 dBTP, AAC 96kHz(loudnorm 흔적 추정). quality-control/2026-12-04_T0039_deliver_qc.md",
+  "targets": {
+    "integrated_lufs": -14.0,
+    "tolerance_lu": 0.3,
+    "true_peak_max_dbtp": -1.5,
+    "lra_max_lu": 99
+  },
+  "compressor": "anull",
+  "limiter": "alimiter=limit=0.65:attack=5:release=100:level=false,atrim=start=0.005,asetpts=PTS-STARTPTS,apad=pad_dur=0.005",
+  "audio_codec": ["-c:a", "aac", "-b:a", "192k", "-ar", "48000"],
+  "notes": [
+    "기존 납품본 음량(-14.0 LUFS)을 유지하는 것이 목적이라 압축 없이 이득+리미터만(T0037 T1 방식).",
+    "기존 납품 1206m 은 TP -0.9 dBTP 로 -1 을 넘었다. 이 preset 은 -1.5 이하를 강제(loudness.fix 의 AAC 후 재측정 루프).",
+    "리미터 지연 보정(atrim 5ms)은 mixed-loudness-16 과 같은 이유."
+  ]
+}

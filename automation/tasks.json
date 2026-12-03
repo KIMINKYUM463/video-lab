@@ -794,16 +794,41 @@
   "priority": 1,
   "agent": "motion-camera",
   "related": "",
-  "status": "todo",
+  "status": "done",
   "created": "2026-12-04T07:05:32",
+  "started": "2026-12-04T07:15:54",
+  "updated": "2026-12-04T08:40:19",
+  "attempts": 0,
+  "progress": "납품 단계 고정: 과일장수 edit/scripts/deliver.py(Remotion 렌더→engine/loudness.fix, preset presets/audio/deliver-remotion-14.json, 출력 out/deliver/). loudness.fix 버그 2건 수정: 리미터 비선형이라 이득 1회 보정 부족(-14.4)→최대3회, TP 재시도로 천장 낮출 때 이득 재보정 없음(-14.7)→재보정. 전체 재렌더 1204m -14.1(기존 -14.0)/TP-3.1, 1206m -14.2(-14.1)/TP-3.2, 클리핑 0, 첫10초 정지 2.17/2.17s, 지연 -1표본, 10초 이후 영상 기존과 동일. qc PASS-WITH-ISSUES: 1206m 리미터 과다(3dB+ 감쇠 17.8%, LRA 8.2→6.5)→T0040",
+  "done_steps": [],
+  "outputs": [
+   "presets/audio/deliver-remotion-14.json",
+   "engine/loudness.py",
+   "quality-control/2026-12-04_T0039_deliver_qc.md",
+   "../Downloads/코딩하는 과일장수/edit/scripts/deliver.py",
+   "../lab-work/T0039_qc/"
+  ],
+  "blocked_reason": "",
+  "next": "T0040: 1206m 리미터 완화 후 재마스터링, 결과 좋으면 out/deliver 를 납품본으로 교체(사용자 확인)",
+  "result": "재검수: 화면 medium 2건 해소, 정지 2.17/2.17s. 남은 것: 최종 렌더가 마스터링(TP<=-1dBTP, before LUFS ±0.2) 거치는지 확인"
+ },
+ {
+  "id": "T0040",
+  "title": "1206m 납품 재마스터링: 리미터 과다 완화",
+  "goal": "T0039 QC: 1206m 후보 GR>3dB 17.8%, 최대 7.4dB, LRA 8.2->6.5, TP -3.2(목표 -1.5보다 1.7dB 여유). loudness.fix 천장 하향을 TP 목표에 맞게 줄이거나 oversample 리미터 비교",
+  "done_when": "LUFS 기존±0.3, TP<=-1, GR>3dB 비율 5% 이하, LRA 기존 대비 -0.5 LU 이내, 독립 QC 재확인 (quality-control/2026-12-04_T0039_deliver_qc.md)",
+  "priority": 2,
+  "agent": "",
+  "related": "",
+  "status": "todo",
+  "created": "2026-12-04T08:39:43",
   "started": null,
-  "updated": "2026-12-04T07:14:22",
+  "updated": "2026-12-04T08:40:19",
   "attempts": 0,
   "progress": "",
   "done_steps": [],
   "outputs": [],
   "blocked_reason": "",
-  "next": "",
-  "result": "재검수: 화면 medium 2건 해소, 정지 2.17/2.17s. 남은 것: 최종 렌더가 마스터링(TP<=-1dBTP, before LUFS ±0.2) 거치는지 확인"
+  "next": "원인 가설: loudness.fix TP 재시도가 천장을 over+0.3dB 씩 낮추고 이득을 올려 메움(첫 시도 천장 0.65 → 0.579, 최종 TP -3.2 로 여유 1.7dB 남음). 재시도 시 낮추는 폭을 줄이거나 true-peak 오버샘플 리미터(alimiter 대신 loudnorm TP 또는 4x 업샘플 후 리미터) 비교. raw: edit/out/raw_e1206m.mp4, 실행: python scripts/deliver.py e1206m --skip-render"
  }
 ]
