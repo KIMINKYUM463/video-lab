@@ -273,6 +273,10 @@ def run_loop(once=False):
             sys.exit(f"이미 실행 중 (pid {pid}). 중복 실행 방지.")
     lock.write_text(str(os.getpid()))
     (STATE / "STOP").unlink(missing_ok=True)
+    if os.name == "nt" and not once:
+        # 이 프로세스가 살아 있는 동안만 Windows 자동 절전 방지 (ES_CONTINUOUS|ES_SYSTEM_REQUIRED). 전원 설정은 바꾸지 않는다.
+        import ctypes
+        ctypes.windll.kernel32.SetThreadExecutionState(0x80000000 | 0x00000001)
     backoff_i, same_err, last_err = 0, 0, None
 
     def wait(sec):  # 쉬는 동안에도 STOP 을 1분마다 확인
