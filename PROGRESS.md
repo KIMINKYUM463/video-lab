@@ -1,0 +1,23 @@
+# PROGRESS
+
+> 수치는 `python automation/lab.py status` 에서 온다. 이 파일은 사람이 읽는 요약이다.
+
+## 현재 단계 (지침 §62 기준)
+| 단계 | 상태 | 근거 |
+|---|---|---|
+| 1 기존 환경 파악 | 완료 | 아래 '환경' |
+| 2 연구 시스템 기반 | 완료(검증 일부) | 과제 DB·기술 DB·검증기·체크포인트 동작, tests/test_runner.py 통과. 서브에이전트 실제 호출은 미확인(T0010) |
+| 3 영상 분석 환경 | 1차 완료 | vlab.py 5개 명령 실제 영상에 실행, 테스트·벤치마크 통과. OCR·객체 추적 미구현(T0006) |
+| 4 레퍼런스 연구 | 시작 전 | 접근 정책 사용자 결정 대기(T0001) |
+| 5~6 기술 구현·비교 실험 | 시작 전 | 기준선 측정만 있음 |
+| 7 자율 연구 | 코드 완료, 실제 실행 미검증 | 가짜 claude로 정상/한도/오류 경로 검증. 실제 CLI 미설치(T0008) |
+| 8 GitHub 공통 엔진 | 로컬 git만 | 원격 연결은 사용자 승인 필요(T0009). 안정 태그 없음 |
+| 9~10 | 시작 전 | |
+
+## 환경 (연구 PC = DESKTOP-37OLVVQ, 2026-12-04)
+i5-10400F · RAM 32GB · RTX 3060 12GB (CUDA 전사 동작) · 여유 디스크 약 33GB(부족한 편 — 레퍼런스 영상은 lab-work 에 쌓이므로 정리 규칙 필요)
+Python 3.13 · ffmpeg 9.0.2 · Node 24 · git 2.56 · gh 없음 · Claude Code CLI 없음(데스크톱 앱만)
+기존 시스템: explainer(Remotion), shopping-shorts 엔진(venv에 torch·librosa), studio(웹 UI).
+
+## 최근 기록
+- 2026-12-04 연구소 구축. wingsfarm-e20 기준선 측정 → research/findings/2026-12-04_wingsfarm-e20_baseline.md. 측정 도구 오류 4건 발견·수정.

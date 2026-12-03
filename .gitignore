@@ -1,0 +1,13 @@
+__pycache__/
+*.tmp
+.env
+automation/state/
+automation/config.json
+logs/*.jsonl
+logs/update.log
+*.mp4
+*.mov
+*.wav
+*.mp3
+*.png
+!docs/**/*.png

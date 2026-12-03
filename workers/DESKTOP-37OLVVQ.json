@@ -1,0 +1,23 @@
+{
+ "worker": "DESKTOP-37OLVVQ",
+ "checked": "2026-12-04T01:17:02",
+ "os": "Windows-11-10.0.26100-SP0",
+ "python": "3.13.17",
+ "ffmpeg": "ffmpeg version 9.0.2-essentials_build-www.gyan.dev Copyright (c) 2000-2026 the F",
+ "node": "v24.22.2",
+ "git": "git version 2.56.0.windows.4",
+ "claude_cli": null,
+ "cuda_devices": 1,
+ "python_modules": {
+  "numpy": true,
+  "cv2": true,
+  "scipy": true,
+  "faster_whisper": true,
+  "PIL": true,
+  "psutil": true
+ },
+ "disk_free_gb": 33.0,
+ "engine_version": "0.1.0-dev",
+ "ram_gb": 34.3,
+ "cpu_count": 12
+}

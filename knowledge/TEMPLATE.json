@@ -1,0 +1,55 @@
+{
+ "id": "",
+ "name": "",
+ "category": "",
+ "status": "연구 대상",
+ "version": "0.0.1",
+ "analyzed_at": "",
+ "agent": "",
+ "references": [
+  {
+   "channel": "",
+   "video_url": "",
+   "range": {
+    "t0": null,
+    "t1": null,
+    "f0": null,
+    "f1": null
+   }
+  }
+ ],
+ "observed": "",
+ "measured": {},
+ "estimated": {
+  "values": {},
+  "confidence": ""
+ },
+ "unknown": [],
+ "purpose": "",
+ "apply_when": [],
+ "avoid_when": [],
+ "genres": {},
+ "tools": [],
+ "license": "",
+ "implementation": {
+  "method": "",
+  "code": "",
+  "preset": ""
+ },
+ "tests": [],
+ "qc": {
+  "report": "",
+  "result": ""
+ },
+ "comparison": "",
+ "failures": [],
+ "stable_version": "",
+ "applied_in": [],
+ "performance": "",
+ "history": [
+  {
+   "at": "",
+   "change": ""
+  }
+ ]
+}

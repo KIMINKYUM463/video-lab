@@ -1,0 +1,32 @@
+{
+ "claude_cmd": [
+  "claude",
+  "-p",
+  "{prompt}",
+  "--output-format",
+  "json",
+  "--permission-mode",
+  "acceptEdits",
+  "--allowedTools",
+  "Read,Write,Edit,Glob,Grep,Bash,Agent,WebSearch,WebFetch"
+ ],
+ "run_timeout_min": 120,
+ "max_runs_per_day": 12,
+ "min_disk_free_gb": 15,
+ "pause_between_runs_s": 60,
+ "usage_limit_backoff_min": [
+  30,
+  60,
+  120,
+  300
+ ],
+ "max_same_error": 3,
+ "usage_limit_markers": [
+  "usage limit",
+  "rate limit",
+  "429",
+  "overloaded",
+  "limit reached",
+  "resets at"
+ ]
+}

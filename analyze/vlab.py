@@ -1,0 +1,315 @@
+"""vlab — 영상 측정 도구 (측정값만 낸다. 해석은 에이전트가 한다).
+
+python analyze/vlab.py probe   VIDEO
+python analyze/vlab.py frames  VIDEO [--sheets N]     # 전 프레임 변화량, 컷/전환 이벤트, 이벤트 연속 프레임 시트
+python analyze/vlab.py audio   VIDEO                  # LUFS/True Peak, 무음, 급격한 소리 시작·끊김, 효과음 후보(onset)
+python analyze/vlab.py words   VIDEO [--model large-v3]  # faster-whisper 단어 타임스탬프
+python analyze/vlab.py all     VIDEO                  # 위 전부 + cutqc 리포트
+python analyze/vlab.py cutqc   VIDEO                  # 컷 경계 검수 (frames/audio/words 결과 사용)
+
+결과: <work>/<영상이름>/ 아래 JSON·CSV·PNG. work 기본값은 lab/../lab-work (git 밖).
+"""
+import argparse, json, os, re, subprocess, sys
+from pathlib import Path
+import numpy as np
+
+LAB = Path(__file__).resolve().parents[1]
+WORK = Path(os.environ.get("VLAB_WORK", LAB.parent / "lab-work"))
+
+
+def out_dir(video):
+    d = WORK / Path(video).stem
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
+def save(d, name, obj):
+    (d / name).write_text(json.dumps(obj, ensure_ascii=False, indent=1), encoding="utf-8")
+    return obj
+
+
+def load(d, name):
+    p = d / name
+    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
+
+
+# ---------- probe ----------
+def probe(video):
+    r = subprocess.run(["ffprobe", "-v", "error", "-print_format", "json", "-show_streams", "-show_format", str(video)],
+                       capture_output=True, text=True, encoding="utf-8", check=True)
+    j = json.loads(r.stdout)
+    v = next(s for s in j["streams"] if s["codec_type"] == "video")
+    a = next((s for s in j["streams"] if s["codec_type"] == "audio"), None)
+    num, den = map(int, v["avg_frame_rate"].split("/"))
+    fps = num / den if den else 0
+    dur = float(j["format"]["duration"])
+    meta = {
+        "file": str(Path(video).resolve()), "duration_s": dur, "fps": round(fps, 4),
+        "frames_est": int(v.get("nb_frames") or round(dur * fps)),
+        "width": v["width"], "height": v["height"], "aspect": f'{v["width"]}:{v["height"]}',
+        "vcodec": v["codec_name"], "pix_fmt": v.get("pix_fmt"),
+        "audio": a and {"codec": a["codec_name"], "sample_rate": int(a["sample_rate"]), "channels": a["channels"]},
+        "bitrate_kbps": int(j["format"].get("bit_rate", 0)) // 1000,
+    }
+    return save(out_dir(video), "probe.json", meta)
+
+
+# ---------- frames ----------
+def read_gray(video, w=160):
+    meta = probe(video)
+    h = int(round(meta["height"] * w / meta["width"] / 2) * 2)
+    p = subprocess.Popen(["ffmpeg", "-v", "error", "-i", str(video), "-vf", f"scale={w}:{h},format=gray",
+                          "-f", "rawvideo", "-"], stdout=subprocess.PIPE)
+    n = w * h
+    while True:
+        b = p.stdout.read(n)
+        if len(b) < n:
+            break
+        yield np.frombuffer(b, np.uint8).reshape(h, w)
+    p.wait()
+
+
+def detect_events(diff, fps, area=None):
+    """diff: 프레임 i와 i-1의 평균 절대차(0~255). area: 20레벨 넘게 바뀐 픽셀 비율.
+    하드 변화 = 앞뒤보다 3배 이상 튀는 한 프레임 스파이크 (장면 전환 + 자막·요소 교체를 모두 포함).
+    흰 배경 설명 영상은 장면 전환도 diff 3~15 수준이라 절대 문턱을 높게 두면 놓친다 (wingsfarm-e20 실측)."""
+    area = np.zeros_like(diff) if area is None else area
+    med = float(np.median(diff))
+    mad = float(np.median(np.abs(diff - med))) + 1e-6
+    hi = max(2.5, med + 12 * mad)    # 하드 변화 최소값
+    lo = max(3.0, med + 4 * mad)     # 움직임 구간 기준
+    cuts, runs = [], []
+    for i in range(1, len(diff) - 1):
+        if diff[i] >= hi and diff[i] > 3 * max(diff[i - 1], diff[i + 1], 0.5):
+            # 장면 전환 vs 자막/요소 교체 구분은 아직 못 한다: 면적 비율로 나누면 흰 배경 설명 영상에서 틀림 (과제 등록됨)
+            cuts.append({"frame": i, "t": round(i / fps, 3), "diff": round(float(diff[i]), 2), "area": round(float(area[i]), 3)})
+    i = 0
+    cutset = {c["frame"] for c in cuts}
+    while i < len(diff):
+        if diff[i] >= lo and i not in cutset:
+            j = i
+            while j + 1 < len(diff) and diff[j + 1] >= lo and (j + 1) not in cutset:
+                j += 1
+            if j - i + 1 >= 3:
+                runs.append({"start_frame": i, "end_frame": j, "t0": round(i / fps, 3), "t1": round(j / fps, 3),
+                             "frames": j - i + 1, "peak": round(float(diff[i:j + 1].max()), 2),
+                             "mean": round(float(diff[i:j + 1].mean()), 2)})
+            i = j + 1
+        else:
+            i += 1
+    return {"thresholds": {"median": round(med, 3), "mad": round(mad, 3), "cut": round(hi, 2), "motion": round(lo, 2)},
+            "cuts": cuts, "motion_runs": runs}
+
+
+def frames(video, sheets=12):
+    meta = probe(video)
+    fps = meta["fps"]
+    prev, diff, area, luma = None, [], [], []
+    for f in read_gray(video):
+        f32 = f.astype(np.int16)
+        ad = np.zeros_like(f32) if prev is None else np.abs(f32 - prev)
+        diff.append(float(ad.mean()))
+        area.append(float((ad > 20).mean()))
+        luma.append(float(f.mean()))
+        prev = f32
+    diff, area = np.array(diff), np.array(area)
+    d = out_dir(video)
+    np.savetxt(d / "frame_diff.csv", np.c_[np.arange(len(diff)), np.arange(len(diff)) / fps, diff, area, luma],
+               delimiter=",", header="frame,t,diff,area,luma", fmt=["%d", "%.4f", "%.3f", "%.4f", "%.2f"], comments="")
+    ev = detect_events(diff, fps, area)
+    cuts = ev["cuts"]
+    gaps = np.diff([0] + [c["t"] for c in cuts] + [meta["duration_s"]])
+    black = [i for i, l in enumerate(luma) if l < 8]
+    ev["summary"] = {"frames_decoded": len(diff), "frames_expected": meta["frames_est"], "hard_change_count": len(cuts),
+                     "motion_run_count": len(ev["motion_runs"]),
+                     "shot_len_s": {"mean": round(float(gaps.mean()), 3), "median": round(float(np.median(gaps)), 3),
+                                    "p10": round(float(np.percentile(gaps, 10)), 3), "p90": round(float(np.percentile(gaps, 90)), 3)},
+                     "black_frames": len(black), "black_first": black[:10]}
+    save(d, "frames.json", ev)
+    if sheets:
+        pick = sorted(cuts, key=lambda c: -c["diff"])[:sheets]
+        for c in pick:
+            contact_sheet(video, c["frame"] - 2, 6, fps, d / "sheets" / f"cut_{c['frame']:06d}.png")
+    return ev
+
+
+def contact_sheet(video, start_frame, n, fps, path, w=480):
+    """start_frame부터 n장 연속 프레임을 가로로 붙인 PNG. 파일명의 프레임 = 왼쪽에서 3번째 칸 (start=cut-2)."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    start_frame = max(0, start_frame)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{start_frame / fps:.4f}", "-i", str(video),
+                    "-frames:v", "1", "-update", "1", "-vf", f"scale={w}:-2,pad=iw+4:ih+4:2:2:white,tile={n}x1",
+                    str(path)], check=True)
+
+
+# ---------- audio ----------
+def read_audio(video, sr=48000, mono=True):
+    r = subprocess.run(["ffmpeg", "-v", "error", "-i", str(video), *(["-ac", "1"] if mono else []), "-ar", str(sr), "-f", "f32le", "-"],
+                       capture_output=True, check=True)
+    return np.frombuffer(r.stdout, np.float32), sr
+
+
+def clipped_samples(video):
+    # 원래 채널 그대로 센다. 모노 다운믹스 값으로 세면 없는 클리핑이 잡힌다 (wingsfarm-e20: 다운믹스 3개, 실제 0개).
+    x, _ = read_audio(video, mono=False)
+    return int((np.abs(x) >= 0.999).sum())
+
+
+def loudness(video):
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(video), "-af", "ebur128=peak=true", "-f", "null", "-"],
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
+    tail = r.stderr[r.stderr.rfind("Summary:"):]
+    g = lambda k: (m := re.search(k + r":\s+(-?[\d.]+|-inf)", tail)) and float(m.group(1))
+    return {"integrated_lufs": g("I"), "lra_lu": g("LRA"), "true_peak_dbtp": g("Peak")}
+
+
+def rms_db(x, sr, win_ms=10):
+    n = int(sr * win_ms / 1000)
+    m = len(x) // n
+    r = np.sqrt((x[: m * n].reshape(m, n) ** 2).mean(1) + 1e-12)
+    return 20 * np.log10(r), n
+
+
+def audio(video):
+    x, sr = read_audio(video)
+    db, hop = rms_db(x, sr)
+    t = lambda i: round(i * hop / sr, 3)
+    speech = float(np.percentile(db, 90))
+    floor = speech - 35
+    # 무음 구간 (150ms 이상)
+    sil, i = [], 0
+    while i < len(db):
+        if db[i] < floor:
+            j = i
+            while j + 1 < len(db) and db[j + 1] < floor:
+                j += 1
+            if (j - i + 1) * 10 >= 150:
+                sil.append({"t0": t(i), "t1": t(j + 1), "ms": (j - i + 1) * 10})
+            i = j + 1
+        else:
+            i += 1
+    # 급격한 끊김/시작: 10ms 안에 30dB 이상 변화 (자연 감쇠는 보통 30~100ms에 걸침)
+    abrupt = []
+    for k in range(1, len(db)):
+        if db[k - 1] > speech - 20 and db[k] < db[k - 1] - 30:
+            abrupt.append({"t": t(k), "kind": "abrupt_end", "from_db": round(float(db[k - 1]), 1), "to_db": round(float(db[k]), 1)})
+        elif db[k] > speech - 20 and db[k - 1] < db[k] - 30:
+            abrupt.append({"t": t(k), "kind": "abrupt_start", "from_db": round(float(db[k - 1]), 1), "to_db": round(float(db[k]), 1)})
+    # 효과음/타격 후보: spectral flux 피크
+    nfft = 1024
+    frames_ = len(x) // hop - 2
+    idx = np.arange(nfft)[None, :] + (np.arange(frames_) * hop)[:, None]
+    idx = idx[idx[:, -1] < len(x)]
+    spec = np.abs(np.fft.rfft(x[idx] * np.hanning(nfft), axis=1))
+    flux = np.maximum(np.diff(np.log1p(spec), axis=0), 0).sum(1)
+    fmed, fmad = np.median(flux), np.median(np.abs(flux - np.median(flux))) + 1e-9
+    onsets = [{"t": t(k + 1), "strength": round(float((flux[k] - fmed) / fmad), 1)}
+              for k in range(1, len(flux) - 1)
+              if flux[k] > fmed + 10 * fmad and flux[k] >= flux[k - 1] and flux[k] > flux[k + 1]]
+    res = {"sample_rate": sr, "speech_level_dbfs_p90": round(speech, 1), "silence_floor_db": round(floor, 1),
+           **loudness(video), "clipped_samples": clipped_samples(video),
+           "silences": sil, "abrupt": abrupt, "onsets": onsets,
+           "summary": {"silence_count": len(sil), "silence_total_s": round(sum(s["ms"] for s in sil) / 1000, 2),
+                       "abrupt_end": sum(a["kind"] == "abrupt_end" for a in abrupt),
+                       "abrupt_start": sum(a["kind"] == "abrupt_start" for a in abrupt), "onset_count": len(onsets)}}
+    return save(out_dir(video), "audio.json", res)
+
+
+# ---------- words ----------
+def _cuda_dlls():
+    # ctranslate2 GPU는 cuBLAS/cuDNN DLL이 필요. 따로 설치 안 하고 torch가 들고 있는 것을 쓴다 (VLAB_CUDA_DLLS로 덮어쓰기).
+    cands = [os.environ.get("VLAB_CUDA_DLLS", ""), str(Path.home() / ".shopping-shorts/venv/Lib/site-packages/torch/lib")]
+    for c in cands:
+        if c and Path(c).is_dir() and hasattr(os, "add_dll_directory"):
+            os.add_dll_directory(c)
+            os.environ["PATH"] = c + os.pathsep + os.environ["PATH"]
+
+
+def words(video, model="large-v3", lang="ko"):
+    _cuda_dlls()
+    from faster_whisper import WhisperModel
+    pcm, _ = read_audio(video, 16000)  # faster-whisper 내장 디코더(PyAV) 버전 충돌을 피해 ffmpeg로 직접 디코딩
+    for dev, ct in (("cuda", "float16"), ("cpu", "int8")):
+        try:
+            m = WhisperModel(model, device=dev, compute_type=ct)
+            segs, info = m.transcribe(pcm, language=lang, word_timestamps=True, vad_filter=False)
+            segs = list(segs)
+            break
+        except RuntimeError as e:
+            print(f"{dev} 실패 → 다음 장치: {e}", file=sys.stderr)
+    out = []
+    for s in segs:
+        out.append({"t0": round(s.start, 3), "t1": round(s.end, 3), "text": s.text.strip(),
+                    "words": [{"w": w.word.strip(), "t0": round(w.start, 3), "t1": round(w.end, 3), "p": round(w.probability, 3)} for w in s.words]})
+    return save(out_dir(video), "words.json", {"model": model, "device": dev, "language": info.language, "segments": out})
+
+
+# ---------- cut QC ----------
+def cutqc(video):
+    d = out_dir(video)
+    fr, au, wd = load(d, "frames.json"), load(d, "audio.json"), load(d, "words.json")
+    if not (fr and au):
+        sys.exit("frames/audio 먼저 실행")
+    allw = [w for s in (wd or {}).get("segments", []) for w in s["words"]]
+    near = lambda t: [w for w in allw if w["t0"] - 0.15 <= t <= w["t1"] + 0.15]
+    issues = []
+    for a in au["abrupt"]:
+        ws = near(a["t"])
+        # 끝 끊김(말끝 잘림 후보)이 핵심. 시작 급등은 ㅋ·ㅌ 같은 파열음에서도 자연히 생겨 낮게 둔다.
+        sev = ("high" if ws else "medium") if a["kind"] == "abrupt_end" else "low"
+        issues.append({"t": a["t"], "type": a["kind"], "severity": sev,
+                       "evidence": f'{a["from_db"]}dB → {a["to_db"]}dB in 10ms',
+                       "words": " ".join(w["w"] for w in ws)})
+    for c in (c for c in fr["cuts"] if c.get("area", 1) >= 0.3):  # 화면 전체가 바뀌는 컷만 (자막 교체는 말 도중이 정상)
+        for w in allw:
+            if w["t0"] + 0.03 < c["t"] < w["t1"] - 0.03:
+                issues.append({"t": c["t"], "type": "video_cut_inside_word", "severity": "low",
+                               "evidence": f'cut frame {c["frame"]} inside "{w["w"]}" {w["t0"]}-{w["t1"]}', "words": w["w"]})
+    for s in au["silences"]:
+        if s["ms"] >= 1200:
+            issues.append({"t": s["t0"], "type": "long_silence", "severity": "medium", "evidence": f'{s["ms"]}ms', "words": ""})
+    if au["true_peak_dbtp"] is not None and au["true_peak_dbtp"] > -1.0:
+        issues.append({"t": 0, "type": "true_peak_over_-1dBTP", "severity": "medium", "evidence": str(au["true_peak_dbtp"]), "words": ""})
+    if au["clipped_samples"]:
+        issues.append({"t": 0, "type": "clipping", "severity": "high", "evidence": f'{au["clipped_samples"]} samples', "words": ""})
+    if fr["summary"]["black_frames"]:
+        issues.append({"t": fr["summary"]["black_first"][0] / probe(video)["fps"], "type": "black_frames", "severity": "medium",
+                       "evidence": f'{fr["summary"]["black_frames"]} frames', "words": ""})
+    issues.sort(key=lambda i: i["t"])
+    save(d, "cutqc.json", issues)
+    lines = [f"# cutqc — {Path(video).name}", "",
+             f'LUFS {au["integrated_lufs"]} · TruePeak {au["true_peak_dbtp"]} dBTP · hard changes {fr["summary"]["hard_change_count"]} · '
+             f'words {len(allw)} · issues {len(issues)}', "",
+             "> 자동 탐지 후보다. 각 항목은 해당 구간을 듣고/프레임을 보고 사람이든 qc 에이전트든 확인해야 확정된다.", "",
+             "| t(s) | type | sev | evidence | words |", "|---|---|---|---|---|"]
+    lines += [f'| {i["t"]:.2f} | {i["type"]} | {i["severity"]} | {i["evidence"]} | {i["words"]} |' for i in issues]
+    (d / "cutqc.md").write_text("\n".join(lines), encoding="utf-8")
+    return issues
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("cmd", choices=["probe", "frames", "audio", "words", "cutqc", "all"])
+    ap.add_argument("video")
+    ap.add_argument("--sheets", type=int, default=12)
+    ap.add_argument("--model", default="large-v3")
+    a = ap.parse_args()
+    if not Path(a.video).exists():
+        sys.exit(f"없음: {a.video}")
+    sys.stdout.reconfigure(encoding="utf-8")
+    if a.cmd in ("probe", "all"):
+        print(json.dumps(probe(a.video), ensure_ascii=False))
+    if a.cmd in ("frames", "all"):
+        print(json.dumps(frames(a.video, a.sheets)["summary"], ensure_ascii=False))
+    if a.cmd in ("audio", "all"):
+        r = audio(a.video)
+        print(json.dumps({k: r[k] for k in ("integrated_lufs", "true_peak_dbtp", "clipped_samples", "summary")}, ensure_ascii=False))
+    if a.cmd in ("words", "all"):
+        r = words(a.video, a.model)
+        print(f'words: {sum(len(s["words"]) for s in r["segments"])} on {r["device"]}')
+    if a.cmd in ("cutqc", "all"):
+        print(f"cutqc issues: {len(cutqc(a.video))} → {out_dir(a.video) / 'cutqc.md'}")
+
+
+if __name__ == "__main__":
+    main()

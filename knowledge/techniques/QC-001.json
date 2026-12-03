@@ -1,0 +1,60 @@
+{
+ "id": "QC-001",
+ "name": "말끝 잘림 후보 탐지 (10ms 내 30dB 급강하)",
+ "category": "검수/오디오·컷",
+ "status": "테스트 중",
+ "version": "0.1.0",
+ "analyzed_at": "2026-12-04",
+ "agent": "총괄 세션",
+ "references": [],
+ "observed": "자연스러운 말끝·페이드는 30~100ms 이상에 걸쳐 감쇠한다. 하드 컷으로 잘린 소리는 한 창(10ms) 안에 30dB 이상 떨어진다.",
+ "measured": {
+  "synthetic_hard_end_detected": "1.50s 정답 → 1.52s 탐지",
+  "synthetic_1s_fade_false_positive": 0,
+  "wingsfarm_e20_abrupt_end": 0
+ },
+ "estimated": {
+  "values": {},
+  "confidence": "합성 신호에서만 검증"
+ },
+ "unknown": [
+  "실제 사람 발화를 잘랐을 때의 재현율",
+  "배경음악이 깔린 상태의 민감도"
+ ],
+ "purpose": "§35 '말끝이 잘리는 현상'을 렌더 결과에서 자동으로 찾는다",
+ "apply_when": [
+  "모든 렌더 결과 검수"
+ ],
+ "avoid_when": [],
+ "genres": {
+  "전체": "적용"
+ },
+ "tools": [
+  "ffmpeg",
+  "numpy"
+ ],
+ "license": "",
+ "implementation": {
+  "method": "10ms RMS(dBFS) 이전 창 > speech_p90-20 이고 다음 창이 30dB 이상 낮음 + 주변 단어 매칭",
+  "code": "analyze/vlab.py:audio, cutqc",
+  "preset": ""
+ },
+ "tests": [
+  "tests/test_vlab.py (합성 하드 끊김 탐지 + 1초 페이드 비탐지)"
+ ],
+ "qc": {
+  "report": "",
+  "result": ""
+ },
+ "comparison": "",
+ "failures": [],
+ "stable_version": "",
+ "applied_in": [],
+ "performance": "",
+ "history": [
+  {
+   "at": "2026-12-04",
+   "change": "최초 구현"
+  }
+ ]
+}

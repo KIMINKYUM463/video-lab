@@ -1,0 +1,6 @@
+numpy
+opencv-python
+scipy
+faster-whisper
+pillow
+psutil
