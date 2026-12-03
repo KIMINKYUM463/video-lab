@@ -596,16 +596,21 @@
   "priority": 2,
   "agent": "audio-mixer",
   "related": "",
-  "status": "todo",
+  "status": "in_progress",
   "created": "2026-12-04T04:04:52",
-  "started": null,
-  "updated": "2026-12-04T04:04:52",
+  "started": "2026-12-04T04:37:45",
+  "updated": "2026-12-04T04:53:52",
   "attempts": 0,
-  "progress": "",
+  "progress": "engine/loudness.py(자동 이득 2단 측정)+presets/audio/mixed-loudness-16.json+tests/test_loudness.py(합성 -28.3→-16.0 통과). OZ 재처리: 선형 이득 불가(+11dB 필요, TP -1.7). v1 강압축 -16.0/TP-2.3/LRA4.9 이나 음성-배경 차이 6.8~9.4dB 감소→QC 실패기준. v3 약압축 -16.5/TP-2.0/LRA6.6, 차이 감소 3.3~5.3dB, 0:00~0:20 효과음 강조 소실 → qc-inspector PASS-WITH-ISSUES 2회. 엔진 실행본 -16.5/TP-3.0/LRA6.1",
   "done_steps": [],
-  "outputs": [],
+  "outputs": [
+   "engine/loudness.py",
+   "presets/audio/mixed-loudness-16.json",
+   "tests/test_loudness.py",
+   "quality-control/2026-12-04_T0030_OZ-loudness_qc.md"
+  ],
   "blocked_reason": "",
-  "next": ""
+  "next": "느린 이득(dynaudnorm 큰 창 또는 loudnorm 동적)+리미터 천장 0.80~0.84 로 재시험해 음성-배경 감소 ≤3dB·LRA≤5 동시 달성 확인; 안 되면 스템 요청(외주 납품 기준에 스템 포함) 판단"
  },
  {
   "id": "T0031",

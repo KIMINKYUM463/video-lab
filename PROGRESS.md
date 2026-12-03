@@ -28,3 +28,4 @@ Python 3.13 · ffmpeg 9.0.2 · Node 24 · git 2.56 · gh 없음 · Claude Code C
 T0020 03:31 YT_BLOCKED 6시간 대기 중, 측정 못함(blocked). 09:14 이후 재시도
 - 2026-12-04 T0021(1차): AI윙스랩 로컬 편집본 2편 진단 → research/findings/2026-12-04_own-channel-diagnosis.md. 외주본 음량 -27.3 LUFS(레퍼런스보다 9~13 LU 작음), P2 편집점 소리 급상승 4.0/분·아이콘 슬라이드 정지 7.7s·문장 안 쉼 11.1/분. analyze/evidence.py 추가. 후속 T0029~T0031. 다른 3채널은 YT 차단으로 미진단.
 - 2026-12-04 T0021(2차): AI윙스랩 업로드 대응 로컬본 V17~V19 측정(길이·제목으로 NwIzk·zJP4·Qz_S 확인). 신규 최우선: AI 인터뷰어 질문 카드 정지 9~16s(첫 1~2분) → T0032. 문장 안 쉼 과다는 3편 공통(재사용 시연 클립 1540/1360ms) → T0033. 3채널은 여전히 미진단(YT 차단).
+- 2026-12-04 T0030: engine/loudness.py + presets/audio/mixed-loudness-16.json + tests/test_loudness.py. OZ 외주본 -27.3 → -16.5 LUFS, TP -2.0, LRA 10.6→6.6. 단, 압축으로 음성-배경 차이 3.3~5.3dB 감소·초반 효과음 강조 소실 → qc PASS-WITH-ISSUES(quality-control/2026-12-04_T0030_OZ-loudness_qc.md). 다음: 느린 이득(dynaudnorm) 재시험.
