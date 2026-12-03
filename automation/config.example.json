@@ -19,7 +19,7 @@
  "max_budget_usd": 5,
  "tasks_per_run": 2,
  "run_timeout_min": 150,
- "max_runs_per_day": 10,
+ "max_runs_per_day": 30,
  "min_disk_free_gb": 15,
  "pause_between_runs_s": 60,
  "usage_limit_backoff_min": [

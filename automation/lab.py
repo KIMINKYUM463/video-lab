@@ -216,7 +216,7 @@ DEFAULT_CONF = {
     "model_by_agent": {"reference-researcher": "sonnet", "frame-analyst": "sonnet", "knowledge-keeper": "sonnet", "release-manager": "sonnet"},
     "max_budget_usd": 5,     # 실행 1회 상한 (평소 약 2.7) — 비정상적으로 길어지는 실행 차단
     "tasks_per_run": 2,      # 고정비를 나누려고 한 실행에서 과제 최대 2개
-    "run_timeout_min": 150, "max_runs_per_day": 10, "min_disk_free_gb": 15, "pause_between_runs_s": 60,
+    "run_timeout_min": 150, "max_runs_per_day": 30, "min_disk_free_gb": 15, "pause_between_runs_s": 60,
     "usage_limit_backoff_min": [30, 60, 120, 300], "max_same_error": 3,
     "usage_limit_markers": ["usage limit", "rate limit", "429", "overloaded", "limit reached", "resets at"],
 }
@@ -243,6 +243,21 @@ Gemini(analyze/gemini_video.py)는 필요한 구간만(--start/--end), 낮은 fp
 """
 
 
+def unblock_youtube(hours=6):
+    """유튜브 봇 차단 표시가 6시간 지났으면 지우고, 그 때문에 막힌 과제를 todo 로 되돌린다."""
+    f = STATE / "YT_BLOCKED"
+    if not f.exists() or time.time() - f.stat().st_mtime < hours * 3600:
+        return []
+    f.unlink(missing_ok=True)
+    back = [t["id"] for t in tasks() if t["status"] == "blocked"
+            and any(k in (t["blocked_reason"] or "") for k in ("YouTube", "봇", "YT_BLOCKED"))]
+    for tid in back:
+        task_set(tid, status="todo", blocked_reason="", next="유튜브 차단 풀림 — 다운로드 재시도 (한 번에 최대 3편)")
+    if back:
+        log("runs.jsonl", {"task": None, "ok": True, "note": f"youtube unblock → {back}"})
+    return back
+
+
 def run_loop(once=False):
     conf = {**DEFAULT_CONF, **rj(CONF, {})}
     STATE.mkdir(parents=True, exist_ok=True)
@@ -259,21 +274,35 @@ def run_loop(once=False):
     lock.write_text(str(os.getpid()))
     (STATE / "STOP").unlink(missing_ok=True)
     backoff_i, same_err, last_err = 0, 0, None
+
+    def wait(sec):  # 쉬는 동안에도 STOP 을 1분마다 확인
+        end = time.time() + sec
+        while time.time() < end and not (STATE / "STOP").exists():
+            time.sleep(min(60, max(1, end - time.time())))
+
     try:
         while True:
+            conf = {**DEFAULT_CONF, **rj(CONF, {})}  # 매 회 다시 읽음: 설정 바꿔도 재시작 불필요
             if (STATE / "STOP").exists():
                 print("STOP 신호 → 종료"); break
             if (STATE / "PAUSE").exists():
                 time.sleep(30); continue
+            unblock_youtube()
             day = dt.date.today().isoformat()
-            today = [l for l in (LOGS / "runs.jsonl").read_text(encoding="utf-8").splitlines() if day in l[:20]] if (LOGS / "runs.jsonl").exists() else []
+            today = [l for l in (LOGS / "runs.jsonl").read_text(encoding="utf-8").splitlines()
+                     if day in l[:20] and '"task": null' not in l] if (LOGS / "runs.jsonl").exists() else []
             if len(today) >= conf["max_runs_per_day"]:
-                print("오늘 실행 한도 도달 → 종료"); log("runs.jsonl", {"task": None, "ok": True, "note": "daily limit reached"}); break
+                if once: break
+                # 종료하지 않고 다음 날까지 기다렸다가 이어서 한다 (사용자: 쉬지 말 것, 하지만 하루 한도는 지킴)
+                tomorrow = dt.datetime.combine(dt.date.today() + dt.timedelta(days=1), dt.time(0, 5))
+                print(f"오늘 실행 한도 {conf['max_runs_per_day']}회 도달 → {tomorrow} 까지 대기")
+                wait((tomorrow - dt.datetime.now()).total_seconds()); continue
             if shutil.disk_usage(LAB).free / 1e9 < conf["min_disk_free_gb"]:
                 print("저장 공간 부족 → 종료"); log("errors.jsonl", {"error": "disk_low"}); break
             t = next_task()
             if not t:
-                print("할 과제 없음 → 종료"); break
+                if once: break
+                print("지금 할 수 있는 과제 없음(막힘 등) → 20분 뒤 다시 확인"); wait(20 * 60); continue
             task_set(t["id"], status="in_progress")
             wj(STATE / "current.json", {"task": t["id"], "title": t["title"], "since": now(), "pid": os.getpid()})
             prompt = PROMPT.format(tid=t["id"], title=t["title"], goal=t["goal"], done_when=t["done_when"],
@@ -308,13 +337,13 @@ def run_loop(once=False):
             if ok and after["updated"] <= dt.datetime.fromtimestamp(t0).isoformat(timespec="seconds"):
                 task_set(t["id"], attempts=after["attempts"] + 1, progress=after["progress"] + " [runner: 세션이 상태를 기록하지 않음]")
             if is_limit:
-                wait = conf["usage_limit_backoff_min"][min(backoff_i, len(conf["usage_limit_backoff_min"]) - 1)]
+                wait_m = conf["usage_limit_backoff_min"][min(backoff_i, len(conf["usage_limit_backoff_min"]) - 1)]
                 backoff_i += 1
                 task_set(t["id"], status="todo")
-                log("errors.jsonl", {"error": "usage_limit", "wait_min": wait})
-                print(f"사용량 한도 → {wait}분 대기 (우회 시도 안 함)")
+                log("errors.jsonl", {"error": "usage_limit", "wait_min": wait_m})
+                print(f"사용량 한도 → {wait_m}분 대기 (우회 시도 안 함)")
                 if once: break
-                time.sleep(wait * 60); continue
+                wait(wait_m * 60); continue
             backoff_i = 0
             if not ok:
                 sig = out[-200:]

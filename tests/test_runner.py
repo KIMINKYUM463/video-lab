@@ -37,7 +37,7 @@ def conf(mode):
 
 # 1) 정상: 과제 2개를 차례로 끝내고 할 일 없음으로 종료. 담당별 모델·실행 상한이 명령에 붙어야 한다
 lab.task_add("A", "g", "d", 1); lab.task_add("B", "g", "d", 2, agent="frame-analyst")
-conf("ok"); lab.run_loop()
+conf("ok"); lab.run_loop(once=True); lab.run_loop(once=True)  # 이제 루프는 과제가 없어도 종료하지 않고 기다리므로 once 로 1개씩
 argv = (tmp / "argv.txt").read_text(encoding="utf-8")
 assert "--model sonnet" in argv and "--max-budget-usd 5" in argv, argv  # 마지막 실행 = B(frame-analyst → sonnet)
 assert [t["status"] for t in lab.tasks()] == ["done", "done"], lab.tasks()
@@ -61,6 +61,16 @@ try:
     lab.task_set("T0004", status="done"); raise AssertionError("outputs 없이 done 됨")
 except SystemExit:
     pass
+
+# 5) 유튜브 차단 6시간 경과 → 표시 지우고 막힌 과제를 todo 로
+import os, time
+lab.task_add("E", "g", "d"); lab.task_set("T0005", status="blocked", blocked_reason="YouTube 봇 차단 대기")
+lab.task_add("F", "g", "d"); lab.task_set("T0006", status="blocked", blocked_reason="사용자 승인 필요")
+yb = lab.STATE / "YT_BLOCKED"; yb.write_text("x"); old = time.time() - 7 * 3600; os.utime(yb, (old, old))
+assert lab.unblock_youtube() == ["T0005"] and not yb.exists()
+st = {t["id"]: t["status"] for t in lab.tasks()}
+assert st["T0005"] == "todo" and st["T0006"] == "blocked", st
+yb.write_text("x"); assert lab.unblock_youtube() == [] and yb.exists()  # 방금 막힌 건 그대로
 
 runs = [json.loads(l) for l in (lab.LOGS / "runs.jsonl").read_text(encoding="utf-8").splitlines()]
 print("runner ok:", [(r["task"], r["ok"]) for r in runs], "report:", (lab.LOGS / "daily").exists())
