@@ -5,11 +5,16 @@
 | ID | P | 상태 | 과제 | 담당 | 진행 | 다음 |
 |---|---|---|---|---|---|---|
 | T0011 | 1 | todo | CT-001 실험: explainer 장면 전환을 문장 도중으로 옮기기 | engine-developer |  |  |
+| T0015 | 1 | todo | 부업 인터뷰 상위 5편 측정 결과 비교 분석 | viewer-psychology |  |  |
+| T0016 | 1 | todo | 부업 인터뷰 지정 채널 측정 (돈터치·일터뷰·현장속으로·머니멘터리) | reference-researcher |  |  |
+| T0018 | 1 | todo | 질문 챕터 자막 자동 생성 모듈 (TY-002 구현) | engine-developer |  |  |
 | T0002 | 2 | todo | 정보형 대형 채널 레퍼런스 후보 10편 선정 | reference-researcher | 후보 64편(research/references/side_hustle_interview_candidates.md). 상위 5편은 대화 세션이 s | N잡연구소 채널 확인(사용자), 다음 측정 묶음 선정 |
 | T0003 | 2 | todo | 장면 전환 vs 자막/요소 교체 구분 | engine-developer |  |  |
 | T0005 | 2 | todo | 정지 화면 구간 분포 비교 (H2) | frame-analyst | EO 시각 변화 간격 p90 5.5s/정지 최장 8s, 우리 p90 23s/13.3s. 인터뷰라 직접 비교 한계 | 설명형 레퍼런스 측정 |
 | T0006 | 2 | todo | 자막 OCR·위치·크기 측정 도구 | engine-developer |  |  |
 | T0007 | 2 | todo | 실사 말하기 영상 컷 편집 벤치마크 만들기 | cut-editor |  |  |
+| T0017 | 2 | todo | 구독자 100만+ 인터뷰 채널 측정 (지식인사이드·휴먼스토리·월급쟁이부자들·신사임당·삼프로) | reference-researcher |  |  |
+| T0019 | 2 | todo | 윙스팜 20편 QC 지적사항 실험 (E1 스크롤 저더·E2 흰 화면·E4 정지 장면) | engine-developer |  |  |
 | T0013 | 3 | todo | 마스터링 기준 재검토 (−16.2 LUFS, −2.7 dBTP) | audio-mixer |  |  |
 | T0010 | 1 | needs_review | 프로젝트 서브에이전트 실제 호출 확인 | knowledge-keeper | Agent 도구 목록에 프로젝트 에이전트 14개 모두 인식됨. qc-inspector 실제 호출 성공(도구 37회, 6분) → quality-c | T0014 해결 후 qc-inspector 재호출해 vlab probe/audio 재측정 일치 확인, QC  |
 | T0012 | 1 | needs_review | 레퍼런스 자막 디자인 측정 (EO·김작가) | typography | EO(대사 자막 98.9%, Pretendard SemiBold 후보 -4%자간, 49px, 하단 8.8%) / 김작가(대사 자막 없음, Q 질 | findings 문서 정리, EO 자막-발화 타이밍 차이 계산 |
