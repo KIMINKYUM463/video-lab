@@ -360,16 +360,20 @@
   "priority": 2,
   "agent": "engine-developer",
   "related": "",
-  "status": "todo",
+  "status": "needs_review",
   "created": "2026-12-04T02:57:47",
   "started": null,
-  "updated": "2026-12-04T03:03:03",
+  "updated": "2026-12-04T03:24:25",
   "attempts": 0,
-  "progress": "",
+  "progress": "engine/question_chapters.py v0.1 구현, tests/test_question_chapters.py(합성 정답+김작가 실측 7개 벤치마크) 통과: 재현율 6/7 정밀도 6/7(±5s). 문어체 압축·화자 분리 없음",
   "done_steps": [],
-  "outputs": [],
+  "outputs": [
+   "engine/question_chapters.py",
+   "tests/test_question_chapters.py",
+   "knowledge/techniques/TY-002.json"
+  ],
   "blocked_reason": "",
-  "next": ""
+  "next": "다른 채널 질문 자막 정답으로 재검증(과적합 확인), preset 으로 렌더 비교, 독립 검토"
  },
  {
   "id": "T0019",
@@ -400,14 +404,14 @@
   "related": "",
   "status": "todo",
   "created": "2026-12-04T03:02:53",
-  "started": null,
-  "updated": "2026-12-04T03:13:42",
+  "started": "2026-12-04T03:22:16",
+  "updated": "2026-12-04T03:24:25",
   "attempts": 0,
-  "progress": "",
+  "progress": "03:22 확인: YT_BLOCKED(03:14 기록) 6시간 안 됨 → 다운로드 시도 안 함. 8편 모두 lab-work 에 없음",
   "done_steps": [],
   "outputs": [],
   "blocked_reason": "",
-  "next": "유튜브 봇 확인 차단 중(automation/state/YT_BLOCKED 기록 시각 + 6시간 후 재시도). 그 전에는 bash scripts/measure_refs.sh 가 스스로 멈춘다 — 막혀 있으면 이 과제는 todo 로 두고 다른 과제(T0015 분석·T0018 구현 등)를 진행"
+  "next": "09:14 이후 bash scripts/measure_refs.sh sM1rINvLHXY dBDQ6JGUrOo WuwjjEfkJ4Y XVJ3Dg8FZmA lyfd5kOC1GY hWi3kRCB7ms NMdI0vUGIXc uQI8W-iPMRQ → compare.py 표 → 시트 육안 확인"
  },
  {
   "id": "T0021",

@@ -2,7 +2,7 @@
  "id": "TY-002",
  "name": "인터뷰 질문(챕터) 자막 — 질문 발화 +0.85s, 문어체 압축",
  "category": "자막/구성",
- "status": "분석 완료",
+ "status": "테스트 중",
  "version": "0.1.0",
  "analyzed_at": "2026-12-04",
  "agent": "총괄 세션",
@@ -77,17 +77,22 @@
  ],
  "license": "잘난체: 원문 확인 필요",
  "implementation": {
-  "method": "질문 탐지(진행자 의문문) → 문어체 압축 → 발화 시작+0.85s 표시 4.7~8.5s — 미구현",
-  "code": "",
+  "method": "질문 탐지(호칭·전환어·의문사·의문 어미 중 3개 이상, 2s 이상 발화, 앞 챕터와 45s 이상) → 군말 제거 초안 'Q. …?' → 발화 시작+0.85s, 5.8s(다음 큐 0.2s 전까지)",
+  "code": "engine/question_chapters.py",
   "preset": "presets/captions/interview-question-chapter.json"
  },
- "tests": [],
+ "tests": [
+  "tests/test_question_chapters.py"
+ ],
  "qc": {
   "report": "",
   "result": ""
  },
- "comparison": "",
- "failures": [],
+ "comparison": "김작가 5iV7NuZBBoA 실측 질문 자막 7개 대비: 재현율 6/7, 정밀도 6/7 (±5s). ±3s 기준 5/7. 놓침=첫 질문(21.8s, 의문 어미 없음), 4.1s 늦음=질문이 whisper 구간 2개로 쪼개짐, 오검출=마무리 멘트(1798s). 같은 영상으로 규칙을 맞췄으므로 과적합 가능 — 다른 채널 정답으로 재검증 필요",
+ "failures": [
+  "문어체 압축 미구현: 구어에서 군말만 제거(사람/LLM 이 다듬어야 함)",
+  "화자 분리 없음: 게스트의 수사 의문문을 질문으로 잡을 수 있음"
+ ],
  "stable_version": "",
  "applied_in": [],
  "performance": "",
@@ -95,6 +100,10 @@
   {
    "at": "2026-12-04",
    "change": "측정"
+  },
+  {
+   "at": "2026-12-04",
+   "change": "v0.1 구현(T0018), 실측 벤치마크 6/7·6/7"
   }
  ]
 }
