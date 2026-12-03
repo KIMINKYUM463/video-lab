@@ -20,9 +20,10 @@
 | T0029 | 2 | todo | P2 편집점 앞 여유(30~60ms)+크로스페이드 실험 | cut-editor |  |  |
 | T0033 | 2 | todo | 재사용 시연 클립 쉼 자르기 (1540ms·1360ms → ≤300ms) | cut-editor |  |  |
 | T0035 | 2 | todo | 과일장수 질문 카드 길이 = 질문 음성+0.3s, 반복 질문 발화 자르기 | cut-editor |  |  |
+| T0038 | 2 | todo | 아이콘 슬라이드 정지 해소 (W-5): 아이콘을 단어 시각에 순차 등장, 슬라이드 정지 ≤5s | motion-camera |  |  |
 | T0013 | 3 | todo | 마스터링 기준 재검토 (−16.2 LUFS, −2.7 dBTP) | audio-mixer |  |  |
 | T0031 | 3 | todo | P2 아이콘 슬라이드 정지 줄이기: 요소를 말 단어 시점에 순차 등장 | motion-camera |  |  |
-| T0021 | 1 | in_progress | 운영 채널 편집 진단 리포트 (레퍼런스 대비 차이와 개선안) | viewer-psychology | 5차: YT 차단(09:13까지) 중 로컬 AI윙스랩 새소재 T1(토스쇼핑 강의형 19.2분) vlab all+subs+compare+evide | 09:13 이후 4편(lyfd5kOC1GY·xfSYy9MyHfw·NMdI0vUGIXc·0rFb0zlLW4E) |
+| T0021 | 1 | in_progress | 운영 채널 편집 진단 리포트 (레퍼런스 대비 차이와 개선안) | viewer-psychology | 6차: YT 차단 중 로컬 AI윙스랩 새소재 인터뷰짬뽕 P3~P12 10편 vlab all+정지 위치+눈 확인 8곳(4-F). 신규 W-5 얼굴 | 09:13 이후 4편(lyfd5kOC1GY·xfSYy9MyHfw·NMdI0vUGIXc·0rFb0zlLW4E) |
 | T0030 | 2 | in_progress | OZ 외주 편집본 음량 정규화 기준 적용 (-27.3 -> -16 LUFS) | audio-mixer | engine/loudness.py(자동 이득 2단 측정)+presets/audio/mixed-loudness-16.json+tests/test_ | T0037 에서 preset 리미터 5ms 지연 발견·수정(atrim) + TP 재시도 추가 → OZ 결과물 |
 | T0020 | 1 | blocked | 운영 4채널 기준선 측정 (AI윙스랩·코딩하는 과일장수·AI롱폼연구소·AI윙스스쿨) | frame-analyst | 03:31 재확인: YT_BLOCKED 6시간 안 지남(09:14 이후). 다운로드 시도 안 함, 8편 미측정 | 막힘: YouTube 봇 차단 대기(09:14 이후 재시도) 또는 사용자가 영상을 lab-work/refs/ 에 직접 배치 |
 | T0028 | 1 | blocked | 편집 Claude 연결: 연구 결과를 편집 스킬로 배포 | engine-developer | AI윙스랩·AI롱폼연구소는 같은 편집 방식(사용자 2026-12-04). 편집 프로젝트 위치·렌더 도구는 아직 미확인 | 막힘: 사용자 확인 필요: 다른 PC에서 인터뷰 편집에 쓰는 프로젝트 폴더/스킬 이름과 렌더 방식. .claude/skills 작성은 대화 세션에서 |

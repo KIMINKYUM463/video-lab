@@ -424,9 +424,9 @@
   "status": "in_progress",
   "created": "2026-12-04T03:02:53",
   "started": "2026-12-04T03:32:03",
-  "updated": "2026-12-04T05:43:48",
+  "updated": "2026-12-04T06:24:34",
   "attempts": 0,
-  "progress": "5차: YT 차단(09:13까지) 중 로컬 AI윙스랩 새소재 T1(토스쇼핑 강의형 19.2분) vlab all+subs+compare+evidence+클리핑 위치 측정. 신규 T-1 TP +0.8dBTP·클리핑 24(7:13.0·8:18.3 STEP 카드 와이프, 19:07.1 아웃트로). 문장 안 무음 0.47/분·첫10초 정지 없음(잘 됨) → W-2 범위를 인터뷰짬뽕 소재로 좁힘. STEP 카드 1.34s 무음은 의도된 챕터 카드라 유지",
+  "progress": "6차: YT 차단 중 로컬 AI윙스랩 새소재 인터뷰짬뽕 P3~P12 10편 vlab all+정지 위치+눈 확인 8곳(4-F). 신규 W-5 얼굴 없는 아이콘 슬라이드 정지 8~15s(10/10편 정지≥8s), W-1 질문 카드는 V 계열 한정으로 축소, 편집점 급상승 1.1~10.5/분(T0029 상향), 클리핑 0(T-1 은 T1 한정), 통합 우선순위 6차 갱신",
   "done_steps": [],
   "outputs": [
    "research/findings/2026-12-04_own-channel-diagnosis.md",
@@ -435,7 +435,7 @@
    "research/prompts/gemini_hook120.txt"
   ],
   "blocked_reason": "",
-  "next": "09:13 이후 4편(lyfd5kOC1GY·xfSYy9MyHfw·NMdI0vUGIXc·0rFb0zlLW4E) measure_refs.sh(3편씩) → vlab 지표로 4-D 확정 → needs_review. L-0 사용자 확인(T1 처럼 윙스랩에도 강의형 있음)"
+  "next": "09:13 이후 4편(lyfd5kOC1GY·xfSYy9MyHfw·NMdI0vUGIXc·0rFb0zlLW4E) measure_refs.sh(3편씩) → vlab 지표로 4-D 확정 → needs_review. L-0 사용자 확인"
  },
  {
   "id": "T0022",
@@ -753,5 +753,24 @@
   ],
   "blocked_reason": "",
   "next": "qc-inspector 로 v4 재검수(지연·청취 위험 7:13·8:18·19:07). LUFS 감소 해결안: 천장 하향 뒤 이득 재보정 또는 비트레이트 상향 시험. T0030 OZ 결과물도 5ms 지연 있었음 → 재렌더"
+ },
+ {
+  "id": "T0038",
+  "title": "아이콘 슬라이드 정지 해소 (W-5): 아이콘을 단어 시각에 순차 등장, 슬라이드 정지 ≤5s",
+  "goal": "AI윙스랩 새소재 인터뷰짬뽕 P 계열 11편 공통인 얼굴 없는 아이콘 슬라이드 8~15s 정지를 레퍼런스 정지 최장 3.1~5.5s 수준으로 줄인다 (근거 P8 1:27.2, P12 1:57.8, P6 10:17.1, P3 10:55.8)",
+  "done_when": "편집 파이프라인 아이콘 슬라이드 템플릿이 words.json 시각으로 아이콘을 하나씩 띄우고 5s 넘으면 컷 전환; P8 또는 P12 한 편 재렌더에서 vlab 정지 최장 ≤5.5s·정지≥8s 0개를 qc-inspector 가 확인",
+  "priority": 2,
+  "agent": "motion-camera",
+  "related": "",
+  "status": "todo",
+  "created": "2026-12-04T06:24:34",
+  "started": null,
+  "updated": "2026-12-04T06:24:34",
+  "attempts": 0,
+  "progress": "",
+  "done_steps": [],
+  "outputs": [],
+  "blocked_reason": "",
+  "next": ""
  }
 ]
