@@ -94,18 +94,20 @@
   "priority": 2,
   "agent": "frame-analyst",
   "related": "",
-  "status": "todo",
+  "status": "needs_review",
   "created": "2026-12-04T01:16:19",
   "started": "2026-12-04T01:45:56",
-  "updated": "2026-12-04T02:43:46",
+  "updated": "2026-12-04T08:51:45",
   "attempts": 0,
-  "progress": "EO 시각 변화 간격 p90 5.5s/정지 최장 8s, 우리 p90 23s/13.3s. 인터뷰라 직접 비교 한계",
+  "progress": "still_dist.py 로 레퍼런스 인터뷰 4편 + e20 + 과일장수 3편 + 외주 1편 정지/이벤트 분포 비교표. ≥3s정지 시간비 레퍼런스 0.1~2.8% vs e20 82.6%/과일장수 12.9~16.7%; 정지 최장 3.1~7.9 vs e20 13.3. 설명형 레퍼런스는 미측정이라 H2는 인터뷰 기준 가설",
   "done_steps": [],
   "outputs": [
-   "research/findings/2026-12-04_interview-vs-wingsfarm.md"
+   "research/findings/2026-12-04_interview-vs-wingsfarm.md",
+   "analyze/still_dist.py",
+   "research/findings/2026-12-04_T0005_still-distribution.md"
   ],
   "blocked_reason": "",
-  "next": "설명형 레퍼런스 측정"
+  "next": "설명형 레퍼런스 3편 측정(T0020/T0026 YT 차단 해제 후) 후 재검; 윙스팜 추가 편 확보"
  },
  {
   "id": "T0006",

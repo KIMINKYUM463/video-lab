@@ -4,7 +4,6 @@
 
 | ID | P | 상태 | 과제 | 담당 | 진행 | 다음 |
 |---|---|---|---|---|---|---|
-| T0005 | 2 | todo | 정지 화면 구간 분포 비교 (H2) | frame-analyst | EO 시각 변화 간격 p90 5.5s/정지 최장 8s, 우리 p90 23s/13.3s. 인터뷰라 직접 비교 한계 | 설명형 레퍼런스 측정 |
 | T0006 | 2 | todo | 자막 OCR·위치·크기 측정 도구 | engine-developer |  |  |
 | T0007 | 2 | todo | 실사 말하기 영상 컷 편집 벤치마크 만들기 | cut-editor |  |  |
 | T0016 | 2 | todo | 부업 인터뷰 지정 채널 측정 (돈터치·일터뷰·현장속으로·머니멘터리) | reference-researcher |  |  |
@@ -31,6 +30,7 @@
 | T0037 | 1 | needs_review | 새소재 파이프라인 마스터 TP 리미터 (T1 TP +0.8, 클리핑 24) | audio-mixer | T1 리미터 시험. compressor=anull·목표=원본 LUFS. 천장 0.55 는 100ms 블록 22.6% 감쇠라 과함, 0.65 →  | qc-inspector 로 v4 재검수(지연·청취 위험 7:13·8:18·19:07). LUFS 감소 해결안 |
 | T0002 | 2 | needs_review | 정보형 대형 채널 레퍼런스 후보 10편 선정 | reference-researcher | research/references/index.md 에 10편(§7 항목: 채널·URL·제목·업로드·구독·조회·길이·장르·해상도/FPS(미측정은 | 슈카월드 glG__Zh1woE 제목·채널ID 확인, 다음 측정 묶음(휴먼스토리 scQzcBEC9GA·지식인사 |
 | T0004 | 2 | needs_review | 문장 간 쉼 길이 분포 비교 (H1) | cut-editor | 인터뷰 2편 vs 윙스팜 비교: 우리 TTS가 더 느리고(5.5 vs 6.5음절/s) 문장끝 쉼이 더 김(0.22 vs 0.12~0.15s).  | 슈카월드 glG__Zh1woE 측정 후 판정 |
+| T0005 | 2 | needs_review | 정지 화면 구간 분포 비교 (H2) | frame-analyst | still_dist.py 로 레퍼런스 인터뷰 4편 + e20 + 과일장수 3편 + 외주 1편 정지/이벤트 분포 비교표. ≥3s정지 시간비 레퍼런 | 설명형 레퍼런스 3편 측정(T0020/T0026 YT 차단 해제 후) 후 재검; 윙스팜 추가 편 확보 |
 | T0015 | 2 | needs_review | 부업 인터뷰 상위 5편 측정 결과 비교 분석 | viewer-psychology | subs.json 있는 5편(김작가·EO·윙스팜·oqnDkP1FEg8·FfWQMdOH5LY)으로 compare 표 작성. FfWQ subs.py | T0026 해결 시 3편 추가 측정해 표 갱신; T0025 노란 자막 측정 후 자막 지표 재계산; 독립 검토 |
 | T0018 | 2 | needs_review | 질문 챕터 자막 자동 생성 모듈 (TY-002 구현) | engine-developer | engine/question_chapters.py v0.1 구현, tests/test_question_chapters.py(합성 정답+김작가 실 | 다른 채널 질문 자막 정답으로 재검증(과적합 확인), preset 으로 렌더 비교, 독립 검토 |
 | T0030 | 2 | needs_review | OZ 외주 편집본 음량 정규화 기준 적용 (-27.3 -> -16 LUFS) | audio-mixer | qc-inspector 가 OZ_l65·OZ_dyn 독립 측정: l65 -16.2/TP-1.7/LRA6.9 배경차 감소 3.13/4.95/3.1 | 사용자 검토: 섞인 오디오 LRA·배경차 report_only 결정 승인 여부. 효과음 강조 소실은 스템 분 |
