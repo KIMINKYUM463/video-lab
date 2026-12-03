@@ -1,0 +1,37 @@
+{
+ "name": "interview-dialogue-clean",
+ "source": "EO Korea 5ZGsrbQbcbE 실측 (2026-12-04) — 재현용 측정 프리셋, 채널 브랜드 복제 금지",
+ "use": "인터뷰 대사 자막(모든 발화)",
+ "font_file": "Pretendard-SemiBold.otf",
+ "font_family": "Pretendard",
+ "font_weight": 600,
+ "font_px": 55.4,
+ "font_px_ratio_of_height": 0.0513,
+ "tracking_em": -0.04,
+ "color_rgb": [
+  255,
+  255,
+  255
+ ],
+ "outline": null,
+ "shadow": {
+  "dx": 0,
+  "dy": 2,
+  "blur_px": 6,
+  "opacity": 0.5,
+  "note": "추정 — 원본은 테두리 없음, 하단이 어두운 배경 위라 그림자 강도 분리 측정 불가"
+ },
+ "center_x_ratio": 0.5,
+ "baseline_y_ratio": 0.9077,
+ "bottom_of_glyph_y_px_1080": 985,
+ "lines": 1,
+ "max_width_ratio_observed": 0.625,
+ "duration_s_p10_50_90": [
+  1.33,
+  2.5,
+  3.67
+ ],
+ "coverage_ratio": 0.989,
+ "license": "Pretendard: SIL Open Font License 1.1 (상업 사용 가능)",
+ "confidence": "폰트=후보 1순위(IoU 0.687, 폭비 0.997), 위치·크기=측정값(365구간 p10=p90)"
+}

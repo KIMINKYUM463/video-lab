@@ -206,7 +206,8 @@ def report():
 
 # ---------- autonomous loop ----------
 DEFAULT_CONF = {
-    "claude_cmd": ["claude", "-p", "{prompt}", "--output-format", "json", "--permission-mode", "acceptEdits",
+    # 프롬프트는 표준 입력으로 넘긴다: Windows npm 설치본은 claude.cmd 라 여러 줄 인자가 cmd.exe 에서 깨진다
+    "claude_cmd": ["claude", "-p", "--output-format", "json", "--permission-mode", "acceptEdits",
                    "--allowedTools", "Read,Write,Edit,Glob,Grep,Bash,Agent,WebSearch,WebFetch"],
     "run_timeout_min": 120, "max_runs_per_day": 12, "min_disk_free_gb": 15, "pause_between_runs_s": 60,
     "usage_limit_backoff_min": [30, 60, 120, 300], "max_same_error": 3,
@@ -263,11 +264,13 @@ def run_loop(once=False):
             wj(STATE / "current.json", {"task": t["id"], "title": t["title"], "since": now(), "pid": os.getpid()})
             prompt = PROMPT.format(tid=t["id"], title=t["title"], goal=t["goal"], done_when=t["done_when"],
                                    progress=t["progress"] or "없음", next=t["next"] or "없음")
+            as_arg = any("{prompt}" in c for c in conf["claude_cmd"])
             cmd = [c.replace("{prompt}", prompt) for c in conf["claude_cmd"]]
+            cmd[0] = shutil.which(cmd[0]) or cmd[0]  # Windows: claude → claude.CMD 경로 (subprocess는 .cmd를 스스로 못 찾음)
             t0 = time.time()
             try:
-                r = subprocess.run(cmd, cwd=LAB, capture_output=True, text=True, encoding="utf-8", errors="replace",
-                                   timeout=conf["run_timeout_min"] * 60)
+                r = subprocess.run(cmd, cwd=LAB, input=None if as_arg else prompt, capture_output=True, text=True,
+                                   encoding="utf-8", errors="replace", timeout=conf["run_timeout_min"] * 60)
                 out, code = r.stdout + r.stderr, r.returncode
             except subprocess.TimeoutExpired:
                 out, code = "timeout", -1
