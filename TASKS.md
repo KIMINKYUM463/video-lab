@@ -4,7 +4,6 @@
 
 | ID | P | 상태 | 과제 | 담당 | 진행 | 다음 |
 |---|---|---|---|---|---|---|
-| T0021 | 1 | todo | 운영 채널 편집 진단 리포트 (레퍼런스 대비 차이와 개선안) | viewer-psychology |  |  |
 | T0027 | 1 | todo | 자막 문구 결합: subs.py 구간 + Gemini 문구 짝짓기 | engine-developer |  |  |
 | T0002 | 2 | todo | 정보형 대형 채널 레퍼런스 후보 10편 선정 | reference-researcher | 후보 64편(research/references/side_hustle_interview_candidates.md). 상위 5편은 대화 세션이 s | N잡연구소 채널 확인(사용자), 다음 측정 묶음 선정 |
 | T0003 | 2 | todo | 장면 전환 vs 자막/요소 교체 구분 | engine-developer |  |  |
@@ -17,6 +16,7 @@
 | T0023 | 2 | todo | 운영 채널 영상 독립 검수 (qc-inspector) | qc-inspector |  |  |
 | T0025 | 2 | todo | subs.py 색 자막(노란 진행자 자막) 측정 확장 | typography |  |  |
 | T0013 | 3 | todo | 마스터링 기준 재검토 (−16.2 LUFS, −2.7 dBTP) | audio-mixer |  |  |
+| T0021 | 1 | in_progress | 운영 채널 편집 진단 리포트 (레퍼런스 대비 차이와 개선안) | viewer-psychology |  |  |
 | T0020 | 1 | blocked | 운영 4채널 기준선 측정 (AI윙스랩·코딩하는 과일장수·AI롱폼연구소·AI윙스스쿨) | frame-analyst | 03:31 재확인: YT_BLOCKED 6시간 안 지남(09:14 이후). 다운로드 시도 안 함, 8편 미측정 | 막힘: YouTube 봇 차단 대기(09:14 이후 재시도) 또는 사용자가 영상을 lab-work/refs/ 에 직접 배치 |
 | T0026 | 2 | blocked | 부업 인터뷰 미확보 3편 측정 (B0a5ak9dxaU Zb5vC6OAMCk mtt8jIsIdQg) |  |  | 막힘: YouTube 봇 확인 차단(2026-12-04 03:0x). REFERENCE_POLICY: 쿠키·프록시 우회 금지, 6시간 이상 대기 후 scripts/measure_refs.sh 로 재시도(YT_BLOCKED 기록함). 또는 사용자가 파일을 ../lab-work/refs/ 에 직접 넣기 |
 | T0010 | 1 | needs_review | 프로젝트 서브에이전트 실제 호출 확인 | knowledge-keeper | Agent 도구 목록에 프로젝트 에이전트 14개 모두 인식됨. qc-inspector 실제 호출 성공(도구 37회, 6분) → quality-c | T0014 해결 후 qc-inspector 재호출해 vlab probe/audio 재측정 일치 확인, QC  |

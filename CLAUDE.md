@@ -63,6 +63,10 @@ automation/state/YT_BLOCKED 파일의 시각에서 6시간이 지났으면: 그 
 `python automation/lab.py task-set <ID> status=todo blocked_reason=""` 로 되돌린다. 다운로드는 한 번에 최대 3편(scripts/measure_refs.sh).
 사용자 운영 채널 원본 영상이 ../lab-work/refs/ 에 있으면 다운로드 대신 그 파일을 쓴다 (원본 화질, 차단 없음).
 
+## 파일 인코딩 (2026-12-04 실제 사고)
+모든 텍스트 파일은 UTF-8. PowerShell 의 Add-Content/Set-Content/Out-File 기본값은 ANSI(cp949)라 한글이 깨진다(PROGRESS.md 28행 사고).
+파일 수정은 Edit/Write 도구나 python 으로 하고, PowerShell 로 써야 하면 반드시 `-Encoding utf8`.
+
 ## 승인 없이 하지 않는 것 (원문 §60)
 유료 API·외부 서비스 가입·계정/인증 변경·중요 파일 삭제·보안 설정 변경·민감정보 외부 전송·검증 안 된 코드의 안정 버전 반영·GitHub 원격 push.
 이런 일이 필요하면 과제를 `blocked` 로 두고 `blocked_reason` 에 무엇을 승인받아야 하는지 쓴다.
