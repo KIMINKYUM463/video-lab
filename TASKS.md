@@ -12,7 +12,7 @@
 | T0006 | 2 | todo | 자막 OCR·위치·크기 측정 도구 | engine-developer |  |  |
 | T0007 | 2 | todo | 실사 말하기 영상 컷 편집 벤치마크 만들기 | cut-editor |  |  |
 | T0013 | 3 | todo | 마스터링 기준 재검토 (−16.2 LUFS, −2.7 dBTP) | audio-mixer |  |  |
-| T0008 | 1 | in_progress | Claude Code CLI 설치 확인과 자율 루프 실제 1회 실행 | release-manager | CLI 2.1.335 설치·로그인 완료(2026-12-04), python→claude.CMD 표준입력 호출 확인 | run --once 결과 확인 |
+| T0008 | 1 | needs_review | Claude Code CLI 설치 확인과 자율 루프 실제 1회 실행 | release-manager | CLI 2.1.335 설치·로그인 완료(2026-12-04), python→claude.CMD 표준입력 호출 확인 | run --once 결과 확인 |
 | T0012 | 1 | needs_review | 레퍼런스 자막 디자인 측정 (EO·김작가) | typography | EO(대사 자막 98.9%, Pretendard SemiBold 후보 -4%자간, 49px, 하단 8.8%) / 김작가(대사 자막 없음, Q 질 | findings 문서 정리, EO 자막-발화 타이밍 차이 계산 |
 | T0004 | 2 | needs_review | 문장 간 쉼 길이 분포 비교 (H1) | cut-editor | 인터뷰 2편 vs 윙스팜 비교: 우리 TTS가 더 느리고(5.5 vs 6.5음절/s) 문장끝 쉼이 더 김(0.22 vs 0.12~0.15s).  | 슈카월드 glG__Zh1woE 측정 후 판정 |
 | T0009 | 2 | needs_review | GitHub private 저장소 연결 | release-manager | https://github.com/KIMINKYUM463/video-lab 에 main push 완료 | 다른 PC에서 clone + scripts/update.ps1 실행 결과 확인 |
