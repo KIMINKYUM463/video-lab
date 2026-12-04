@@ -4,8 +4,8 @@
 
 | ID | P | 상태 | 과제 | 담당 | 진행 | 다음 |
 |---|---|---|---|---|---|---|
-| T0050 | 1 | todo | C 버전: 제이린식 화면 편집을 AI윙스 7편 후킹+서론에 적용 (복사본) | motion-camera |  | 제이린 VJ + 나혼자부업 VN-01(블러 채움)·VN-03(디졸브+천천히 줌, 정지 4초 규칙)·VN-06 |
 | T0051 | 1 | todo | 제이린 스타일 채널 5편 화면 분석 (Gemini 구간 + 프레임 눈 확인) | broll-visualizer |  |  |
+| T0055 | 1 | todo | AI윙스 프로그램: 질문 카드 컴포넌트 누락·마지막 flow 시각 버그 (사용자 승인 후 원본 반영) | engine-developer |  |  |
 | T0026 | 2 | todo | 부업 인터뷰 미확보 3편 측정 (B0a5ak9dxaU Zb5vC6OAMCk mtt8jIsIdQg) |  |  | 2026-12-04 09:10 이후 scripts/measure_refs.sh B0a5ak9dxaU Zb5v |
 | T0029 | 2 | todo | P2 편집점 앞 여유(30~60ms)+크로스페이드 실험 | cut-editor |  |  |
 | T0033 | 2 | todo | 재사용 시연 클립 쉼 자르기 (1540ms·1360ms → ≤300ms) | cut-editor |  |  |
@@ -34,6 +34,7 @@
 | T0037 | 1 | needs_review | 새소재 파이프라인 마스터 TP 리미터 (T1 TP +0.8, 클리핑 24) | audio-mixer | T1 리미터 시험. compressor=anull·목표=원본 LUFS. 천장 0.55 는 100ms 블록 22.6% 감쇠라 과함, 0.65 →  | qc-inspector 로 v4 재검수(지연·청취 위험 7:13·8:18·19:07). LUFS 감소 해결안 |
 | T0047 | 1 | needs_review | AI윙스 프로그램에 마스터링 단계 추가 (복사본에서) | audio-mixer | W1 복사본 mix.py 의 loudnorm+AAC 를 engine/loudness.fix(deliver-remotion-14)로 교체, 16비 | 사용자 승인 후 원본 mix.py 에 2곳 반영(문서 참고). 리미터 천장 조정은 T0040 에서 함께 |
 | T0048 | 1 | needs_review | W1 B2 급시작 5곳 원인 찾기 (질문 음성·답변 경계 가설) | cut-editor | B2 급시작 5곳(4지점)을 audio.json 편집 이벤트·원본 소재 10ms 레벨과 대조: 4건 질문 TTS(q05·q07) 안 발화 시작, | B2 질문 TTS 아래 BGM 게이트 덜 열림 가설 확인(시청 평가), T0054 |
+| T0050 | 1 | needs_review | C 버전: 제이린식 화면 편집을 AI윙스 7편 후킹+서론에 적용 (복사본) | motion-camera | lab-work/W1 복사본 Wings.tsx 에 question(VJ-01 종이 카드)·table(VJ-04)·bumper(VJ-07)·big | 사용자가 compare.html 에서 A vs C 시청 판단. 독립 qc-inspector 검수(미실시).  |
 | T0002 | 2 | needs_review | 정보형 대형 채널 레퍼런스 후보 10편 선정 | reference-researcher | research/references/index.md 에 10편(§7 항목: 채널·URL·제목·업로드·구독·조회·길이·장르·해상도/FPS(미측정은 | 슈카월드 glG__Zh1woE 제목·채널ID 확인, 다음 측정 묶음(휴먼스토리 scQzcBEC9GA·지식인사 |
 | T0004 | 2 | needs_review | 문장 간 쉼 길이 분포 비교 (H1) | cut-editor | 인터뷰 2편 vs 윙스팜 비교: 우리 TTS가 더 느리고(5.5 vs 6.5음절/s) 문장끝 쉼이 더 김(0.22 vs 0.12~0.15s).  | 슈카월드 glG__Zh1woE 측정 후 판정 |
 | T0005 | 2 | needs_review | 정지 화면 구간 분포 비교 (H2) | frame-analyst | still_dist.py 로 레퍼런스 인터뷰 4편 + e20 + 과일장수 3편 + 외주 1편 정지/이벤트 분포 비교표. ≥3s정지 시간비 레퍼런 | 설명형 레퍼런스 3편 측정(T0020/T0026 YT 차단 해제 후) 후 재검; 윙스팜 추가 편 확보 |
