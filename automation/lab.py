@@ -101,10 +101,27 @@ def render_tasks():
     (LAB / "TASKS.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
+def last_agents(n=2):
+    """최근 실행 n번의 담당 직원 (같은 직원에게 일이 몰리지 않게)"""
+    if not (LOGS / "runs.jsonl").exists():
+        return []
+    byid = {t["id"]: t["agent"] for t in tasks()}
+    runs = [json.loads(l) for l in (LOGS / "runs.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
+    return [byid.get(r["task"], "") for r in runs if r.get("task")][-n:]
+
+
 def next_task():
     order = {"in_progress": 0, "todo": 1}
     c = [t for t in tasks() if t["status"] in order and t["attempts"] < 3]
-    return sorted(c, key=lambda t: (order[t["status"]], t["priority"], t["id"]))[0] if c else None
+    c = sorted(c, key=lambda t: (order[t["status"]], t["priority"], t["id"]))
+    if not c:
+        return None
+    if c[0]["status"] == "in_progress":
+        return c[0]  # 하던 일은 마저 한다
+    # 같은 우선순위 안에서는 최근 2번 일한 직원이 아닌 사람의 과제를 먼저 (사용자: 다른 직원도 일해야 함)
+    recent = set(last_agents())
+    same = [t for t in c if t["priority"] == c[0]["priority"]]
+    return next((t for t in same if t["agent"] not in recent), c[0])
 
 
 # ---------- techniques ----------

@@ -72,5 +72,13 @@ st = {t["id"]: t["status"] for t in lab.tasks()}
 assert st["T0005"] == "todo" and st["T0006"] == "blocked", st
 yb.write_text("x"); assert lab.unblock_youtube() == [] and yb.exists()  # 방금 막힌 건 그대로
 
+# 6) 일 고르게: 같은 우선순위면 최근에 일한 직원이 아닌 사람의 과제를 먼저
+for t in lab.tasks():
+    if t["status"] in ("todo", "in_progress"): lab.task_set(t["id"], status="dropped")
+g = lab.task_add("G", "g", "d", 1, agent="frame-analyst"); lab.task_add("H", "g", "d", 1, agent="qc-inspector")
+lab.log("runs.jsonl", {"task": g, "ok": True, "seconds": 1})  # 방금 frame-analyst 가 일함
+assert lab.last_agents()[-1] == "frame-analyst", lab.last_agents()
+assert lab.next_task()["title"] == "H", lab.next_task()
+
 runs = [json.loads(l) for l in (lab.LOGS / "runs.jsonl").read_text(encoding="utf-8").splitlines()]
 print("runner ok:", [(r["task"], r["ok"]) for r in runs], "report:", (lab.LOGS / "daily").exists())
