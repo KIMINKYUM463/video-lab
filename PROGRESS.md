@@ -20,6 +20,7 @@ Python 3.13 · ffmpeg 9.0.2 · Node 24 · git 2.56 · gh 없음 · Claude Code C
 기존 시스템: explainer(Remotion), shopping-shorts 엔진(venv에 torch·librosa), studio(웹 UI).
 
 ## 최근 기록
+- 2026-12-04 T0048(needs_review): W1 B2 급시작 5건 = 편집점 0건(질문 TTS 안 발화 시작 4, 출연자 원본 게이트 뒤 1, 원본과 같은 레벨 모양). A 는 바닥 레벨이 높아 미검출. 검출기 편집점 대조 → T0054. research/findings/2026-12-04_T0048_B2-onsets.md
 - 2026-12-04 T0047(needs_review): AI윙스 mix.py 복사본(lab-work/W1)에 마스터링(engine/loudness.fix, deliver-remotion-14) 연결 → A/B2 TP -3.5/-1.6, -14.2 LUFS, 클리핑 0, 싱크 유지(qc PASS-WITH-ISSUES: 천장 0.65 과다 → T0040). 원본 미수정, 승인용 변경안 research/findings/2026-12-04_T0047_wings-master-proposal.md
 - 2026-12-04 T0025(needs_review): subs.py 흰+노란 자막 색별 측정(color·by_color), test_subs 노랑/흰 교대 정답 4/4·±0.2s. oqn 노랑 132구간(점유 9.5%)·FfWQ 363구간(33.1%), 눈 확인 48/48 진행자 자막. 색 합친 마스크가 흰 구간을 쪼개는 회귀 발견·수정. 정지 노란 글씨 오검출 → T0053. research/findings/2026-12-04_T0025_color-subs.md
 - 2026-12-04 T0023(in_progress): 운영 채널 최상위 영상 qc 3/4(전부 PASS-WITH-ISSUES): 컷 경계 오디오 하드컷·디지털 무음 게이트 공통, 과일장수 -25.2 LUFS, 롱폼 TP +1.2 클리핑·'재미나이' 오표기. 윙스스쿨 NMdI0vUGIXc 남음. quality-control/<ID>/report.md
