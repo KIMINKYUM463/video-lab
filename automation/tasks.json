@@ -435,12 +435,12 @@
   "priority": 1,
   "agent": "viewer-psychology",
   "related": "",
-  "status": "todo",
+  "status": "needs_review",
   "created": "2026-12-04T03:02:53",
   "started": "2026-12-04T03:32:03",
-  "updated": "2026-12-04T09:14:23",
+  "updated": "2026-12-04T11:26:48",
   "attempts": 0,
-  "progress": "9차(06:33): YT_BLOCKED 미경과 재확인, refs 에 4편 없음. 진행 없음",
+  "progress": "8차: YT 해제 후 xfSY·0rFb0 다운로드·측정, 롱폼·스쿨 6편 같은 지표표(t21h_table.py). 4-D Gemini 추정을 측정으로 대체(Gemini '26s 끊김' 틀림 확인). 신규 S-1 스쿨 급상승 6.5~9.7/분, S-2 쉼 13~19.6/분, S-3 소재 재사용, R-1 롱폼 TP+1.2·클리핑291, R-2 xfSY -20.4 LUFS. 4채널 전부 측정 진단, 통합 우선순위 4-H",
   "done_steps": [],
   "outputs": [
    "research/findings/2026-12-04_own-channel-diagnosis.md",
@@ -450,10 +450,11 @@
    "research/scripts/t21g_stills.py",
    "research/scripts/t21g_white_luma.py",
    "research/scripts/t21g_white_slides.py",
-   "research/scripts/t21g_grid.py"
+   "research/scripts/t21g_grid.py",
+   "research/scripts/t21h_table.py"
   ],
   "blocked_reason": "",
-  "next": "09:14 이후 YT_BLOCKED 삭제 → 4편(lyfd5kOC1GY·xfSYy9MyHfw·NMdI0vUGIXc·0rFb0zlLW4E) measure_refs.sh → vlab 지표로 4-D 확정 → needs_review. L-0 사용자 확인"
+  "next": "qc/별도 세션 리뷰. L-0(같은 편집 방식=강의형 파이프라인?) 사용자 확인"
  },
  {
   "id": "T0022",
@@ -876,6 +877,25 @@
   "created": "2026-12-04T09:13:51",
   "started": null,
   "updated": "2026-12-04T09:13:51",
+  "attempts": 0,
+  "progress": "",
+  "done_steps": [],
+  "outputs": [],
+  "blocked_reason": "",
+  "next": ""
+ },
+ {
+  "id": "T0043",
+  "title": "vlab audio: 클리핑·급상승 위치 보존 + 원본 삭제 전 근거 프레임 저장",
+  "goal": "measure_refs.sh 가 원본을 지운 뒤에도 클리핑 표본 위치와 정지≥8s 구간 중간 프레임을 확인할 수 있게 한다 (T0021 8차: lyfd5k 클리핑 291 위치·NMdI0 9:16 정지 14.4s 확인 불가)",
+  "done_when": "audio.json 에 clip_times, measure_refs.sh 가 정지≥8s 중간 프레임 jpg 저장, 테스트",
+  "priority": 2,
+  "agent": "engine-developer",
+  "related": "",
+  "status": "todo",
+  "created": "2026-12-04T11:26:48",
+  "started": null,
+  "updated": "2026-12-04T11:26:48",
   "attempts": 0,
   "progress": "",
   "done_steps": [],

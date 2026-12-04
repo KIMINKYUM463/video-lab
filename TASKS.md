@@ -4,7 +4,6 @@
 
 | ID | P | 상태 | 과제 | 담당 | 진행 | 다음 |
 |---|---|---|---|---|---|---|
-| T0021 | 1 | todo | 운영 채널 편집 진단 리포트 (레퍼런스 대비 차이와 개선안) | viewer-psychology | 9차(06:33): YT_BLOCKED 미경과 재확인, refs 에 4편 없음. 진행 없음 | 09:14 이후 YT_BLOCKED 삭제 → 4편(lyfd5kOC1GY·xfSYy9MyHfw·NMdI0vUG |
 | T0007 | 2 | todo | 실사 말하기 영상 컷 편집 벤치마크 만들기 | cut-editor |  |  |
 | T0016 | 2 | todo | 부업 인터뷰 지정 채널 측정 (돈터치·일터뷰·현장속으로·머니멘터리) | reference-researcher |  |  |
 | T0017 | 2 | todo | 구독자 100만+ 인터뷰 채널 측정 (지식인사이드·휴먼스토리·월급쟁이부자들·신사임당·삼프로) | reference-researcher |  |  |
@@ -18,6 +17,7 @@
 | T0038 | 2 | todo | 흰 아이콘 슬라이드 정지 해소 (W-5): 슬라이드 1장 ≤10s, 변화 간격 ≤5s | motion-camera |  |  |
 | T0040 | 2 | todo | 1206m 납품 재마스터링: 리미터 과다 완화 |  |  | 원인 가설: loudness.fix TP 재시도가 천장을 over+0.3dB 씩 낮추고 이득을 올려 메움(첫 |
 | T0042 | 2 | todo | 자막 측정기(captions.py) 실사·박스·애니메이션 자막 검증 | typography |  |  |
+| T0043 | 2 | todo | vlab audio: 클리핑·급상승 위치 보존 + 원본 삭제 전 근거 프레임 저장 | engine-developer |  |  |
 | T0013 | 3 | todo | 마스터링 기준 재검토 (−16.2 LUFS, −2.7 dBTP) | audio-mixer |  |  |
 | T0031 | 3 | todo | P2 아이콘 슬라이드 정지 줄이기: 요소를 말 단어 시점에 순차 등장 | motion-camera |  |  |
 | T0041 | 3 | todo | 실사 컷 vs 자막·요소 교체 구분 (인터뷰) | frame-analyst |  |  |
@@ -26,6 +26,7 @@
 | T0010 | 1 | needs_review | 프로젝트 서브에이전트 실제 호출 확인 | knowledge-keeper | Agent 도구 목록에 프로젝트 에이전트 14개 모두 인식됨. qc-inspector 실제 호출 성공(도구 37회, 6분) → quality-c | T0014 해결 후 qc-inspector 재호출해 vlab probe/audio 재측정 일치 확인, QC  |
 | T0012 | 1 | needs_review | 레퍼런스 자막 디자인 측정 (EO·김작가) | typography | EO(대사 자막 98.9%, Pretendard SemiBold 후보 -4%자간, 49px, 하단 8.8%) / 김작가(대사 자막 없음, Q 질 | findings 문서 정리, EO 자막-발화 타이밍 차이 계산 |
 | T0020 | 1 | needs_review | 운영 4채널 기준선 측정 (AI윙스랩·코딩하는 과일장수·AI롱폼연구소·AI윙스스쿨) | frame-analyst | 8편 전부 vlab all+subs 측정 완료, compare.py 표와 시트 육안 확인(편당 1장) 기록 | qc-inspector/다음 세션이 시트를 더 보고 T0021 진단에 활용; 8편 분포 표 해석 보완 |
+| T0021 | 1 | needs_review | 운영 채널 편집 진단 리포트 (레퍼런스 대비 차이와 개선안) | viewer-psychology | 8차: YT 해제 후 xfSY·0rFb0 다운로드·측정, 롱폼·스쿨 6편 같은 지표표(t21h_table.py). 4-D Gemini 추정을 측 | qc/별도 세션 리뷰. L-0(같은 편집 방식=강의형 파이프라인?) 사용자 확인 |
 | T0027 | 1 | needs_review | 자막 문구 결합: subs.py 구간 + Gemini 문구 짝짓기 | engine-developer | engine/caption_join.py v0.1: subs.py 구간 시각·박스 + Gemini 질문 문구를 '자막 문구↔구간 전 15s~후  | 다른 채널(자막·질문 형식 다른 영상)에서 재검증 — 같은 영상으로 만든 규칙이라 과적합 가능. 발화 없는  |
 | T0037 | 1 | needs_review | 새소재 파이프라인 마스터 TP 리미터 (T1 TP +0.8, 클리핑 24) | audio-mixer | T1 리미터 시험. compressor=anull·목표=원본 LUFS. 천장 0.55 는 100ms 블록 22.6% 감쇠라 과함, 0.65 →  | qc-inspector 로 v4 재검수(지연·청취 위험 7:13·8:18·19:07). LUFS 감소 해결안 |
 | T0002 | 2 | needs_review | 정보형 대형 채널 레퍼런스 후보 10편 선정 | reference-researcher | research/references/index.md 에 10편(§7 항목: 채널·URL·제목·업로드·구독·조회·길이·장르·해상도/FPS(미측정은 | 슈카월드 glG__Zh1woE 제목·채널ID 확인, 다음 측정 묶음(휴먼스토리 scQzcBEC9GA·지식인사 |
