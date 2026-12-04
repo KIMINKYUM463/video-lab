@@ -4,7 +4,7 @@
 
 | ID | P | 상태 | 과제 | 담당 | 진행 | 다음 |
 |---|---|---|---|---|---|---|
-| T0050 | 1 | todo | C 버전: 제이린식 화면 편집을 AI윙스 7편 후킹+서론에 적용 (복사본) | motion-camera |  |  |
+| T0050 | 1 | todo | C 버전: 제이린식 화면 편집을 AI윙스 7편 후킹+서론에 적용 (복사본) | motion-camera |  | 제이린 VJ + 나혼자부업 VN-01(블러 채움)·VN-03(디졸브+천천히 줌, 정지 4초 규칙)·VN-06 |
 | T0051 | 1 | todo | 제이린 스타일 채널 5편 화면 분석 (Gemini 구간 + 프레임 눈 확인) | broll-visualizer |  |  |
 | T0026 | 2 | todo | 부업 인터뷰 미확보 3편 측정 (B0a5ak9dxaU Zb5vC6OAMCk mtt8jIsIdQg) |  |  | 2026-12-04 09:10 이후 scripts/measure_refs.sh B0a5ak9dxaU Zb5v |
 | T0029 | 2 | todo | P2 편집점 앞 여유(30~60ms)+크로스페이드 실험 | cut-editor |  |  |
