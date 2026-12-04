@@ -4,7 +4,6 @@
 
 | ID | P | 상태 | 과제 | 담당 | 진행 | 다음 |
 |---|---|---|---|---|---|---|
-| T0020 | 1 | todo | 운영 4채널 기준선 측정 (AI윙스랩·코딩하는 과일장수·AI롱폼연구소·AI윙스스쿨) | frame-analyst | 03:31 재확인: YT_BLOCKED 6시간 안 지남(09:14 이후). 다운로드 시도 안 함, 8편 미측정 | 09:14 이후 measure_refs.sh 로 8편 측정 → compare.py → 시트 육안 확인 |
 | T0021 | 1 | todo | 운영 채널 편집 진단 리포트 (레퍼런스 대비 차이와 개선안) | viewer-psychology | 9차(06:33): YT_BLOCKED 미경과 재확인, refs 에 4편 없음. 진행 없음 | 09:14 이후 YT_BLOCKED 삭제 → 4편(lyfd5kOC1GY·xfSYy9MyHfw·NMdI0vUG |
 | T0007 | 2 | todo | 실사 말하기 영상 컷 편집 벤치마크 만들기 | cut-editor |  |  |
 | T0016 | 2 | todo | 부업 인터뷰 지정 채널 측정 (돈터치·일터뷰·현장속으로·머니멘터리) | reference-researcher |  |  |
@@ -26,6 +25,7 @@
 | T0032 | 1 | blocked | AI 인터뷰어 질문 카드 정지 줄이기: 질문 음성 1문장(≤4s)+카드 ≤5s | viewer-psychology | 이 PC 확인: ~/Downloads/윙스님_4주차_업로드/2026-12-02/V17~V19 폴더엔 최종 mp4·썸네일·제목txt 만 있음. s | 막힘: 사용자 확인 필요: V 계열(인터뷰짬뽕 질문 카드) 편집 파이프라인 소스(plan·질문 음성 대본 생성 코드·소재)가 어느 PC/경로에 있는지. 받으면 대본 규칙 수정+재렌더 가능 |
 | T0010 | 1 | needs_review | 프로젝트 서브에이전트 실제 호출 확인 | knowledge-keeper | Agent 도구 목록에 프로젝트 에이전트 14개 모두 인식됨. qc-inspector 실제 호출 성공(도구 37회, 6분) → quality-c | T0014 해결 후 qc-inspector 재호출해 vlab probe/audio 재측정 일치 확인, QC  |
 | T0012 | 1 | needs_review | 레퍼런스 자막 디자인 측정 (EO·김작가) | typography | EO(대사 자막 98.9%, Pretendard SemiBold 후보 -4%자간, 49px, 하단 8.8%) / 김작가(대사 자막 없음, Q 질 | findings 문서 정리, EO 자막-발화 타이밍 차이 계산 |
+| T0020 | 1 | needs_review | 운영 4채널 기준선 측정 (AI윙스랩·코딩하는 과일장수·AI롱폼연구소·AI윙스스쿨) | frame-analyst | 8편 전부 vlab all+subs 측정 완료, compare.py 표와 시트 육안 확인(편당 1장) 기록 | qc-inspector/다음 세션이 시트를 더 보고 T0021 진단에 활용; 8편 분포 표 해석 보완 |
 | T0027 | 1 | needs_review | 자막 문구 결합: subs.py 구간 + Gemini 문구 짝짓기 | engine-developer | engine/caption_join.py v0.1: subs.py 구간 시각·박스 + Gemini 질문 문구를 '자막 문구↔구간 전 15s~후  | 다른 채널(자막·질문 형식 다른 영상)에서 재검증 — 같은 영상으로 만든 규칙이라 과적합 가능. 발화 없는  |
 | T0037 | 1 | needs_review | 새소재 파이프라인 마스터 TP 리미터 (T1 TP +0.8, 클리핑 24) | audio-mixer | T1 리미터 시험. compressor=anull·목표=원본 LUFS. 천장 0.55 는 100ms 블록 22.6% 감쇠라 과함, 0.65 →  | qc-inspector 로 v4 재검수(지연·청취 위험 7:13·8:18·19:07). LUFS 감소 해결안 |
 | T0002 | 2 | needs_review | 정보형 대형 채널 레퍼런스 후보 10편 선정 | reference-researcher | research/references/index.md 에 10편(§7 항목: 채널·URL·제목·업로드·구독·조회·길이·장르·해상도/FPS(미측정은 | 슈카월드 glG__Zh1woE 제목·채널ID 확인, 다음 측정 묶음(휴먼스토리 scQzcBEC9GA·지식인사 |

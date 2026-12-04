@@ -414,16 +414,18 @@
   "priority": 1,
   "agent": "frame-analyst",
   "related": "",
-  "status": "todo",
+  "status": "needs_review",
   "created": "2026-12-04T03:02:53",
   "started": "2026-12-04T03:22:16",
-  "updated": "2026-12-04T09:14:23",
+  "updated": "2026-12-04T10:52:12",
   "attempts": 0,
-  "progress": "03:31 재확인: YT_BLOCKED 6시간 안 지남(09:14 이후). 다운로드 시도 안 함, 8편 미측정",
+  "progress": "8편 전부 vlab all+subs 측정 완료, compare.py 표와 시트 육안 확인(편당 1장) 기록",
   "done_steps": [],
-  "outputs": [],
+  "outputs": [
+   "research/findings/2026-12-04_T0020_own-channels-baseline.md"
+  ],
   "blocked_reason": "",
-  "next": "09:14 이후 measure_refs.sh 로 8편 측정 → compare.py → 시트 육안 확인"
+  "next": "qc-inspector/다음 세션이 시트를 더 보고 T0021 진단에 활용; 8편 분포 표 해석 보완"
  },
  {
   "id": "T0021",
