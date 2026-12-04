@@ -58,7 +58,8 @@ def probe(video):
 def read_gray(video, w=160):
     meta = probe(video)
     h = int(round(meta["height"] * w / meta["width"] / 2) * 2)
-    p = subprocess.Popen(["ffmpeg", "-v", "error", "-i", str(video), "-vf", f"scale={w}:{h},format=gray",
+    # passthrough: VFR 원본에서 rawvideo 기본(cfr)이 프레임을 복제해 번호가 밀린다 (T1 69127→69130, T0022)
+    p = subprocess.Popen(["ffmpeg", "-v", "error", "-i", str(video), "-fps_mode", "passthrough", "-vf", f"scale={w}:{h},format=gray",
                           "-f", "rawvideo", "-"], stdout=subprocess.PIPE)
     n = w * h
     while True:

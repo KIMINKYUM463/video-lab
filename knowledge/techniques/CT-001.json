@@ -39,7 +39,9 @@
    "median": 3.02,
    "p90": 5.47
   },
-  "wingsfarm_e20_fullframe_cuts": 0
+  "wingsfarm_e20_fullframe_cuts": 0,
+  "own_channels_inside_word_ratio_range": [0.59, 0.95],
+  "own_channels_note": "T0022: 운영 채널 측정본 전부 0.59~0.95 — 이미 대부분 지킴"
  },
  "estimated": {
   "values": {
@@ -79,7 +81,9 @@
   "result": ""
  },
  "comparison": "",
- "failures": [],
+ "failures": [
+  "T0022: whisper 단어 t0 기준으로 옮긴 컷 3곳이 모두 실제 발화 0.08~0.16s 전 무음에 떨어짐 (whisper 시작 0.14~0.30s 이름). onset 보정 필요 → T0045"
+ ],
  "stable_version": "",
  "applied_in": [],
  "performance": "",
@@ -87,6 +91,10 @@
   {
    "at": "2026-12-04",
    "change": "레퍼런스 2편 측정으로 발견"
+  },
+  {
+   "at": "2026-12-04",
+   "change": "T0022 운영 채널 A/B 실험(experiments/ct001). 운영 채널 이미 0.59~0.95 → 적용 보류. research/findings/2026-12-04_T0022_ct001-own-channels.md"
   }
  ]
 }
