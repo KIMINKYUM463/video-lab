@@ -500,16 +500,20 @@
   "priority": 2,
   "agent": "qc-inspector",
   "related": "",
-  "status": "todo",
+  "status": "in_progress",
   "created": "2026-12-04T03:02:53",
-  "started": null,
-  "updated": "2026-12-04T03:02:53",
+  "started": "2026-12-04T15:58:59",
+  "updated": "2026-12-04T16:05:21",
   "attempts": 0,
-  "progress": "",
+  "progress": "qc-inspector 4개 병렬 검수(기존 lab-work 측정+구간 재다운로드). 3/4 리포트 저장: sM1rINvLHXY·WuwjjEfkJ4Y·lyfd5kOC1GY 모두 PASS-WITH-ISSUES (컷 경계 오디오 하드컷·게이트 디지털무음, 과일장수 -25.2 LUFS, 롱폼 TP+1.2 클리핑·제미나이 오표기·삽입클립 자막 겹침, 윙스랩 247.9s 빈 플레이어). 서브에이전트는 report 쓰기 차단→메인이 옮김",
   "done_steps": [],
-  "outputs": [],
+  "outputs": [
+   "quality-control/sM1rINvLHXY/report.md",
+   "quality-control/WuwjjEfkJ4Y/report.md",
+   "quality-control/lyfd5kOC1GY/report.md"
+  ],
   "blocked_reason": "",
-  "next": ""
+  "next": "NMdI0vUGIXc(AI윙스스쿨) 리포트 저장; 후속 과제: 컷 경계 페이드+게이트 감쇄, subs.py OCR, vlab 검은 사각형 검출, whisper 간격0 영상 cutqc 무효 처리"
  },
  {
   "id": "T0024",

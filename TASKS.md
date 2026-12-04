@@ -4,7 +4,6 @@
 
 | ID | P | 상태 | 과제 | 담당 | 진행 | 다음 |
 |---|---|---|---|---|---|---|
-| T0023 | 2 | todo | 운영 채널 영상 독립 검수 (qc-inspector) | qc-inspector |  |  |
 | T0025 | 2 | todo | subs.py 색 자막(노란 진행자 자막) 측정 확장 | typography |  |  |
 | T0026 | 2 | todo | 부업 인터뷰 미확보 3편 측정 (B0a5ak9dxaU Zb5vC6OAMCk mtt8jIsIdQg) |  |  | 2026-12-04 09:10 이후 scripts/measure_refs.sh B0a5ak9dxaU Zb5v |
 | T0029 | 2 | todo | P2 편집점 앞 여유(30~60ms)+크로스페이드 실험 | cut-editor |  |  |
@@ -20,6 +19,7 @@
 | T0031 | 3 | todo | P2 아이콘 슬라이드 정지 줄이기: 요소를 말 단어 시점에 순차 등장 | motion-camera |  |  |
 | T0041 | 3 | todo | 실사 컷 vs 자막·요소 교체 구분 (인터뷰) | frame-analyst |  |  |
 | T0046 | 3 | todo | VFR 원본 측정 프레임 번호 재확인: vlab passthrough 수정(T0022) 전 측정본 중 frames_decoded != frames_expected 인 영상 찾아 재측정 | frame-analyst |  |  |
+| T0023 | 2 | in_progress | 운영 채널 영상 독립 검수 (qc-inspector) | qc-inspector | qc-inspector 4개 병렬 검수(기존 lab-work 측정+구간 재다운로드). 3/4 리포트 저장: sM1rINvLHXY·WuwjjEfk | NMdI0vUGIXc(AI윙스스쿨) 리포트 저장; 후속 과제: 컷 경계 페이드+게이트 감쇄, subs.py  |
 | T0028 | 1 | blocked | 편집 Claude 연결: 연구 결과를 편집 스킬로 배포 | engine-developer | AI윙스랩·AI롱폼연구소는 같은 편집 방식(사용자 2026-12-04). 편집 프로젝트 위치·렌더 도구는 아직 미확인 | 막힘: 사용자 확인 필요: 다른 PC에서 인터뷰 편집에 쓰는 프로젝트 폴더/스킬 이름과 렌더 방식. .claude/skills 작성은 대화 세션에서 |
 | T0032 | 1 | blocked | AI 인터뷰어 질문 카드 정지 줄이기: 질문 음성 1문장(≤4s)+카드 ≤5s | viewer-psychology | 이 PC 확인: ~/Downloads/윙스님_4주차_업로드/2026-12-02/V17~V19 폴더엔 최종 mp4·썸네일·제목txt 만 있음. s | 막힘: 사용자 확인 필요: V 계열(인터뷰짬뽕 질문 카드) 편집 파이프라인 소스(plan·질문 음성 대본 생성 코드·소재)가 어느 PC/경로에 있는지. 받으면 대본 규칙 수정+재렌더 가능 |
 | T0010 | 1 | needs_review | 프로젝트 서브에이전트 실제 호출 확인 | knowledge-keeper | Agent 도구 목록에 프로젝트 에이전트 14개 모두 인식됨. qc-inspector 실제 호출 성공(도구 37회, 6분) → quality-c | T0014 해결 후 qc-inspector 재호출해 vlab probe/audio 재측정 일치 확인, QC  |
