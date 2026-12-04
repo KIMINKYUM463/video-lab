@@ -11,15 +11,20 @@
  "measured": {
   "synthetic_hard_end_detected": "1.50s 정답 → 1.52s 탐지",
   "synthetic_1s_fade_false_positive": 0,
-  "wingsfarm_e20_abrupt_end": 0
+  "wingsfarm_e20_abrupt_end": 0,
+  "real_speech_digital_silence_recall": "10/10 (FfWQMdOH5LY 300-420s, 단어 50% 하드 컷)",
+  "real_speech_room_-55dBFS_recall": "4/10",
+  "real_speech_bed_-40dBFS_recall": "0/10",
+  "real_speech_bed_-30dBFS_recall": "0/10",
+  "natural_speech_40min_false_pos": 0
  },
  "estimated": {
   "values": {},
   "confidence": "합성 신호에서만 검증"
  },
  "unknown": [
-  "실제 사람 발화를 잘랐을 때의 재현율",
-  "배경음악이 깔린 상태의 민감도"
+  "실제 음악(백색 잡음 아님) 위 컷의 재현율",
+  "5~10ms 페이드가 들어간 컷"
  ],
  "purpose": "§35 '말끝이 잘리는 현상'을 렌더 결과에서 자동으로 찾는다",
  "apply_when": [
@@ -40,14 +45,17 @@
   "preset": ""
  },
  "tests": [
-  "tests/test_vlab.py (합성 하드 끊김 탐지 + 1초 페이드 비탐지)"
+  "tests/test_vlab.py (합성 하드 끊김 탐지 + 1초 페이드 비탐지)",
+  "tests/bench_qc001_truncation.py (실제 발화 10곳 컷, 배경 4종)"
  ],
  "qc": {
   "report": "",
   "result": ""
  },
  "comparison": "",
- "failures": [],
+ "failures": [
+  "배경이 -55 dBFS 이상이면 재현율 급락(4/10), -40 dBFS 배경 위 0/10 — abrupt_end 0건을 잘림 없음으로 판정 금지 (T0007)"
+ ],
  "stable_version": "",
  "applied_in": [],
  "performance": "",
@@ -55,6 +63,10 @@
   {
    "at": "2026-12-04",
    "change": "최초 구현"
+  },
+  {
+   "at": "2026-12-04",
+   "change": "T0007 실제 발화 벤치마크: 무음 10/10, 배경 위 0~4/10. 레벨 집중도 후보 규칙은 오탐 0.61/분이라 미채택"
   }
  ]
 }

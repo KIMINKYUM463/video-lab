@@ -4,7 +4,6 @@
 
 | ID | P | 상태 | 과제 | 담당 | 진행 | 다음 |
 |---|---|---|---|---|---|---|
-| T0007 | 2 | todo | 실사 말하기 영상 컷 편집 벤치마크 만들기 | cut-editor |  |  |
 | T0016 | 2 | todo | 부업 인터뷰 지정 채널 측정 (돈터치·일터뷰·현장속으로·머니멘터리) | reference-researcher |  |  |
 | T0017 | 2 | todo | 구독자 100만+ 인터뷰 채널 측정 (지식인사이드·휴먼스토리·월급쟁이부자들·신사임당·삼프로) | reference-researcher |  |  |
 | T0022 | 2 | todo | CT-001 실험 재설계: 운영 채널 영상에서 화면 전환을 발화 도중으로 | engine-developer |  |  |
@@ -18,6 +17,7 @@
 | T0040 | 2 | todo | 1206m 납품 재마스터링: 리미터 과다 완화 |  |  | 원인 가설: loudness.fix TP 재시도가 천장을 over+0.3dB 씩 낮추고 이득을 올려 메움(첫 |
 | T0042 | 2 | todo | 자막 측정기(captions.py) 실사·박스·애니메이션 자막 검증 | typography |  |  |
 | T0043 | 2 | todo | vlab audio: 클리핑·급상승 위치 보존 + 원본 삭제 전 근거 프레임 저장 | engine-developer |  |  |
+| T0044 | 2 | todo | QC-001 v0.2: 배경음 위 하드 컷 탐지 (표본 불연속·클릭 또는 전사 결합) | cut-editor |  |  |
 | T0013 | 3 | todo | 마스터링 기준 재검토 (−16.2 LUFS, −2.7 dBTP) | audio-mixer |  |  |
 | T0031 | 3 | todo | P2 아이콘 슬라이드 정지 줄이기: 요소를 말 단어 시점에 순차 등장 | motion-camera |  |  |
 | T0041 | 3 | todo | 실사 컷 vs 자막·요소 교체 구분 (인터뷰) | frame-analyst |  |  |
@@ -32,6 +32,7 @@
 | T0002 | 2 | needs_review | 정보형 대형 채널 레퍼런스 후보 10편 선정 | reference-researcher | research/references/index.md 에 10편(§7 항목: 채널·URL·제목·업로드·구독·조회·길이·장르·해상도/FPS(미측정은 | 슈카월드 glG__Zh1woE 제목·채널ID 확인, 다음 측정 묶음(휴먼스토리 scQzcBEC9GA·지식인사 |
 | T0004 | 2 | needs_review | 문장 간 쉼 길이 분포 비교 (H1) | cut-editor | 인터뷰 2편 vs 윙스팜 비교: 우리 TTS가 더 느리고(5.5 vs 6.5음절/s) 문장끝 쉼이 더 김(0.22 vs 0.12~0.15s).  | 슈카월드 glG__Zh1woE 측정 후 판정 |
 | T0005 | 2 | needs_review | 정지 화면 구간 분포 비교 (H2) | frame-analyst | still_dist.py 로 레퍼런스 인터뷰 4편 + e20 + 과일장수 3편 + 외주 1편 정지/이벤트 분포 비교표. ≥3s정지 시간비 레퍼런 | 설명형 레퍼런스 3편 측정(T0020/T0026 YT 차단 해제 후) 후 재검; 윙스팜 추가 편 확보 |
+| T0007 | 2 | needs_review | 실사 말하기 영상 컷 편집 벤치마크 만들기 | cut-editor | 실제 발화(FfWQ 300-420s) 단어 10곳 하드 컷 × 배경 4종 벤치. QC-001: 무음 10/10, -55dBFS 4/10, -40 | T0044(QC-001 v0.2). 사용자 원본(깨끗한 녹음) 확보 시 같은 벤치 재실행 |
 | T0015 | 2 | needs_review | 부업 인터뷰 상위 5편 측정 결과 비교 분석 | viewer-psychology | subs.json 있는 5편(김작가·EO·윙스팜·oqnDkP1FEg8·FfWQMdOH5LY)으로 compare 표 작성. FfWQ subs.py | T0026 해결 시 3편 추가 측정해 표 갱신; T0025 노란 자막 측정 후 자막 지표 재계산; 독립 검토 |
 | T0018 | 2 | needs_review | 질문 챕터 자막 자동 생성 모듈 (TY-002 구현) | engine-developer | engine/question_chapters.py v0.1 구현, tests/test_question_chapters.py(합성 정답+김작가 실 | 다른 채널 질문 자막 정답으로 재검증(과적합 확인), preset 으로 렌더 비교, 독립 검토 |
 | T0030 | 2 | needs_review | OZ 외주 편집본 음량 정규화 기준 적용 (-27.3 -> -16 LUFS) | audio-mixer | qc-inspector 가 OZ_l65·OZ_dyn 독립 측정: l65 -16.2/TP-1.7/LRA6.9 배경차 감소 3.13/4.95/3.1 | 사용자 검토: 섞인 오디오 LRA·배경차 report_only 결정 승인 여부. 효과음 강조 소실은 스템 분 |
