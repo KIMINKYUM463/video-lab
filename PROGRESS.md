@@ -52,3 +52,4 @@ T0020 03:31 YT_BLOCKED 6시간 대기 중, 측정 못함(blocked). 09:14 이후 
 - 2026-12-04 사용자 지시로 코딩하는 과일장수 edit/ 원복(소스 8개 백업 복구, 자율 실행이 만든 파일은 lab-work/T0039_moved_from_project 로 이동). 최종본 윙스_*.mp4 는 안 바뀜.
 - 2026-12-04 T0016: 돈터치·현장속으로·머니멘터리 각 1편 측정(전 구간) → research/findings/2026-12-04_side-hustle-named-channels.md, index 갱신. 일터뷰는 다운로드 3편 제한으로 다음 실행(in_progress).
 - 2026-12-04 T0016 완료: 일터뷰 iHCmjnJRmIg 측정(하드변화 13.7/분, LUFS -10.8·TP+1.2), 지정 4채널 측정 끝, index·findings 갱신
+- 2026-12-04 T0017(1차): 휴먼스토리·지식인사이드·월급쟁이부자들 각 1편 측정·compare·자막 유형 분류(대사형/대사형/질문형) → research/findings/2026-12-04_T0017_big-interview-channels.md, research/scripts/t17_caption_type.py. 신사임당·삼프로는 다운로드 3편 제한으로 다음 실행.

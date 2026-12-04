@@ -360,16 +360,19 @@
   "priority": 2,
   "agent": "reference-researcher",
   "related": "",
-  "status": "todo",
+  "status": "in_progress",
   "created": "2026-12-04T02:57:47",
-  "started": null,
-  "updated": "2026-12-04T02:57:47",
+  "started": "2026-12-04T13:06:07",
+  "updated": "2026-12-04T14:17:00",
   "attempts": 0,
-  "progress": "",
+  "progress": "3/5 채널(휴먼스토리·지식인사이드·월급쟁이) 측정+compare+자막유형 분류(대사/대사/질문). 월급쟁이는 사연 카드형, 정지 25.7s",
   "done_steps": [],
-  "outputs": [],
+  "outputs": [
+   "research/findings/2026-12-04_T0017_big-interview-channels.md",
+   "research/scripts/t17_caption_type.py"
+  ],
   "blocked_reason": "",
-  "next": ""
+  "next": "신사임당 rfMIJFDAjLQ·삼프로 kALU8zEIQgI 를 bash scripts/measure_refs.sh 로 측정 후 findings 표·유형 추가"
  },
  {
   "id": "T0018",
