@@ -117,8 +117,9 @@ def run(video, fps=6, y0=0.6):
                     segs.append(cur)
                 cur = {"t0": t, "t1": t + 1 / fps, "n": 1, "sig": sig, **r}
                 if len(segs) % 10 == 0:
-                    cv2.imwrite(str(d / "subs_crops" / f"{t:08.2f}.png"),
-                                cv2.cvtColor(rgb[max(0, r["y0"] - yo - 20):r["y1"] - yo + 20], cv2.COLOR_RGB2BGR))
+                    # cv2.imwrite 는 한글 경로에서 조용히 실패 → imencode (T0006 발견)
+                    (d / "subs_crops" / f"{t:08.2f}.png").write_bytes(cv2.imencode(".png",
+                        cv2.cvtColor(rgb[max(0, r["y0"] - yo - 20):r["y1"] - yo + 20], cv2.COLOR_RGB2BGR))[1].tobytes())
             rows.append((k, t, r["x0"], r["x1"], r["y0"], r["y1"], r["line_h"], r["lines"]))
         else:
             if cur:

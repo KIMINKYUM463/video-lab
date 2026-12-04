@@ -4,7 +4,6 @@
 
 | ID | P | 상태 | 과제 | 담당 | 진행 | 다음 |
 |---|---|---|---|---|---|---|
-| T0006 | 2 | todo | 자막 OCR·위치·크기 측정 도구 | engine-developer |  |  |
 | T0007 | 2 | todo | 실사 말하기 영상 컷 편집 벤치마크 만들기 | cut-editor |  |  |
 | T0016 | 2 | todo | 부업 인터뷰 지정 채널 측정 (돈터치·일터뷰·현장속으로·머니멘터리) | reference-researcher |  |  |
 | T0017 | 2 | todo | 구독자 100만+ 인터뷰 채널 측정 (지식인사이드·휴먼스토리·월급쟁이부자들·신사임당·삼프로) | reference-researcher |  |  |
@@ -16,6 +15,7 @@
 | T0035 | 2 | todo | 과일장수 질문 카드 길이 = 질문 음성+0.3s, 반복 질문 발화 자르기 | cut-editor |  |  |
 | T0038 | 2 | todo | 흰 아이콘 슬라이드 정지 해소 (W-5): 슬라이드 1장 ≤10s, 변화 간격 ≤5s | motion-camera |  |  |
 | T0040 | 2 | todo | 1206m 납품 재마스터링: 리미터 과다 완화 |  |  | 원인 가설: loudness.fix TP 재시도가 천장을 over+0.3dB 씩 낮추고 이득을 올려 메움(첫 |
+| T0042 | 2 | todo | 자막 측정기(captions.py) 실사·박스·애니메이션 자막 검증 | typography |  |  |
 | T0013 | 3 | todo | 마스터링 기준 재검토 (−16.2 LUFS, −2.7 dBTP) | audio-mixer |  |  |
 | T0031 | 3 | todo | P2 아이콘 슬라이드 정지 줄이기: 요소를 말 단어 시점에 순차 등장 | motion-camera |  |  |
 | T0041 | 3 | todo | 실사 컷 vs 자막·요소 교체 구분 (인터뷰) | frame-analyst |  |  |
@@ -41,6 +41,7 @@
 | T0034 | 1 | done | 과일장수 hook 첫 슬라이드 정지 해소: 첫 10초 정지 8.2/8.7s → ≤3s | motion-camera | hook 정지 슬라이드에 발화 단어 시점 카메라 이동(MC-001) 구현: 과일장수 edit/src/Video.tsx Cam, plan.ts c | T0039: 마스터링 단계 고정 후 e1204m·e1206m 전체 길이 재렌더 |
 | T0039 | 1 | done | 과일장수 납품 마스터링 단계 고정 + e1204m·e1206m 전체 재렌더 | motion-camera | 납품 단계 고정: 과일장수 edit/scripts/deliver.py(Remotion 렌더→engine/loudness.fix, preset p | T0040: 1206m 리미터 완화 후 재마스터링, 결과 좋으면 out/deliver 를 납품본으로 교체(사 |
 | T0003 | 2 | done | 장면 전환 vs 자막/요소 교체 구분 | engine-developer | vlab.detect_events 하드 변화마다 kind=scene(앞1초 움직인 프레임<0.3)|motion. wingsfarm-e20 pla | T0041 실사 컷 vs 자막 교체; 압축 유튜브 그래픽 영상에서 0.05 문턱 검증 |
+| T0006 | 2 | done | 자막 OCR·위치·크기 측정 도구 | engine-developer | analyze/captions.py(전 프레임, blackhat/tophat 글자 마스크, IoU 교체 검출, 글자색 k-means, Windo | 실사·박스·애니메이션 자막 검증은 신규 과제로 |
 | T0009 | 2 | done | GitHub private 저장소 연결 | release-manager | https://github.com/KIMINKYUM463/video-lab push 완료, 자동 실행이 매 실행 push 중 | 다른 PC에서 clone + scripts/update.ps1 실행 결과 확인 |
 | T0011 | 1 | dropped | CT-001 실험: explainer 장면 전환을 문장 도중으로 옮기기 | engine-developer | 사용자 지시(2026-12-04): 윙스팜은 개선 대상 아님. CT-001 실험은 운영 채널 영상으로 재설계(T0022) |  |
 | T0019 | 2 | dropped | 윙스팜 20편 QC 지적사항 실험 (E1 스크롤 저더·E2 흰 화면·E4 정지 장면) | engine-developer | 사용자 지시(2026-12-04): 윙스팜은 개선 대상 아님 |  |
