@@ -6,6 +6,8 @@
 |---|---|---|---|---|---|---|
 | T0047 | 1 | todo | AI윙스 프로그램에 마스터링 단계 추가 (복사본에서) | audio-mixer |  |  |
 | T0048 | 1 | todo | W1 B2 급시작 5곳 원인 찾기 (질문 음성·답변 경계 가설) | cut-editor |  |  |
+| T0050 | 1 | todo | C 버전: 제이린식 화면 편집을 AI윙스 7편 후킹+서론에 적용 (복사본) | motion-camera |  |  |
+| T0051 | 1 | todo | 제이린 스타일 채널 5편 화면 분석 (Gemini 구간 + 프레임 눈 확인) | broll-visualizer |  |  |
 | T0026 | 2 | todo | 부업 인터뷰 미확보 3편 측정 (B0a5ak9dxaU Zb5vC6OAMCk mtt8jIsIdQg) |  |  | 2026-12-04 09:10 이후 scripts/measure_refs.sh B0a5ak9dxaU Zb5v |
 | T0029 | 2 | todo | P2 편집점 앞 여유(30~60ms)+크로스페이드 실험 | cut-editor |  |  |
 | T0033 | 2 | todo | 재사용 시연 클립 쉼 자르기 (1540ms·1360ms → ≤300ms) | cut-editor |  |  |
@@ -17,6 +19,7 @@
 | T0044 | 2 | todo | QC-001 v0.2: 배경음 위 하드 컷 탐지 (표본 불연속·클릭 또는 전사 결합) | cut-editor |  |  |
 | T0045 | 2 | todo | CT-001 B 재편집: 새 컷을 whisper t0 대신 파형 에너지 onset 기준으로 실제 발화 도중에 두기 (T0022 QC 후속) | engine-developer |  |  |
 | T0049 | 2 | todo | 쉼 줄이기 규칙을 파형 기반으로 다시 설계 | cut-editor |  |  |
+| T0052 | 2 | todo | 자막 디자인: 배경 따라 자막색 바뀜(VJ-12)·키워드 강조 규칙 | typography |  |  |
 | T0013 | 3 | todo | 마스터링 기준 재검토 (−16.2 LUFS, −2.7 dBTP) | audio-mixer |  |  |
 | T0031 | 3 | todo | P2 아이콘 슬라이드 정지 줄이기: 요소를 말 단어 시점에 순차 등장 | motion-camera |  |  |
 | T0041 | 3 | todo | 실사 컷 vs 자막·요소 교체 구분 (인터뷰) | frame-analyst |  |  |
