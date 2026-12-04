@@ -4,7 +4,6 @@
 
 | ID | P | 상태 | 과제 | 담당 | 진행 | 다음 |
 |---|---|---|---|---|---|---|
-| T0047 | 1 | todo | AI윙스 프로그램에 마스터링 단계 추가 (복사본에서) | audio-mixer |  |  |
 | T0048 | 1 | todo | W1 B2 급시작 5곳 원인 찾기 (질문 음성·답변 경계 가설) | cut-editor |  |  |
 | T0050 | 1 | todo | C 버전: 제이린식 화면 편집을 AI윙스 7편 후킹+서론에 적용 (복사본) | motion-camera |  |  |
 | T0051 | 1 | todo | 제이린 스타일 채널 5편 화면 분석 (Gemini 구간 + 프레임 눈 확인) | broll-visualizer |  |  |
@@ -13,7 +12,7 @@
 | T0033 | 2 | todo | 재사용 시연 클립 쉼 자르기 (1540ms·1360ms → ≤300ms) | cut-editor |  |  |
 | T0035 | 2 | todo | 과일장수 질문 카드 길이 = 질문 음성+0.3s, 반복 질문 발화 자르기 | cut-editor |  |  |
 | T0038 | 2 | todo | 흰 아이콘 슬라이드 정지 해소 (W-5): 슬라이드 1장 ≤10s, 변화 간격 ≤5s | motion-camera |  |  |
-| T0040 | 2 | todo | 1206m 납품 재마스터링: 리미터 과다 완화 |  |  | 원인 가설: loudness.fix TP 재시도가 천장을 over+0.3dB 씩 낮추고 이득을 올려 메움(첫 |
+| T0040 | 2 | todo | 1206m 납품 재마스터링: 리미터 과다 완화 |  | T0047 AI윙스 mix.py 마스터링에서도 같은 현상: limit 0.65 로 TP -3.5(목표 -1.5), 말소리 블록 16% 2~3dB | 원인 가설: loudness.fix TP 재시도가 천장을 over+0.3dB 씩 낮추고 이득을 올려 메움(첫 |
 | T0042 | 2 | todo | 자막 측정기(captions.py) 실사·박스·애니메이션 자막 검증 | typography |  |  |
 | T0043 | 2 | todo | vlab audio: 클리핑·급상승 위치 보존 + 원본 삭제 전 근거 프레임 저장 | engine-developer |  |  |
 | T0044 | 2 | todo | QC-001 v0.2: 배경음 위 하드 컷 탐지 (표본 불연속·클릭 또는 전사 결합) | cut-editor |  |  |
@@ -33,6 +32,7 @@
 | T0021 | 1 | needs_review | 운영 채널 편집 진단 리포트 (레퍼런스 대비 차이와 개선안) | viewer-psychology | 8차: YT 해제 후 xfSY·0rFb0 다운로드·측정, 롱폼·스쿨 6편 같은 지표표(t21h_table.py). 4-D Gemini 추정을 측 | qc/별도 세션 리뷰. L-0(같은 편집 방식=강의형 파이프라인?) 사용자 확인 |
 | T0027 | 1 | needs_review | 자막 문구 결합: subs.py 구간 + Gemini 문구 짝짓기 | engine-developer | engine/caption_join.py v0.1: subs.py 구간 시각·박스 + Gemini 질문 문구를 '자막 문구↔구간 전 15s~후  | 다른 채널(자막·질문 형식 다른 영상)에서 재검증 — 같은 영상으로 만든 규칙이라 과적합 가능. 발화 없는  |
 | T0037 | 1 | needs_review | 새소재 파이프라인 마스터 TP 리미터 (T1 TP +0.8, 클리핑 24) | audio-mixer | T1 리미터 시험. compressor=anull·목표=원본 LUFS. 천장 0.55 는 100ms 블록 22.6% 감쇠라 과함, 0.65 →  | qc-inspector 로 v4 재검수(지연·청취 위험 7:13·8:18·19:07). LUFS 감소 해결안 |
+| T0047 | 1 | needs_review | AI윙스 프로그램에 마스터링 단계 추가 (복사본에서) | audio-mixer | W1 복사본 mix.py 의 loudnorm+AAC 를 engine/loudness.fix(deliver-remotion-14)로 교체, 16비 | 사용자 승인 후 원본 mix.py 에 2곳 반영(문서 참고). 리미터 천장 조정은 T0040 에서 함께 |
 | T0002 | 2 | needs_review | 정보형 대형 채널 레퍼런스 후보 10편 선정 | reference-researcher | research/references/index.md 에 10편(§7 항목: 채널·URL·제목·업로드·구독·조회·길이·장르·해상도/FPS(미측정은 | 슈카월드 glG__Zh1woE 제목·채널ID 확인, 다음 측정 묶음(휴먼스토리 scQzcBEC9GA·지식인사 |
 | T0004 | 2 | needs_review | 문장 간 쉼 길이 분포 비교 (H1) | cut-editor | 인터뷰 2편 vs 윙스팜 비교: 우리 TTS가 더 느리고(5.5 vs 6.5음절/s) 문장끝 쉼이 더 김(0.22 vs 0.12~0.15s).  | 슈카월드 glG__Zh1woE 측정 후 판정 |
 | T0005 | 2 | needs_review | 정지 화면 구간 분포 비교 (H2) | frame-analyst | still_dist.py 로 레퍼런스 인터뷰 4편 + e20 + 과일장수 3편 + 외주 1편 정지/이벤트 분포 비교표. ≥3s정지 시간비 레퍼런 | 설명형 레퍼런스 3편 측정(T0020/T0026 YT 차단 해제 후) 후 재검; 윙스팜 추가 편 확보 |
