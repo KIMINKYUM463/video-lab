@@ -52,7 +52,9 @@ def snapshot():
             "yt_blocked_since": dt.datetime.fromtimestamp(yt.stat().st_mtime).isoformat(timespec="minutes") if yt.exists() else None,
             "disk_free_gb": lab.status()["disk_free_gb"], "staff": staff,
             "recent_runs": [{"at": r["at"][5:16], "task": r["task"], "ok": r["ok"], "min": round(r.get("seconds", 0) / 60, 1),
-                             "model": r.get("model"), "title": byid.get(r["task"], {}).get("title", "")} for r in real[-8:]][::-1],
+                             "model": r.get("model"), "title": byid.get(r["task"], {}).get("title", ""),
+                             "agent": byid.get(r["task"], {}).get("agent", ""),
+                             "status": byid.get(r["task"], {}).get("status", "")} for r in real[-8:]][::-1],
             "commits": [dict(zip(("at", "msg"), l.split("\t", 1))) for l in git]}
 
 
