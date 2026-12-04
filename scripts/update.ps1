@@ -1,4 +1,4 @@
-# 다른 PC에서 편집 시작 전에 실행: 최신 안정 버전(v* 태그)으로 맞추고 환경을 검사한다.
+﻿# 다른 PC에서 편집 시작 전에 실행: 최신 안정 버전(v* 태그)으로 맞추고 환경을 검사한다.
 #   powershell -ExecutionPolicy Bypass -File scripts/update.ps1             # 최신 안정 버전
 #   powershell -ExecutionPolicy Bypass -File scripts/update.ps1 -Version v0.1.0   # 특정 버전(롤백)
 param([string]$Version = "")

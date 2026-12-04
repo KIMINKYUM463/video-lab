@@ -72,6 +72,7 @@ automation/state/YT_BLOCKED 파일의 시각에서 6시간이 지났으면: 그 
 ## 파일 인코딩 (2026-12-04 실제 사고)
 모든 텍스트 파일은 UTF-8. PowerShell 의 Add-Content/Set-Content/Out-File 기본값은 ANSI(cp949)라 한글이 깨진다(PROGRESS.md 28행 사고).
 파일 수정은 Edit/Write 도구나 python 으로 하고, PowerShell 로 써야 하면 반드시 `-Encoding utf8`.
+.ps1 파일은 **UTF-8 BOM** 으로 저장한다 (Windows PowerShell 5.1 은 BOM 없는 한글 스크립트를 깨뜨려 실행 못 함 — v0.2.1 사고).
 
 ## 승인 없이 하지 않는 것 (원문 §60)
 유료 API·외부 서비스 가입·계정/인증 변경·중요 파일 삭제·보안 설정 변경·민감정보 외부 전송·검증 안 된 코드의 안정 버전 반영·GitHub 원격 push.

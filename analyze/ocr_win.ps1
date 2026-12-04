@@ -1,4 +1,4 @@
-# Windows built-in OCR (Windows.Media.Ocr): no install, nothing sent outside. Usage: powershell -File ocr_win.ps1 <png dir> [lang=ko]
+﻿# Windows built-in OCR (Windows.Media.Ocr): no install, nothing sent outside. Usage: powershell -File ocr_win.ps1 <png dir> [lang=ko]
 # Output: one JSON line per png {"file","text","lines":[{"text","x0","y0","x1","y1"}]}. File kept ASCII: PS 5.1 reads BOM-less UTF-8 as cp949.
 param([string]$Dir, [string]$Lang = "ko")
 $ErrorActionPreference = "Stop"

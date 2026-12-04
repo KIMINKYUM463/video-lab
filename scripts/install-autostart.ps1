@@ -1,4 +1,4 @@
-# (사용자가 직접 실행) 로그인할 때 자율 연구 루프를 자동 시작하는 Windows 작업 스케줄러 항목을 만든다.
+﻿# (사용자가 직접 실행) 로그인할 때 자율 연구 루프를 자동 시작하는 Windows 작업 스케줄러 항목을 만든다.
 # 해제: Unregister-ScheduledTask -TaskName "VideoLabResearch" -Confirm:$false
 $lab = Split-Path $PSScriptRoot -Parent
 $py = (Get-Command python).Source
