@@ -50,3 +50,4 @@ T0020 03:31 YT_BLOCKED 6시간 대기 중, 측정 못함(blocked). 09:14 이후 
 - 2026-12-04 T0021(10차, needs_review): YT 해제 후 AI롱폼 xfSY·AI윙스스쿨 0rFb0 다운로드·측정, 6편 지표표(research/scripts/t21h_table.py) → 4-H. 4채널 모두 측정 진단 완료. 신규 S-1 스쿨 편집점 급상승 6.5~9.7/분(T0029 1순위), S-2 문장 안 쉼 13~19.6/분, S-3 소재 재사용(0rFb0↔uQI8W), R-1 롱폼 lyfd5k TP+1.2·클리핑 291, R-2 xfSY -20.4 LUFS. Gemini 26s 끊김 주장은 측정상 틀림. 원본 삭제로 위치 확인 불가 → T0043.
 - 2026-12-04 T0007(needs_review): QC-001 실제 발화 벤치(tests/bench_qc001_truncation.py, FfWQ 단어 10곳 하드 컷). 무음 10/10, -55dBFS 잡음 4/10, -40/-30 배경 위 0/10, 자연 40분 오탐 0 → 배경 깔린 영상에서 abrupt_end 0건을 잘림 없음으로 보면 안 됨. 레벨 집중도 후보는 오탐 0.61/분이라 미채택 → T0044. research/findings/2026-12-04_T0007_qc001-real-speech.md
 - 2026-12-04 사용자 지시로 코딩하는 과일장수 edit/ 원복(소스 8개 백업 복구, 자율 실행이 만든 파일은 lab-work/T0039_moved_from_project 로 이동). 최종본 윙스_*.mp4 는 안 바뀜.
+- 2026-12-04 T0016: 돈터치·현장속으로·머니멘터리 각 1편 측정(전 구간) → research/findings/2026-12-04_side-hustle-named-channels.md, index 갱신. 일터뷰는 다운로드 3편 제한으로 다음 실행(in_progress).

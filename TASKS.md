@@ -20,7 +20,7 @@
 | T0013 | 3 | todo | 마스터링 기준 재검토 (−16.2 LUFS, −2.7 dBTP) | audio-mixer |  |  |
 | T0031 | 3 | todo | P2 아이콘 슬라이드 정지 줄이기: 요소를 말 단어 시점에 순차 등장 | motion-camera |  |  |
 | T0041 | 3 | todo | 실사 컷 vs 자막·요소 교체 구분 (인터뷰) | frame-analyst |  |  |
-| T0016 | 2 | in_progress | 부업 인터뷰 지정 채널 측정 (돈터치·일터뷰·현장속으로·머니멘터리) | reference-researcher | 측정 시작 |  |
+| T0016 | 2 | in_progress | 부업 인터뷰 지정 채널 측정 (돈터치·일터뷰·현장속으로·머니멘터리) | reference-researcher | 돈터치·현장속으로·머니멘터리 각 1편 측정(vlab+subs)·index 갱신·findings. 일터뷰 미측정(다운로드 3편 제한) | 일터뷰 iHCmjnJRmIg 를 measure_refs.sh 로 측정 후 index·findings 갱신,  |
 | T0028 | 1 | blocked | 편집 Claude 연결: 연구 결과를 편집 스킬로 배포 | engine-developer | AI윙스랩·AI롱폼연구소는 같은 편집 방식(사용자 2026-12-04). 편집 프로젝트 위치·렌더 도구는 아직 미확인 | 막힘: 사용자 확인 필요: 다른 PC에서 인터뷰 편집에 쓰는 프로젝트 폴더/스킬 이름과 렌더 방식. .claude/skills 작성은 대화 세션에서 |
 | T0032 | 1 | blocked | AI 인터뷰어 질문 카드 정지 줄이기: 질문 음성 1문장(≤4s)+카드 ≤5s | viewer-psychology | 이 PC 확인: ~/Downloads/윙스님_4주차_업로드/2026-12-02/V17~V19 폴더엔 최종 mp4·썸네일·제목txt 만 있음. s | 막힘: 사용자 확인 필요: V 계열(인터뷰짬뽕 질문 카드) 편집 파이프라인 소스(plan·질문 음성 대본 생성 코드·소재)가 어느 PC/경로에 있는지. 받으면 대본 규칙 수정+재렌더 가능 |
 | T0010 | 1 | needs_review | 프로젝트 서브에이전트 실제 호출 확인 | knowledge-keeper | Agent 도구 목록에 프로젝트 에이전트 14개 모두 인식됨. qc-inspector 실제 호출 성공(도구 37회, 6분) → quality-c | T0014 해결 후 qc-inspector 재호출해 vlab probe/audio 재측정 일치 확인, QC  |

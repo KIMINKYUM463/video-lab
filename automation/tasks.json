@@ -341,13 +341,16 @@
   "status": "in_progress",
   "created": "2026-12-04T02:57:47",
   "started": "2026-12-04T11:30:37",
-  "updated": "2026-12-04T11:30:48",
+  "updated": "2026-12-04T12:28:26",
   "attempts": 0,
-  "progress": "측정 시작",
+  "progress": "돈터치·현장속으로·머니멘터리 각 1편 측정(vlab+subs)·index 갱신·findings. 일터뷰 미측정(다운로드 3편 제한)",
   "done_steps": [],
-  "outputs": [],
+  "outputs": [
+   "research/findings/2026-12-04_side-hustle-named-channels.md",
+   "research/references/index.md"
+  ],
   "blocked_reason": "",
-  "next": ""
+  "next": "일터뷰 iHCmjnJRmIg 를 measure_refs.sh 로 측정 후 index·findings 갱신, done 처리"
  },
  {
   "id": "T0017",
