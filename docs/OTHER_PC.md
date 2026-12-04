@@ -1,0 +1,43 @@
+# 다른 컴퓨터에서 쓰기
+
+## 1. 처음 한 번 (PC마다)
+필요: Git, Python 3.11 이상, ffmpeg (PATH 에 있어야 함). GPU 는 없어도 된다.
+
+```powershell
+cd "$HOME\Desktop"
+git clone https://github.com/KIMINKYUM463/video-lab.git
+cd video-lab
+powershell -ExecutionPolicy Bypass -File scripts/update.ps1
+```
+`update.ps1` 이 최신 안정 버전(v* 태그)으로 맞추고, 라이브러리를 설치하고, 측정 도구 자기검사를 돌린다.
+"자기검증 실패"가 나오면 화면 내용을 연구 PC Claude 에게 보여 줄 것.
+
+## 2. 편집할 때마다
+1. 편집 시작 전 최신 안정 버전 받기
+   ```powershell
+   cd "$HOME\Desktop\video-lab"; powershell -ExecutionPolicy Bypass -File scripts/update.ps1
+   ```
+2. 편집이 끝난 영상 검수 + 음량 보정
+   ```powershell
+   python "$HOME\Desktop\video-lab\scripts\check_video.py" "완성영상.mp4"
+   ```
+   → 영상 옆에 `완성영상_검수.md`(문제 시각·근거·고치는 법), 필요하면 `완성영상_mastered.mp4`(음량·피크 보정 사본).
+   원본은 바뀌지 않는다. 한 편(10~20분)에 1~3분.
+
+## 3. 편집 Claude 에게 줄 지시 (편집 프로젝트의 CLAUDE.md 에 붙여 넣기)
+```
+## 편집 검수 (video-lab)
+- 편집을 시작하기 전에: powershell -ExecutionPolicy Bypass -File "$HOME\Desktop\video-lab\scripts\update.ps1"
+- 렌더가 끝나면 반드시: python "$HOME\Desktop\video-lab\scripts\check_video.py" "<완성영상>"
+- 만들어진 <완성영상>_검수.md 를 읽고:
+  - '긴 정지 화면'(8초 넘게 멈춤): 그 시각에 말과 맞는 화면 변화를 넣고 다시 렌더한다.
+  - '소리 급시작/급단절': 그 편집점에 10~30ms 페이드를 넣고, 말끝이 잘렸으면 컷을 0.1~0.3초 늦춘다.
+  - 수정 후 check_video.py 를 다시 돌려 문제가 줄었는지 확인한다 (최대 2번 반복).
+- 업로드용 파일은 <완성영상>_mastered.mp4 가 있으면 그것을 쓴다 (음량 -14 LUFS, 피크 -1.5 dBTP 이하로 맞춘 사본).
+- 검수 결과에서 자주 반복되는 문제는 연구 PC 과제로 넘길 수 있게 _검수.md 를 남겨 둔다.
+```
+
+## 지금 버전으로 되는 것 / 안 되는 것
+- 된다: 완성 영상 자동 검수(말끝 잘림 후보, 소리 튐, 긴 무음, 긴 정지 화면, 클리핑, 피크, 검은 화면), 음량·피크 보정 사본.
+- 아직: 편집 방식 자체를 바꾸는 개선(질문 카드 길이, 편집점 크로스페이드 자동 적용, 질문 챕터 자막 자동 생성) — 편집 프로젝트 위치를 알면 연결 예정(T0028).
+- 한계: 배경음이 깔린 곳의 말끝 잘림은 잘 못 잡는다(T0007 실측). '확인 권장' 항목은 직접 보고 듣고 판단할 것.

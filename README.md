@@ -10,6 +10,6 @@ python automation/lab.py status            # 연구 현황
 python automation/lab.py run               # 자율 연구 시작 (Claude Code CLI 필요)
 python automation/lab.py stop              # 멈춤
 ```
-다른 PC: `powershell -ExecutionPolicy Bypass -File scripts/update.ps1`
+다른 PC: [docs/OTHER_PC.md](docs/OTHER_PC.md) — 설치, 편집 후 검수(`scripts/check_video.py`), 편집 Claude 지시문
 
 필요 환경: Python 3.11+, ffmpeg, (선택) NVIDIA GPU — 없으면 전사가 CPU로 느리게 돈다.

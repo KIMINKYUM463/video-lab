@@ -1,0 +1,88 @@
+"""편집 끝난 영상 한 편을 검수하고 음량·클리핑을 고친 사본을 만든다. 원본은 절대 바꾸지 않는다.
+
+python scripts/check_video.py <완성영상.mp4> [--preset deliver-remotion-14|mixed-loudness-16] [--words] [--out 폴더]
+
+결과 (기본: 영상과 같은 폴더)
+  <이름>_검수.md         문제 목록(시각 mm:ss, 근거 수치)과 판정
+  <이름>_mastered.mp4    음량이 목표 밖이거나 피크·클리핑이 있을 때만 만든다 (영상은 재인코딩 없이 복사)
+--words : 음성 인식으로 문제 지점의 말을 같이 적는다 (첫 실행 때 모델 약 3GB 내려받음, GPU 없으면 느림)
+검사 항목: 소리 급단절(말끝 잘림 후보) · 클리핑 · True Peak · 통합 음량 · 1.2초 넘는 무음 · 8초 넘게 멈춘 화면 · 검은 프레임
+"""
+import argparse, json, shutil, sys
+from pathlib import Path
+
+LAB = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(LAB / "analyze"), str(LAB / "engine")]
+import numpy as np
+import vlab, loudness
+from evidence import still_runs, mmss
+
+STILL_MAX_S = 8.0  # 레퍼런스 인터뷰 본문 정지 최장 3.1~5.5s (research/findings/2026-12-04_own-channel-diagnosis.md)
+
+
+def main():
+    sys.stdout.reconfigure(encoding="utf-8")
+    ap = argparse.ArgumentParser()
+    ap.add_argument("video"); ap.add_argument("--preset", default="deliver-remotion-14")
+    ap.add_argument("--words", action="store_true"); ap.add_argument("--out")
+    a = ap.parse_args()
+    src = Path(a.video).resolve()
+    if not src.exists():
+        sys.exit(f"영상이 없습니다: {src}")
+    out = Path(a.out).resolve() if a.out else src.parent
+    out.mkdir(parents=True, exist_ok=True)
+    preset = json.loads((LAB / f"presets/audio/{a.preset}.json").read_text(encoding="utf-8-sig"))
+    t = preset["targets"]
+
+    print("1/4 화면 전체 프레임 측정…"); meta = vlab.probe(src); vlab.frames(src, sheets=0)
+    print("2/4 소리 측정…"); au = vlab.audio(src)
+    if a.words:
+        print("   음성 인식…"); vlab.words(src)
+    issues = vlab.cutqc(src)
+    d = vlab.out_dir(src)
+    csv = np.loadtxt(d / "frame_diff.csv", delimiter=",", skiprows=1)
+    stills = [(s, e) for s, e in still_runs(csv[:, 1], csv[:, 2]) if e - s >= STILL_MAX_S]
+
+    print("3/4 음량 판정…")
+    lufs, tp = au["integrated_lufs"], au["true_peak_dbtp"]
+    need_master = (abs(lufs - t["integrated_lufs"]) > t["tolerance_lu"] or tp > t["true_peak_max_dbtp"] or au["clipped_samples"] > 0)
+    mastered = None
+    if need_master:
+        print("4/4 음량·피크 보정 사본 만드는 중…")
+        mastered = out / f"{src.stem}_mastered.mp4"
+        r = loudness.fix(src, mastered, preset)
+    else:
+        print("4/4 음량은 목표 안 — 보정 사본 만들지 않음"); r = None
+
+    high = [i for i in issues if i["severity"] == "high"]
+    verdict = "수정 필요" if high or stills else ("확인 권장" if issues else "통과")
+    L = [f"# 검수 — {src.name}", "",
+         f"- 판정: **{verdict}**  (자동 측정 결과. 지적된 곳은 해당 시각을 직접 보고 듣고 확정할 것)",
+         f"- 길이 {mmss(meta['duration_s'])} · {meta['width']}x{meta['height']} · {meta['fps']}fps",
+         f"- 음량 {lufs} LUFS · True Peak {tp} dBTP · 클리핑 {au['clipped_samples']} 표본 (목표 {t['integrated_lufs']}±{t['tolerance_lu']} LUFS, TP ≤ {t['true_peak_max_dbtp']})",
+         f"- 보정 사본: " + (f"`{mastered.name}` → {r['integrated_lufs']} LUFS · TP {r['true_peak_dbtp']} dBTP · "
+                           f"{'목표 맞춤' if r['ok'] else '목표 못 맞춤 — 원본 소리 확인 필요'}" if r else "만들지 않음 (원본 그대로 사용 가능)"),
+         "", "## 문제 목록", ""]
+    rows = [(i["t"], i["type"], i["severity"], i["evidence"], i.get("words", "")) for i in issues]
+    rows += [(s, "long_still_screen", "high", f"화면이 {e - s:.1f}초 동안 멈춤 (기준 {STILL_MAX_S:.0f}초)", "") for s, e in stills[:15]]
+    names = {"abrupt_end": "소리 급단절(말끝 잘림 후보)", "abrupt_start": "소리 급시작(편집점 툭 튐)", "long_silence": "긴 무음",
+             "clipping": "클리핑(소리 찢어짐)", "true_peak_over_-1dBTP": "피크 과다", "black_frames": "검은 화면",
+             "long_still_screen": "긴 정지 화면"}
+    if rows:
+        L += ["| 시각 | 문제 | 심각도 | 근거 | 그때 말 |", "|---|---|---|---|---|"]
+        L += [f"| {mmss(tt)} | {names.get(ty, ty)} | {sev} | {ev} | {w} |" for tt, ty, sev, ev, w in sorted(rows)]
+    else:
+        L += ["자동 검사에서 문제를 찾지 못했습니다."]
+    L += ["", "## 고치는 법 (편집 Claude 용)", "",
+          "- 소리 급시작·급단절: 그 편집점 앞뒤 소리에 10~30ms 페이드 또는 크로스페이드를 넣고, 말끝이 잘렸으면 컷을 뒤로 0.1~0.3초 늦춘다.",
+          f"- 긴 정지 화면: {STILL_MAX_S:.0f}초 안에 말에 맞춘 변화(자료 화면 교체, 강조, 천천히 확대)를 넣는다. 일정 간격 기계적 확대는 금지.",
+          "- 긴 무음: 문장 중간이면 0.3초 이하로 줄인다. 의도한 여운이면 그대로 둔다.",
+          "- 음량·피크: 위 보정 사본을 쓰거나, 편집 프로그램 마스터에 리미터를 건다.",
+          "", f"측정 원자료: `{d}`  ·  도구: video-lab {(LAB / 'VERSION').read_text().strip()}"]
+    rep = out / f"{src.stem}_검수.md"
+    rep.write_text("\n".join(L) + "\n", encoding="utf-8")
+    print(f"\n판정: {verdict} · 문제 {len(rows)}건 → {rep}" + (f"\n보정 사본 → {mastered}" if mastered else ""))
+
+
+if __name__ == "__main__":
+    main()

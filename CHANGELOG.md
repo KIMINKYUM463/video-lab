@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## 0.2.0 — 2026-12-04 (첫 안정 버전)
+범위를 좁힌 안정 버전: **완성 영상 검수 + 음량·피크 보정**만 안정으로 본다. 나머지 연구 코드는 들어 있지만 연구용.
+- scripts/check_video.py: 완성 영상 한 편 → <이름>_검수.md (말끝 잘림 후보, 소리 급시작, 긴 무음, 8초 넘는 정지 화면, 클리핑, 피크, 검은 화면, 시각·근거·고치는 법) + 필요 시 <이름>_mastered.mp4. 원본 불변.
+- 근거: engine/loudness.py 독립 검수 4회(T0030·T0037·T0039, quality-control/), tests/test_loudness.py · test_vlab.py(합성 + 실제 영상 벤치 recall 0.968) · test_subs.py · test_runner.py 통과.
+- 실제 영상 확인: wingsfarm-e20 → 정지 13.3s/11.3s 2곳·급시작 2곳 검출, -16.2 → -14.1 LUFS, TP -3.3 dBTP, 클리핑 0.
+- 다른 PC 사용법: docs/OTHER_PC.md (편집 Claude 용 지시문 포함).
+- 한계: 배경음 위 말끝 잘림은 잘 못 잡음(T0007). 다른 PC 설치는 아직 실제로 시험하지 않음.
+
 ## 0.1.0-dev — 2026-12-04 (연구 브랜치, 안정 버전 아님)
 - 연구소 기반: CLAUDE.md, 마스터 지침, 전문 에이전트 14개, 과제 DB, 기술 DB(+검증기), 자율 루프, 업데이트 스크립트.
 - analyze/vlab.py: probe·frames·audio·words·cutqc. 합성 테스트 + wingsfarm-e20 장면 경계 벤치마크(30/31).
