@@ -20,6 +20,7 @@ Python 3.13 · ffmpeg 9.0.2 · Node 24 · git 2.56 · gh 없음 · Claude Code C
 기존 시스템: explainer(Remotion), shopping-shorts 엔진(venv에 torch·librosa), studio(웹 UI).
 
 ## 최근 기록
+- 2026-12-04 T0025(needs_review): subs.py 흰+노란 자막 색별 측정(color·by_color), test_subs 노랑/흰 교대 정답 4/4·±0.2s. oqn 노랑 132구간(점유 9.5%)·FfWQ 363구간(33.1%), 눈 확인 48/48 진행자 자막. 색 합친 마스크가 흰 구간을 쪼개는 회귀 발견·수정. 정지 노란 글씨 오검출 → T0053. research/findings/2026-12-04_T0025_color-subs.md
 - 2026-12-04 T0023(in_progress): 운영 채널 최상위 영상 qc 3/4(전부 PASS-WITH-ISSUES): 컷 경계 오디오 하드컷·디지털 무음 게이트 공통, 과일장수 -25.2 LUFS, 롱폼 TP +1.2 클리핑·'재미나이' 오표기. 윙스스쿨 NMdI0vUGIXc 남음. quality-control/<ID>/report.md
 - 2026-12-04 T0022(needs_review): 운영 채널 46편 전면 컷 발화도중 비율 이미 0.59~0.95 → CT-001 적용 보류. T1 455~565s A/B(experiments/ct001) qc PASS-WITH-ISSUES: whisper 단어 시작 0.14~0.30s 이름 → 새 컷 무음 안(T0045). vlab VFR 프레임 복제 버그 수정(T0046). research/findings/2026-12-04_T0022_ct001-own-channels.md
 - 2026-12-04 T0017 5/5 채널 측정 완료(신사임당·삼프로 추가): compare5 표, 자막유형 대사3/질문1/자막없음1, needs_review

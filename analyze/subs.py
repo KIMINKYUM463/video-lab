@@ -4,8 +4,9 @@ python analyze/subs.py <영상> [--fps 6] [--y0 0.6]
 → ../lab-work/<이름>/subs.json, subs_frames.csv, subs_crops/ (자막 구간마다 대표 crop 1장)
 
 측정: 자막 구간(등장~퇴장 시각), 글자 영역 bbox(px), 글자 높이(줄 높이), 줄 수, 중심 x, 하단 여백,
-글자색(RGB 중앙값), 글자 바로 바깥 1~3px 밝기(테두리/그림자 유무), 배경 박스 유무.
-한계: 샘플링 fps 만큼 시간 오차(기본 1/6s). 흰 글자만 잡는다(색 자막·박스 자막은 따로 연구).
+글자색(RGB 중앙값, color=white|yellow — 화자 구분 단서), 글자 바로 바깥 1~3px 밝기(테두리/그림자 유무), 배경 박스 유무.
+한계: 샘플링 fps 만큼 시간 오차(기본 1/6s). 흰·노란 글자만 잡는다(다른 색·박스 자막은 따로 연구).
+한 프레임에 흰·노랑이 같이 있으면 아래쪽 줄 묶음 하나의 중앙값 색 하나로만 기록된다.
 """
 import argparse, json, subprocess, sys
 from pathlib import Path
@@ -16,14 +17,35 @@ sys.path.insert(0, str(Path(__file__).parent))
 from vlab import probe, out_dir
 
 
-def text_mask(rgb):
-    """흰 글자 픽셀: 아주 밝고(>=235) 무채색이며, 3px 안에 확실히 어두운 픽셀이 있는 것 = 글자 가장자리 대비.
-    235 미만(밝은 회색 옷·벽 224 등)을 받으면 그 가장자리가 글자와 붙어 큰 덩어리로 묶여 자막째 버려진다 (test_subs 재현)."""
+def is_yellow(r, g, b):
+    """노란 글자(진행자 자막 등): R·G 높고 B 낮음. 순노랑(255,220,0)~연노랑(255,240,120) 범위 (T0025)."""
+    r, g, b = (np.asarray(v, np.int16) for v in (r, g, b))
+    return (r >= 190) & (g >= 150) & (b <= 140) & (r - b >= 90) & (g - b >= 60)
+
+
+def color_of(med):
+    """자막 글자 중앙값 RGB → 'white' | 'yellow' | None. 색은 화자 구분 단서(채널마다 뜻이 다름, 예: 출연자 흰/진행자 노랑)."""
+    r, g, b = (int(v) for v in med)
+    if min(r, g, b) >= 225 and max(r, g, b) - min(r, g, b) <= 40 and (r + g + b) / 3 >= 238:
+        return "white"
+    return "yellow" if is_yellow(r, g, b) else None
+
+
+def text_masks(rgb):
+    """색별 글자 마스크 {'white':…, 'yellow':…}. 색을 섞어 한 마스크로 만들면 배경의 노란 포장지 가장자리가
+    흰 자막 줄 묶음에 붙어 bbox·구간이 쪼개졌다 (oqn 166~169s, T0025)."""
     y = rgb.mean(2)
     sat = rgb.max(2) - rgb.min(2)
-    bright = (y >= 235) & (sat <= 40)
     dark_near = cv2.erode(y.astype(np.uint8), np.ones((7, 7), np.uint8)) < 140
-    m = bright & dark_near
+    return {"white": _blobs(rgb, (y >= 235) & (sat <= 40) & dark_near),
+            "yellow": _blobs(rgb, is_yellow(rgb[..., 0], rgb[..., 1], rgb[..., 2]) & dark_near)}
+
+
+def _blobs(rgb, m):
+    """글자 픽셀: 흰색(아주 밝고 >=235 무채색) 또는 노란색이며, 3px 안에 확실히 어두운 픽셀이 있는 것 = 글자 가장자리 대비.
+    235 미만(밝은 회색 옷·벽 224 등)을 받으면 그 가장자리가 글자와 붙어 큰 덩어리로 묶여 자막째 버려진다 (test_subs 재현)."""
+    if not m.any():
+        return m
     # 글자 획 단위로 묶어 너무 큰 덩어리(밝은 배경·하늘)는 버린다
     n, lab, st, _ = cv2.connectedComponentsWithStats(cv2.dilate(m.astype(np.uint8), np.ones((3, 3), np.uint8)), 8)
     keep = np.zeros(n, bool)
@@ -52,7 +74,12 @@ def lines_of(mask, min_px=40):
 
 
 def measure(rgb, y_off):
-    m = text_mask(rgb)
+    """색별로 따로 재고, 통과한 것 중 가장 아래(자막은 하단) 것을 쓴다. 같으면 글자 픽셀이 많은 쪽."""
+    rs = [r for r in (_measure(rgb, m, y_off) for m in text_masks(rgb).values()) if r]
+    return max(rs, key=lambda r: (r["y1"], r["mask"].sum())) if rs else None
+
+
+def _measure(rgb, m, y_off):
     ls = lines_of(m)
     if not ls:
         return None
@@ -74,13 +101,16 @@ def measure(rgb, y_off):
     far = cv2.dilate(band.astype(np.uint8), np.ones((17, 17), np.uint8)).astype(bool) & ~cv2.dilate(band.astype(np.uint8), np.ones((9, 9), np.uint8)).astype(bool)
     box = gy[max(0, y0 - 12):y1 + 13, max(0, x0 - 20):x1 + 21]
     rg = float(gy[y0:y1 + 1][ring].mean()) if ring.any() else 255
-    # 회색 옷·밝은 배경 오검출 방지: 자막 글자는 순백(>=238)이고 바로 바깥이 확실히 어둡다 (김작가 회색 맨투맨 223, 주변 190)
+    # 회색 옷·밝은 배경 오검출 방지: 자막 글자는 순백(>=238)이나 노랑이고 바로 바깥이 확실히 어둡다 (김작가 회색 맨투맨 223, 주변 190)
     gl = float(np.median(glyph.mean(1)))
-    if gl < 238 or gl - rg < 60:  # 절대값(rg>150)으로 자르면 김작가 질문 자막(253 vs 166)까지 버려졌다
+    med = np.median(glyph, 0)
+    color = color_of(med)
+    # 노랑(255,220,0)은 RGB 평균이 158 이라 흰색 문턱(238) 대신 색 판정 + 테두리 대비로 거른다
+    if color is None or gl - rg < 60:  # 절대값(rg>150)으로 자르면 김작가 질문 자막(253 vs 166)까지 버려졌다
         return None
     return {"y0": y0 + y_off, "y1": y1 + y_off, "x0": x0, "x1": x1, "lines": len(group),
             "line_h": int(np.median([b - a + 1 for a, b in group])),
-            "rgb": [int(v) for v in np.median(glyph, 0)],
+            "rgb": [int(v) for v in med], "color": color,
             "ring_luma": round(float(gy[y0:y1 + 1][ring].mean()), 1) if ring.any() else None,
             "far_luma": round(float(gy[y0:y1 + 1][far].mean()), 1) if far.any() else None,
             "box_luma_std": round(float(box.std()), 1), "mask": band}
@@ -107,7 +137,7 @@ def run(video, fps=6, y0=0.6):
         if r:
             mk = r.pop("mask")
             sig = cv2.resize(mk.astype(np.uint8) * 255, (256, 16), interpolation=cv2.INTER_AREA) > 40
-            same = cur and abs(cur["y1"] - r["y1"]) <= 6 and \
+            same = cur and cur["color"] == r["color"] and abs(cur["y1"] - r["y1"]) <= 6 and \
                 (sig & cur["sig"]).sum() / max(1, (sig | cur["sig"]).sum()) >= 0.55
             if same:
                 cur["t1"] = t + 1 / fps
@@ -150,7 +180,10 @@ def run(video, fps=6, y0=0.6):
                 "width_ratio_p10_50_90": q(A("width_ratio")), "lines_share": {str(i): round(float((A("lines") == i).mean()), 3) for i in (1, 2, 3)},
                 "rgb_median": [int(v) for v in np.median(np.array([s["rgb"] for s in segs]), 0)],
                 "ring_luma_median": float(np.nanmedian([s["ring_luma"] or np.nan for s in segs])),
-                "far_luma_median": float(np.nanmedian([s["far_luma"] or np.nan for s in segs]))}
+                "far_luma_median": float(np.nanmedian([s["far_luma"] or np.nan for s in segs])),
+                "by_color": {c: {"segments": sum(s["color"] == c for s in segs),
+                                 "coverage_ratio": round(sum(s["dur"] for s in segs if s["color"] == c) / meta["duration_s"], 3)}
+                             for c in sorted({s["color"] for s in segs})}}
     res = {"video": meta["file"], "fps_sampled": fps, "band_y0_ratio": y0, "frame": [W, H], "summary": summ, "segments": segs}
     (d / "subs.json").write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
     return res
