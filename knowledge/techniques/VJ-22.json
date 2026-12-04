@@ -1,0 +1,89 @@
+{
+ "id": "VJ-22",
+ "name": "메모장 실시간 목록 + 얼굴 PIP",
+ "category": "layout",
+ "status": "분석 완료",
+ "version": "0.1.0",
+ "analyzed_at": "2026-12-05",
+ "agent": "frame-analyst(T0051 세션 직접)",
+ "references": [
+  {
+   "channel": "돈되는대화",
+   "video_url": "https://www.youtube.com/watch?v=l5tZ9mT0SV0",
+   "range": {
+    "t0": 66,
+    "t1": 72,
+    "f0": null,
+    "f1": null
+   }
+  },
+  {
+   "channel": "돈되는대화",
+   "video_url": "https://www.youtube.com/watch?v=l5tZ9mT0SV0",
+   "range": {
+    "t0": 83,
+    "t1": 84,
+    "f0": null,
+    "f1": null
+   }
+  },
+  {
+   "channel": "돈되는대화",
+   "video_url": "https://www.youtube.com/watch?v=l5tZ9mT0SV0",
+   "range": {
+    "t0": 109,
+    "t1": 119,
+    "f0": null,
+    "f1": null
+   }
+  }
+ ],
+ "observed": "화면 녹화: 왼쪽 흰 메모장에 '쇼츠 수익화 5가지' 번호 목록을 말하며 한 줄씩 타이핑, 오른쪽 매출 대시보드, 오른쪽 아래 작은 얼굴 PIP. 토크 컷과 번갈아 나오며 목록이 1→4까지 늘어남.",
+ "measured": {
+  "frame_evidence": "../lab-work/T0051/sheet_<ID>.jpg (0~120s 1fps), ../lab-work/T0051/evidence.jpg",
+  "uses_in_5_videos": 1
+ },
+ "estimated": {
+  "values": {},
+  "confidence": "시각은 1fps 시트 기준 ±1s"
+ },
+ "unknown": [
+  "0~120s 만 봄: 본론 사용 빈도 미측정",
+  "시청 지속률 효과 미확인"
+ ],
+ "purpose": "가설: 목록형 강의에서 지금 몇 번째인지 계속 보이게 한다(VJ-08 체크리스트의 화면 녹화판).",
+ "apply_when": [
+  "'N가지' 목록 강의"
+ ],
+ "avoid_when": [
+  "항목 길어 한 화면 넘침"
+ ],
+ "genres": {
+  "부업 강의·인터뷰": "관찰"
+ },
+ "tools": [
+  "Remotion"
+ ],
+ "license": "",
+ "implementation": {
+  "method": "편집 그래픽으로 재현 시 타자 효과(글자당 2~3프레임) 목록 + PIP; 실제 녹화가 있으면 그대로.",
+  "code": "",
+  "preset": ""
+ },
+ "tests": [],
+ "qc": {
+  "report": "",
+  "result": ""
+ },
+ "comparison": "",
+ "failures": [],
+ "stable_version": "",
+ "applied_in": [],
+ "performance": "",
+ "history": [
+  {
+   "at": "2026-12-05",
+   "change": "T0051 프레임 확인 후 등록"
+  }
+ ]
+}

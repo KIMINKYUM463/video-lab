@@ -1,0 +1,90 @@
+{
+ "id": "VJ-14",
+ "name": "아이콘+빨간 X 부정 표시",
+ "category": "motion-graphics",
+ "status": "분석 완료",
+ "version": "0.1.0",
+ "analyzed_at": "2026-12-05",
+ "agent": "frame-analyst(T0051 세션 직접)",
+ "references": [
+  {
+   "channel": "프리 쇼츠 연구소",
+   "video_url": "https://www.youtube.com/watch?v=dmBfiGigRfY",
+   "range": {
+    "t0": 1,
+    "t1": 4,
+    "f0": null,
+    "f1": null
+   }
+  },
+  {
+   "channel": "프리 쇼츠 연구소",
+   "video_url": "https://www.youtube.com/watch?v=dmBfiGigRfY",
+   "range": {
+    "t0": 27,
+    "t1": 30,
+    "f0": null,
+    "f1": null
+   }
+  },
+  {
+   "channel": "유쾌한 케로로의 AI 개골",
+   "video_url": "https://www.youtube.com/watch?v=HcmWo88rwPQ",
+   "range": {
+    "t0": 105,
+    "t1": 106,
+    "f0": null,
+    "f1": null
+   }
+  }
+ ],
+ "observed": "'편집 없이'라고 말할 때 Premiere·CapCut 로고 → 다음 초에 빨간 X 가 그어짐(1→2s). 27~30s 카메라·마이크 아이콘 3개도 같은 방식. HcmW 105s 는 진행자 팔 X 제스처 위에 빨간 X.",
+ "measured": {
+  "frame_evidence": "../lab-work/T0051/sheet_<ID>.jpg (0~120s 1fps), ../lab-work/T0051/evidence.jpg",
+  "uses_in_5_videos": 2
+ },
+ "estimated": {
+  "values": {},
+  "confidence": "시각은 1fps 시트 기준 ±1s"
+ },
+ "unknown": [
+  "0~120s 만 봄: 본론 사용 빈도 미측정",
+  "시청 지속률 효과 미확인"
+ ],
+ "purpose": "가설: '~필요 없다/~아니다' 부정 문장을 그림 한 장으로 즉시 이해시킨다.",
+ "apply_when": [
+  "'없이·안 해도·필요 없다' 부정 발화 + 대상이 로고/아이콘으로 표현 가능할 때"
+ ],
+ "avoid_when": [
+  "부정 대상이 추상적이라 아이콘이 없을 때",
+  "한 구간에 반복 사용(2회 이상/분)"
+ ],
+ "genres": {
+  "부업 강의·인터뷰": "관찰"
+ },
+ "tools": [
+  "Remotion"
+ ],
+ "license": "",
+ "implementation": {
+  "method": "아이콘 PNG 팝 등장 → 0.3~1s 뒤 빨간 대각선 2개 stroke-dashoffset 그리기(부정 단어 시작 시각).",
+  "code": "",
+  "preset": ""
+ },
+ "tests": [],
+ "qc": {
+  "report": "",
+  "result": ""
+ },
+ "comparison": "",
+ "failures": [],
+ "stable_version": "",
+ "applied_in": [],
+ "performance": "",
+ "history": [
+  {
+   "at": "2026-12-05",
+   "change": "T0051 프레임 확인 후 등록"
+  }
+ ]
+}

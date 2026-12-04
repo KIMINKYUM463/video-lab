@@ -1,0 +1,69 @@
+{
+ "id": "VJ-21",
+ "name": "단계 아이콘 진행 바",
+ "category": "infographic",
+ "status": "분석 완료",
+ "version": "0.1.0",
+ "analyzed_at": "2026-12-05",
+ "agent": "frame-analyst(T0051 세션 직접)",
+ "references": [
+  {
+   "channel": "유쾌한 케로로의 AI 개골",
+   "video_url": "https://www.youtube.com/watch?v=HcmWo88rwPQ",
+   "range": {
+    "t0": 87,
+    "t1": 102,
+    "f0": null,
+    "f1": null
+   }
+  }
+ ],
+ "observed": "어두운 남색 배경 가운데 둥근 사각 카드 4개(기획→가사·음악→자막·이미지→영상·썸네일)와 화살표, 말하는 단계 카드만 밝고 나머지 흐림. 약 15s 동안 단계 이동.",
+ "measured": {
+  "frame_evidence": "../lab-work/T0051/sheet_<ID>.jpg (0~120s 1fps), ../lab-work/T0051/evidence.jpg",
+  "uses_in_5_videos": 1
+ },
+ "estimated": {
+  "values": {},
+  "confidence": "시각은 1fps 시트 기준 ±1s"
+ },
+ "unknown": [
+  "0~120s 만 봄: 본론 사용 빈도 미측정",
+  "시청 지속률 효과 미확인"
+ ],
+ "purpose": "가설: 긴 강의의 전체 흐름을 먼저 보여 줘 '어디까지 왔나'를 알게 한다.",
+ "apply_when": [
+  "강의 도입 로드맵, 단계형 설명"
+ ],
+ "avoid_when": [
+  "단계 5개 초과"
+ ],
+ "genres": {
+  "부업 강의·인터뷰": "관찰"
+ },
+ "tools": [
+  "Remotion"
+ ],
+ "license": "",
+ "implementation": {
+  "method": "카드 배열 + active index 를 발화 시각으로 지정, 비활성 opacity 0.4.",
+  "code": "",
+  "preset": ""
+ },
+ "tests": [],
+ "qc": {
+  "report": "",
+  "result": ""
+ },
+ "comparison": "",
+ "failures": [],
+ "stable_version": "",
+ "applied_in": [],
+ "performance": "",
+ "history": [
+  {
+   "at": "2026-12-05",
+   "change": "T0051 프레임 확인 후 등록"
+  }
+ ]
+}

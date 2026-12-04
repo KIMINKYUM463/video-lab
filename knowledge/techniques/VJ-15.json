@@ -1,0 +1,70 @@
+{
+ "id": "VJ-15",
+ "name": "지폐 쏟아짐 + 거대 금액",
+ "category": "motion-graphics",
+ "status": "분석 완료",
+ "version": "0.1.0",
+ "analyzed_at": "2026-12-05",
+ "agent": "frame-analyst(T0051 세션 직접)",
+ "references": [
+  {
+   "channel": "프리 쇼츠 연구소",
+   "video_url": "https://www.youtube.com/watch?v=dmBfiGigRfY",
+   "range": {
+    "t0": 3,
+    "t1": 5,
+    "f0": null,
+    "f1": null
+   }
+  }
+ ],
+ "observed": "'월 5,900만 원' 화면 폭 거의 전체 흰 굵은 글씨(상단) 와 동시에 5만 원권 지폐 스프라이트 수십 장이 위에서 쏟아져 하단에 쌓임. 약 2초.",
+ "measured": {
+  "frame_evidence": "../lab-work/T0051/sheet_<ID>.jpg (0~120s 1fps), ../lab-work/T0051/evidence.jpg",
+  "uses_in_5_videos": 1
+ },
+ "estimated": {
+  "values": {},
+  "confidence": "시각은 1fps 시트 기준 ±1s"
+ },
+ "unknown": [
+  "0~120s 만 봄: 본론 사용 빈도 미측정",
+  "시청 지속률 효과 미확인"
+ ],
+ "purpose": "가설: 훅의 핵심 금액을 '돈'이라는 직관 이미지로 과장해 기억에 남긴다.",
+ "apply_when": [
+  "영상 첫 10초 안 대표 금액 1회"
+ ],
+ "avoid_when": [
+  "본론·반복 사용(과장 피로)",
+  "금액이 손실·부채일 때"
+ ],
+ "genres": {
+  "부업 강의·인터뷰": "관찰"
+ },
+ "tools": [
+  "Remotion"
+ ],
+ "license": "",
+ "implementation": {
+  "method": "Remotion 파티클: 지폐 PNG 30~40장 무작위 x·회전, 중력 낙하 1.5s, 하단 누적. VJ-11 금액 글씨와 같은 프레임 시작.",
+  "code": "",
+  "preset": ""
+ },
+ "tests": [],
+ "qc": {
+  "report": "",
+  "result": ""
+ },
+ "comparison": "",
+ "failures": [],
+ "stable_version": "",
+ "applied_in": [],
+ "performance": "",
+ "history": [
+  {
+   "at": "2026-12-05",
+   "change": "T0051 프레임 확인 후 등록"
+  }
+ ]
+}

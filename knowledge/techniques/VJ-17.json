@@ -1,0 +1,69 @@
+{
+ "id": "VJ-17",
+ "name": "좌우 예시 쇼츠 + 가운데 진행자 3분할",
+ "category": "layout",
+ "status": "분석 완료",
+ "version": "0.1.0",
+ "analyzed_at": "2026-12-05",
+ "agent": "frame-analyst(T0051 세션 직접)",
+ "references": [
+  {
+   "channel": "프리 쇼츠 연구소",
+   "video_url": "https://www.youtube.com/watch?v=dmBfiGigRfY",
+   "range": {
+    "t0": 17,
+    "t1": 22,
+    "f0": null,
+    "f1": null
+   }
+  }
+ ],
+ "observed": "화면을 3등분: 좌·우에 실제 운영 쇼츠(9:16, 자체 자막 포함), 가운데 진행자. 20~22s 상단에 '+464,000,000' 손글씨풍 흰 외곽 숫자.",
+ "measured": {
+  "frame_evidence": "../lab-work/T0051/sheet_<ID>.jpg (0~120s 1fps), ../lab-work/T0051/evidence.jpg",
+  "uses_in_5_videos": 1
+ },
+ "estimated": {
+  "values": {},
+  "confidence": "시각은 1fps 시트 기준 ±1s"
+ },
+ "unknown": [
+  "0~120s 만 봄: 본론 사용 빈도 미측정",
+  "시청 지속률 효과 미확인"
+ ],
+ "purpose": "가설: '이 채널들로 벌었다'는 말과 실제 결과물을 동시에 보여 줘 신뢰를 준다.",
+ "apply_when": [
+  "자기 채널·결과물 예시를 말할 때(16:9 안 세로 영상)"
+ ],
+ "avoid_when": [
+  "예시 영상 권리 불명확"
+ ],
+ "genres": {
+  "부업 강의·인터뷰": "관찰"
+ },
+ "tools": [
+  "Remotion"
+ ],
+ "license": "",
+ "implementation": {
+  "method": "3열 flex: 좌우 9:16 Video(무음), 가운데 인물 crop. 숫자 오버레이는 VJ-11.",
+  "code": "",
+  "preset": ""
+ },
+ "tests": [],
+ "qc": {
+  "report": "",
+  "result": ""
+ },
+ "comparison": "",
+ "failures": [],
+ "stable_version": "",
+ "applied_in": [],
+ "performance": "",
+ "history": [
+  {
+   "at": "2026-12-05",
+   "change": "T0051 프레임 확인 후 등록"
+  }
+ ]
+}

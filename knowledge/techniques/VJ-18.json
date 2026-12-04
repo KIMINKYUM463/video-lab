@@ -1,0 +1,69 @@
+{
+ "id": "VJ-18",
+ "name": "키워드 덧셈 누적 타이포",
+ "category": "typography",
+ "status": "분석 완료",
+ "version": "0.1.0",
+ "analyzed_at": "2026-12-05",
+ "agent": "frame-analyst(T0051 세션 직접)",
+ "references": [
+  {
+   "channel": "프리 쇼츠 연구소",
+   "video_url": "https://www.youtube.com/watch?v=dmBfiGigRfY",
+   "range": {
+    "t0": 31,
+    "t1": 35,
+    "f0": null,
+    "f1": null
+   }
+  }
+ ],
+ "observed": "하단 대형 굵은 글씨 '프리랜서 협업'(민트 그라데이션) 31s → 33s '+ GPT 아스트라'(노랑) 가 오른쪽에 붙음. 말하는 순서대로 항목이 덧붙어 공식처럼 보임.",
+ "measured": {
+  "frame_evidence": "../lab-work/T0051/sheet_<ID>.jpg (0~120s 1fps), ../lab-work/T0051/evidence.jpg",
+  "uses_in_5_videos": 1
+ },
+ "estimated": {
+  "values": {},
+  "confidence": "시각은 1fps 시트 기준 ±1s"
+ },
+ "unknown": [
+  "0~120s 만 봄: 본론 사용 빈도 미측정",
+  "시청 지속률 효과 미확인"
+ ],
+ "purpose": "가설: 여러 요소의 조합(공식)을 말할 때 하나씩 더해 구조를 보이게 한다.",
+ "apply_when": [
+  "'A + B 로 한다' 식 조합 설명"
+ ],
+ "avoid_when": [
+  "항목 3개 초과(한 줄 넘침)"
+ ],
+ "genres": {
+  "부업 강의·인터뷰": "관찰"
+ },
+ "tools": [
+  "Remotion"
+ ],
+ "license": "",
+ "implementation": {
+  "method": "항목별 색 다르게, 각 항목 단어 시작 시각에 스케일 팝, 이전 항목 유지.",
+  "code": "",
+  "preset": ""
+ },
+ "tests": [],
+ "qc": {
+  "report": "",
+  "result": ""
+ },
+ "comparison": "",
+ "failures": [],
+ "stable_version": "",
+ "applied_in": [],
+ "performance": "",
+ "history": [
+  {
+   "at": "2026-12-05",
+   "change": "T0051 프레임 확인 후 등록"
+  }
+ ]
+}

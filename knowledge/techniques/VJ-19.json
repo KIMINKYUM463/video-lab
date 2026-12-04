@@ -1,0 +1,119 @@
+{
+ "id": "VJ-19",
+ "name": "실물 촬영 증거 + 빨간 박스(원근 맞춤)",
+ "category": "broll",
+ "status": "분석 완료",
+ "version": "0.1.0",
+ "analyzed_at": "2026-12-05",
+ "agent": "frame-analyst(T0051 세션 직접)",
+ "references": [
+  {
+   "channel": "프리 쇼츠 연구소",
+   "video_url": "https://www.youtube.com/watch?v=dmBfiGigRfY",
+   "range": {
+    "t0": 49,
+    "t1": 51,
+    "f0": null,
+    "f1": null
+   }
+  },
+  {
+   "channel": "프리 쇼츠 연구소",
+   "video_url": "https://www.youtube.com/watch?v=dmBfiGigRfY",
+   "range": {
+    "t0": 117,
+    "t1": 119,
+    "f0": null,
+    "f1": null
+   }
+  },
+  {
+   "channel": "위너스스토리",
+   "video_url": "https://www.youtube.com/watch?v=8qv3rGJazRw",
+   "range": {
+    "t0": 16,
+    "t1": 18,
+    "f0": null,
+    "f1": null
+   }
+  },
+  {
+   "channel": "위너스스토리",
+   "video_url": "https://www.youtube.com/watch?v=8qv3rGJazRw",
+   "range": {
+    "t0": 49,
+    "t1": 60,
+    "f0": null,
+    "f1": null
+   }
+  },
+  {
+   "channel": "돈되는대화",
+   "video_url": "https://www.youtube.com/watch?v=l5tZ9mT0SV0",
+   "range": {
+    "t0": 3,
+    "t1": 6,
+    "f0": null,
+    "f1": null
+   }
+  },
+  {
+   "channel": "돈되는대화",
+   "video_url": "https://www.youtube.com/watch?v=l5tZ9mT0SV0",
+   "range": {
+    "t0": 43,
+    "t1": 54,
+    "f0": null,
+    "f1": null
+   }
+  }
+ ],
+ "observed": "수익·등록 증거를 화면 캡처가 아니라 폰·모니터·종이를 카메라로 찍어 보여 줌(4/5편). dmBf 50s 폰 앞·얼굴 뒤 블러, 8qv3 17s 종이 금액 열에 빨간 사각, 57s 노트북 비스듬한 글자 줄에 기울어진 빨간 사각(원근 맞춤). l5tZ 는 모니터 매출 화면 4s·12s 길게.",
+ "measured": {
+  "frame_evidence": "../lab-work/T0051/sheet_<ID>.jpg (0~120s 1fps), ../lab-work/T0051/evidence.jpg",
+  "uses_in_5_videos": 3
+ },
+ "estimated": {
+  "values": {},
+  "confidence": "시각은 1fps 시트 기준 ±1s"
+ },
+ "unknown": [
+  "0~120s 만 봄: 본론 사용 빈도 미측정",
+  "시청 지속률 효과 미확인"
+ ],
+ "purpose": "가설: '조작할 수 없는 증거'(8qv3 17s 대사 그대로)를 연출: 캡처보다 실물 촬영이 진짜처럼 보인다.",
+ "apply_when": [
+  "수익·실적 인증 장면(촬영 단계에서 실물 컷 확보 시)"
+ ],
+ "avoid_when": [
+  "촬영 소스가 없는데 가짜로 합성(신뢰 훼손)"
+ ],
+ "genres": {
+  "부업 강의·인터뷰": "관찰"
+ },
+ "tools": [
+  "Remotion"
+ ],
+ "license": "",
+ "implementation": {
+  "method": "편집 쪽: 실물 컷 위 빨간 사각을 대상 기울기에 맞춰 회전·skew(4점 지정). 촬영 쪽: 증거 실물 컷 요청 목록.",
+  "code": "",
+  "preset": ""
+ },
+ "tests": [],
+ "qc": {
+  "report": "",
+  "result": ""
+ },
+ "comparison": "",
+ "failures": [],
+ "stable_version": "",
+ "applied_in": [],
+ "performance": "",
+ "history": [
+  {
+   "at": "2026-12-05",
+   "change": "T0051 프레임 확인 후 등록"
+  }
+ ]
+}
