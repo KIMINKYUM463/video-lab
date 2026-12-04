@@ -360,19 +360,20 @@
   "priority": 2,
   "agent": "reference-researcher",
   "related": "",
-  "status": "in_progress",
+  "status": "needs_review",
   "created": "2026-12-04T02:57:47",
   "started": "2026-12-04T13:06:07",
-  "updated": "2026-12-04T14:17:00",
+  "updated": "2026-12-04T15:08:16",
   "attempts": 0,
-  "progress": "3/5 채널(휴먼스토리·지식인사이드·월급쟁이) 측정+compare+자막유형 분류(대사/대사/질문). 월급쟁이는 사연 카드형, 정지 25.7s",
+  "progress": "5/5 채널 측정 완료(신사임당 rfMI·삼프로 kALU). compare 5편 표(findings/..._T0017_compare5.md)+자막유형(대사형3/질문형1/자막없음1). 삼프로 분류기 라벨 오류·신사임당 자막수치 불일치 기록",
   "done_steps": [],
   "outputs": [
    "research/findings/2026-12-04_T0017_big-interview-channels.md",
-   "research/scripts/t17_caption_type.py"
+   "research/scripts/t17_caption_type.py",
+   "research/findings/2026-12-04_T0017_compare5.md"
   ],
   "blocked_reason": "",
-  "next": "신사임당 rfMIJFDAjLQ·삼프로 kALU8zEIQgI 를 bash scripts/measure_refs.sh 로 측정 후 findings 표·유형 추가"
+  "next": "qc-inspector 검토; 분류기에 자막없음형 추가, subs.py 구간 카운트 불일치 확인"
  },
  {
   "id": "T0018",
