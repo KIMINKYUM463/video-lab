@@ -51,3 +51,4 @@ T0020 03:31 YT_BLOCKED 6시간 대기 중, 측정 못함(blocked). 09:14 이후 
 - 2026-12-04 T0007(needs_review): QC-001 실제 발화 벤치(tests/bench_qc001_truncation.py, FfWQ 단어 10곳 하드 컷). 무음 10/10, -55dBFS 잡음 4/10, -40/-30 배경 위 0/10, 자연 40분 오탐 0 → 배경 깔린 영상에서 abrupt_end 0건을 잘림 없음으로 보면 안 됨. 레벨 집중도 후보는 오탐 0.61/분이라 미채택 → T0044. research/findings/2026-12-04_T0007_qc001-real-speech.md
 - 2026-12-04 사용자 지시로 코딩하는 과일장수 edit/ 원복(소스 8개 백업 복구, 자율 실행이 만든 파일은 lab-work/T0039_moved_from_project 로 이동). 최종본 윙스_*.mp4 는 안 바뀜.
 - 2026-12-04 T0016: 돈터치·현장속으로·머니멘터리 각 1편 측정(전 구간) → research/findings/2026-12-04_side-hustle-named-channels.md, index 갱신. 일터뷰는 다운로드 3편 제한으로 다음 실행(in_progress).
+- 2026-12-04 T0016 완료: 일터뷰 iHCmjnJRmIg 측정(하드변화 13.7/분, LUFS -10.8·TP+1.2), 지정 4채널 측정 끝, index·findings 갱신
