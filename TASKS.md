@@ -4,7 +4,6 @@
 
 | ID | P | 상태 | 과제 | 담당 | 진행 | 다음 |
 |---|---|---|---|---|---|---|
-| T0016 | 2 | todo | 부업 인터뷰 지정 채널 측정 (돈터치·일터뷰·현장속으로·머니멘터리) | reference-researcher |  |  |
 | T0017 | 2 | todo | 구독자 100만+ 인터뷰 채널 측정 (지식인사이드·휴먼스토리·월급쟁이부자들·신사임당·삼프로) | reference-researcher |  |  |
 | T0022 | 2 | todo | CT-001 실험 재설계: 운영 채널 영상에서 화면 전환을 발화 도중으로 | engine-developer |  |  |
 | T0023 | 2 | todo | 운영 채널 영상 독립 검수 (qc-inspector) | qc-inspector |  |  |
@@ -21,6 +20,7 @@
 | T0013 | 3 | todo | 마스터링 기준 재검토 (−16.2 LUFS, −2.7 dBTP) | audio-mixer |  |  |
 | T0031 | 3 | todo | P2 아이콘 슬라이드 정지 줄이기: 요소를 말 단어 시점에 순차 등장 | motion-camera |  |  |
 | T0041 | 3 | todo | 실사 컷 vs 자막·요소 교체 구분 (인터뷰) | frame-analyst |  |  |
+| T0016 | 2 | in_progress | 부업 인터뷰 지정 채널 측정 (돈터치·일터뷰·현장속으로·머니멘터리) | reference-researcher | 측정 시작 |  |
 | T0028 | 1 | blocked | 편집 Claude 연결: 연구 결과를 편집 스킬로 배포 | engine-developer | AI윙스랩·AI롱폼연구소는 같은 편집 방식(사용자 2026-12-04). 편집 프로젝트 위치·렌더 도구는 아직 미확인 | 막힘: 사용자 확인 필요: 다른 PC에서 인터뷰 편집에 쓰는 프로젝트 폴더/스킬 이름과 렌더 방식. .claude/skills 작성은 대화 세션에서 |
 | T0032 | 1 | blocked | AI 인터뷰어 질문 카드 정지 줄이기: 질문 음성 1문장(≤4s)+카드 ≤5s | viewer-psychology | 이 PC 확인: ~/Downloads/윙스님_4주차_업로드/2026-12-02/V17~V19 폴더엔 최종 mp4·썸네일·제목txt 만 있음. s | 막힘: 사용자 확인 필요: V 계열(인터뷰짬뽕 질문 카드) 편집 파이프라인 소스(plan·질문 음성 대본 생성 코드·소재)가 어느 PC/경로에 있는지. 받으면 대본 규칙 수정+재렌더 가능 |
 | T0010 | 1 | needs_review | 프로젝트 서브에이전트 실제 호출 확인 | knowledge-keeper | Agent 도구 목록에 프로젝트 에이전트 14개 모두 인식됨. qc-inspector 실제 호출 성공(도구 37회, 6분) → quality-c | T0014 해결 후 qc-inspector 재호출해 vlab probe/audio 재측정 일치 확인, QC  |
@@ -40,8 +40,8 @@
 | T0001 | 1 | done | 레퍼런스 영상 접근 정책 결정 받기 | reference-researcher | 사용자 허용(2026-12-04): 분석용 다운로드 허용. 조건·저장 규칙 기록 |  |
 | T0008 | 1 | done | Claude Code CLI 설치 확인과 자율 루프 실제 1회 실행 | release-manager | run --once 실제 실행 성공(645s, 사용량 약 $2.66): 과제 선택→qc-inspector 호출→리포트→상태 기록. 문제 2건(P | run --once 결과 확인 |
 | T0014 | 1 | done | 서브에이전트 tools 에 PowerShell 추가 (Windows 셸 실행) | release-manager | 사용자 승인(2026-12-04 '권한 줘'): 에이전트 14개 tools 에 PowerShell 추가, 자율 실행 allowedTools 에  | 승인 후 편집 → 새 세션에서 qc-inspector 로 vlab probe 실행 확인 |
-| T0034 | 1 | done | 과일장수 hook 첫 슬라이드 정지 해소: 첫 10초 정지 8.2/8.7s → ≤3s | motion-camera | hook 정지 슬라이드에 발화 단어 시점 카메라 이동(MC-001) 구현: 과일장수 edit/src/Video.tsx Cam, plan.ts c | T0039: 마스터링 단계 고정 후 e1204m·e1206m 전체 길이 재렌더 |
-| T0039 | 1 | done | 과일장수 납품 마스터링 단계 고정 + e1204m·e1206m 전체 재렌더 | motion-camera | 납품 단계 고정: 과일장수 edit/scripts/deliver.py(Remotion 렌더→engine/loudness.fix, preset p | T0040: 1206m 리미터 완화 후 재마스터링, 결과 좋으면 out/deliver 를 납품본으로 교체(사 |
+| T0034 | 1 | done | 과일장수 hook 첫 슬라이드 정지 해소: 첫 10초 정지 8.2/8.7s → ≤3s | motion-camera | [2026-12-04 사용자 지시로 원복] 과일장수 edit/ 소스 8개를 lab-work/T0034/backup 에서 복구. 개선(MC-001 | T0039: 마스터링 단계 고정 후 e1204m·e1206m 전체 길이 재렌더 |
+| T0039 | 1 | done | 과일장수 납품 마스터링 단계 고정 + e1204m·e1206m 전체 재렌더 | motion-camera | [2026-12-04 사용자 지시로 원복] deliver.py·out/deliver·raw_e1204m/e1206m·t0039 로그를 lab-w | T0040: 1206m 리미터 완화 후 재마스터링, 결과 좋으면 out/deliver 를 납품본으로 교체(사 |
 | T0003 | 2 | done | 장면 전환 vs 자막/요소 교체 구분 | engine-developer | vlab.detect_events 하드 변화마다 kind=scene(앞1초 움직인 프레임<0.3)|motion. wingsfarm-e20 pla | T0041 실사 컷 vs 자막 교체; 압축 유튜브 그래픽 영상에서 0.05 문턱 검증 |
 | T0006 | 2 | done | 자막 OCR·위치·크기 측정 도구 | engine-developer | analyze/captions.py(전 프레임, blackhat/tophat 글자 마스크, IoU 교체 검출, 글자색 k-means, Windo | 실사·박스·애니메이션 자막 검증은 신규 과제로 |
 | T0009 | 2 | done | GitHub private 저장소 연결 | release-manager | https://github.com/KIMINKYUM463/video-lab push 완료, 자동 실행이 매 실행 push 중 | 다른 PC에서 clone + scripts/update.ps1 실행 결과 확인 |
