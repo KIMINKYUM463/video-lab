@@ -1165,16 +1165,18 @@
   "priority": 1,
   "agent": "engine-developer",
   "related": "",
-  "status": "todo",
+  "status": "blocked",
   "created": "2026-12-05T00:11:07",
-  "started": null,
-  "updated": "2026-12-05T00:11:07",
+  "started": "2026-12-05T00:39:22",
+  "updated": "2026-12-05T00:40:37",
   "attempts": 0,
-  "progress": "",
+  "progress": "원본 읽기 확인: v2 Wings.tsx EVENT·ORDER 에 question 없음(v1 866·893행엔 있음, themes.tsx 도 v2 에 없음) → v2 모든 인터뷰형 편 질문 카드 미표시. flow TOTAL 버그는 lab-work build_ep7.py 에만 있음(원본 build_ep.py 는 M() 사용). 수정안 2개 + 최소 diff 작성, 원본 미수정.",
   "done_steps": [],
-  "outputs": [],
-  "blocked_reason": "",
-  "next": ""
+  "outputs": [
+   "research/findings/2026-12-05_T0055_wings-question-card-proposal.md"
+  ],
+  "blocked_reason": "사용자 승인 필요: v2 원본 Wings.tsx 에 question 카드 반영(안 A v1 모양 / 안 B 종이 카드 선택)",
+  "next": "승인 후 v2 반영 + 1편 재렌더 qc"
  },
  {
   "id": "T0056",
