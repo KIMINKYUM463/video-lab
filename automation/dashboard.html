@@ -70,6 +70,10 @@
   .char.front { z-index:9; }
   .char svg { display:block; width:44px; height:62px; margin-left:-22px; overflow:visible; }
   .char .lg { transform-box:fill-box; transform-origin:top center; }
+  .char svg { animation:breathe 3.2s ease-in-out infinite; animation-delay:var(--d,0s); }
+  .char .eye { transform-box:fill-box; transform-origin:center; animation:blink 4.6s infinite; animation-delay:var(--d,0s); }
+  @keyframes breathe { 50% { transform:translateY(-1.2px) scaleY(1.015); } }
+  @keyframes blink { 0%,94%,100% { transform:scaleY(1); } 97% { transform:scaleY(.1); } }
   .walking svg { animation:bob .42s ease-in-out infinite; }
   .walking .lg.l { animation:swingL .42s ease-in-out infinite; } .walking .lg.r { animation:swingR .42s ease-in-out infinite; }
   .typing .arm { animation:type .5s ease-in-out infinite; transform-box:fill-box; transform-origin:top center; }
@@ -108,7 +112,8 @@
   aside li .m { color:var(--mute); font-size:11.5px; }
   .ok { color:var(--c-library); font-weight:700; } .no { color:var(--rec); font-weight:700; }
   footer { padding:6px 22px 18px; color:var(--mute); font-size:12px; }
-  @media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } }
+  /* 동작 줄이기 설정이어도 걷기는 유지(이 화면의 핵심). 깜박임·재생헤드만 멈춘다 */
+  @media (prefers-reduced-motion:reduce) { .live.on i, .desk.on .ph { animation:none; } }
 </style>
 </head>
 <body>
@@ -190,7 +195,7 @@ function avatar([, , shirt, hair, hc, skin, prop]) {
     <path d="M17 28.5q5 4 10 0" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="1.3"/>
     <circle cx="22" cy="18" r="11.5" fill="${skin}"/>
     ${hairs[hair]}
-    <circle cx="17.6" cy="18.8" r="1.55" fill="#1c2230"/><circle cx="26.4" cy="18.8" r="1.55" fill="#1c2230"/>
+    <circle class="eye" cx="17.6" cy="18.8" r="1.55" fill="#1c2230"/><circle class="eye" cx="26.4" cy="18.8" r="1.55" fill="#1c2230"/>
     <circle cx="18.1" cy="18.2" r=".5" fill="#fff"/><circle cx="26.9" cy="18.2" r=".5" fill="#fff"/>
     <ellipse cx="15" cy="22.5" rx="2.2" ry="1.3" fill="#f28b82" opacity=".45"/><ellipse cx="29" cy="22.5" rx="2.2" ry="1.3" fill="#f28b82" opacity=".45"/>
     <path d="M19.8 23.6q2.2 1.8 4.4 0" fill="none" stroke="#7a3e2a" stroke-width="1.2" stroke-linecap="round"/>
@@ -219,7 +224,7 @@ for (const [room, ids] of Object.entries(byRoom)) {
   });
 }
 for (const [id, cfg] of Object.entries(STAFF)) {
-  const c = document.createElement("div"); c.className = "char";
+  const c = document.createElement("div"); c.className = "char"; c.style.setProperty("--d", (-Math.random() * 4).toFixed(2) + "s");
   c.innerHTML = `<div class="bubble"></div>${avatar(cfg)}<div class="tag"><b>${cfg[0]}</b><span class="st">대기</span></div>`;
   floor.appendChild(c); chars[id] = {el:c, x:desks[id].x, y:desks[id].y};
   place(id, desks[id].x, desks[id].y, true);
@@ -270,18 +275,19 @@ async function director() {
 }
 // 쉬는 직원 (연출)
 setInterval(() => {
-  if (!data) return;
   for (const id of Object.keys(STAFF)) {
-    if (id === "boss" || busy.has(id) || data.current.agent === id || Math.random() > 0.25) continue;
-    if (Math.random() < 0.5) { const [, x, y, w, h] = ROOMS.lounge; place(id, x + 4 + Math.random() * (w - 8), y + 14 + Math.random() * (h - 18)); }
+    if (id === "boss" || busy.has(id) || data?.current.agent === id || Math.random() > 0.45) continue;
+    if (Math.random() < 0.6) { const [, x, y, w, h] = ROOMS.lounge; place(id, x + 4 + Math.random() * (w - 8), y + 14 + Math.random() * (h - 18)); }
     else place(id, desks[id].x, desks[id].y);
   }
-}, 4000);
+}, 3000);
 
 async function tick() {
   let d;
   try { d = await (await fetch("/api", {cache:"no-store"})).json(); }
-  catch (e) { boss.textContent = "서버에 연결되지 않습니다. dashboard.py 창이 켜져 있는지 확인하세요."; return; }
+  catch (e) { boss.textContent = location.protocol === "file:"
+      ? "파일을 직접 열었습니다. 브라우저 주소창에 http://127.0.0.1:8790 을 입력해서 여세요."
+      : "서버에 연결되지 않습니다. 작업 표시줄의 '연구소 사무실 화면 서버' 창이 켜져 있는지 확인하세요."; return; }
   data = d; events = buildEvents(d);
   const live = d.loop === "running";
   loop.className = "live" + (live ? " on" : "");
