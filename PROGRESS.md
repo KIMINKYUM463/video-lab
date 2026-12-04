@@ -20,6 +20,7 @@ Python 3.13 · ffmpeg 9.0.2 · Node 24 · git 2.56 · gh 없음 · Claude Code C
 기존 시스템: explainer(Remotion), shopping-shorts 엔진(venv에 torch·librosa), studio(웹 UI).
 
 ## 최근 기록
+- 2026-12-04 T0023(in_progress): 운영 채널 최상위 영상 qc 3/4(전부 PASS-WITH-ISSUES): 컷 경계 오디오 하드컷·디지털 무음 게이트 공통, 과일장수 -25.2 LUFS, 롱폼 TP +1.2 클리핑·'재미나이' 오표기. 윙스스쿨 NMdI0vUGIXc 남음. quality-control/<ID>/report.md
 - 2026-12-04 T0022(needs_review): 운영 채널 46편 전면 컷 발화도중 비율 이미 0.59~0.95 → CT-001 적용 보류. T1 455~565s A/B(experiments/ct001) qc PASS-WITH-ISSUES: whisper 단어 시작 0.14~0.30s 이름 → 새 컷 무음 안(T0045). vlab VFR 프레임 복제 버그 수정(T0046). research/findings/2026-12-04_T0022_ct001-own-channels.md
 - 2026-12-04 T0017 5/5 채널 측정 완료(신사임당·삼프로 추가): compare5 표, 자막유형 대사3/질문1/자막없음1, needs_review
 - 2026-12-04 연구소 구축. wingsfarm-e20 기준선 측정 → research/findings/2026-12-04_wingsfarm-e20_baseline.md. 측정 도구 오류 4건 발견·수정.
