@@ -137,7 +137,7 @@
     <section><h3>GitHub 기록</h3><ul id="commits"></ul></section>
   </aside>
 </main>
-<footer>말풍선 내용, 담당, 시간은 과제 기록과 실행 로그, GitHub 에서 가져옵니다. 걸어 다니는 경로와 쉬는 직원의 움직임은 연출입니다. 10초마다 갱신. <span id="stamp"></span></footer>
+<footer>캐릭터는 실제 기록이 있을 때만 움직입니다: 총괄의 과제 지시, 끝낸 과제 보고. 일이 없는 직원은 자리에 있습니다. 10초마다 갱신. <span id="stamp"></span></footer>
 <script>
 // id: [역할, 방, 옷색, 머리모양, 머리색, 피부, 소품]
 const STAFF = {
@@ -273,14 +273,6 @@ async function play(e) {
 async function director() {
   for (let i = 0; ; i++) { if (events.length) await play(events[i % events.length]); await wait(1500); }
 }
-// 쉬는 직원 (연출)
-setInterval(() => {
-  for (const id of Object.keys(STAFF)) {
-    if (id === "boss" || busy.has(id) || data?.current.agent === id || Math.random() > 0.45) continue;
-    if (Math.random() < 0.6) { const [, x, y, w, h] = ROOMS.lounge; place(id, x + 4 + Math.random() * (w - 8), y + 14 + Math.random() * (h - 18)); }
-    else place(id, desks[id].x, desks[id].y);
-  }
-}, 3000);
 
 async function tick() {
   let d;
