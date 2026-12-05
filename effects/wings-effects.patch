@@ -1,0 +1,163 @@
+diff --git a/editor/src/wings/Wings.tsx b/editor/src/wings/Wings.tsx
+index 7f4fe6d..d091027 100644
+--- a/editor/src/wings/Wings.tsx
++++ b/editor/src/wings/Wings.tsx
+@@ -148,12 +148,12 @@ const FaceLayer: React.FC<{p: WProps}> = ({p}) => {
+ };
+ 
+ // ───────── 로고 (좌측 상단) ─────────
+-const Logo: React.FC<{dark?: boolean}> = () => (
++const Logo: React.FC<{tail?: string}> = ({tail = '스쿨'}) => (
+   <div style={{position: 'absolute', left: 34, top: 28, display: 'flex', alignItems: 'center', gap: 12, padding: '8px 22px 8px 12px',
+     borderRadius: 48, background: 'rgba(8,18,40,.72)', boxShadow: '0 6px 18px rgba(0,0,0,.35)', border: '2px solid rgba(255,255,255,.12)'}}>
+     <Img src={staticFile('emblem.png')} style={{height: 52}} />
+     <div style={{fontFamily: F, fontWeight: 900, fontSize: 34, color: '#fff', letterSpacing: -0.5}}>
+-      AI<span style={{color: YEL}}>윙스</span>스쿨
++      AI<span style={{color: YEL}}>윙스</span>{tail}
+     </div>
+   </div>
+ );
+@@ -659,13 +659,120 @@ const Emoji: React.FC<{e: Ev}> = ({e}) => {
+   );
+ };
+ 
++// ───────── lab T0050 (C 버전): 제이린식 VJ-01 종이 캔버스 · VJ-04 다시 그린 표 · VJ-07 로고 범퍼 · VJ-11 거대 키워드 ─────────
++const PAPER = '#F5F0E6';
++const INK = '#1d2433';
++const GREEN = '#1FA463';
++// 오프화이트 종이 질감 (점 무늬 두 겹)
++const paperBg: React.CSSProperties = {
++  backgroundColor: PAPER,
++  backgroundImage: 'radial-gradient(rgba(120,100,70,.07) 1px, transparent 1.2px), radial-gradient(rgba(120,100,70,.05) 1px, transparent 1.2px)',
++  backgroundSize: '7px 7px, 11px 11px', backgroundPosition: '0 0, 3px 5px',
++};
++const marker = (k: number, color = 'rgba(31,164,99,.35)'): React.CSSProperties => ({
++  backgroundImage: `linear-gradient(${color}, ${color})`, backgroundRepeat: 'no-repeat', backgroundSize: `${k * 100}% 42%`, backgroundPosition: '0 88%',
++});
++
++// VJ-01: 질문 카드 = 흐린 배경 위 종이 카드 (A 에는 question 컴포넌트가 없어 음성만 나왔음)
++const Question: React.FC<{e: Ev}> = ({e}) => {
++  const {t, p} = useInOut(e.t0, e.t1, 0.3, 0.25);
++  const hl = interpolate(t, [e.t0 + 0.35, e.t0 + 0.35 + Math.min(1.2, (e.voice ?? 2) * 0.5)], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: easeOut});
++  return (
++    <AbsoluteFill style={{opacity: p}}>
++      <AbsoluteFill style={{backdropFilter: 'blur(18px) brightness(.55)'} as React.CSSProperties} />
++      <AbsoluteFill style={{justifyContent: 'center', alignItems: 'center'}}>
++        <div style={{...paperBg, width: 1340, padding: '56px 80px 64px', borderRadius: 10, fontFamily: F, boxSizing: 'border-box',
++          boxShadow: '0 30px 70px rgba(0,0,0,.45), 0 2px 0 rgba(0,0,0,.05)', transform: `translateY(${(1 - p) * 30}px) rotate(${-0.6 * p}deg)`}}>
++          <div style={{display: 'flex', alignItems: 'center', gap: 18, marginBottom: 26}}>
++            <div style={{fontWeight: 900, fontSize: 54, color: '#fff', background: GREEN, borderRadius: 14, padding: '2px 22px 6px'}}>Q{e.n}</div>
++            {e.part ? <div style={{fontWeight: 700, fontSize: 34, color: '#7a6f5e'}}>{e.part}</div> : null}
++          </div>
++          <div style={{fontWeight: 900, fontSize: 68, color: INK, letterSpacing: -1.5, lineHeight: 1.3, wordBreak: 'keep-all'}}>
++            <span style={marker(hl)}>{e.text}</span>
++          </div>
++        </div>
++      </AbsoluteFill>
++    </AbsoluteFill>
++  );
++};
++
++// VJ-04: 다시 그린 데이터 표 (종이 카드, 오른쪽 — 사람은 SPLIT 으로 왼쪽)
++const Table: React.FC<{e: Ev}> = ({e}) => {
++  const {t, p} = useInOut(e.t0, e.t1, 0.4, 0.3);
++  const rows: {cells: string[]; t: number; hi?: boolean}[] = e.rows ?? [];
++  return (
++    <div style={{position: 'absolute', right: 80, top: 170, width: 800, opacity: p, transform: `translateY(${(1 - p) * 40}px) rotate(${1 - p}deg)`}}>
++      <div style={{...paperBg, borderRadius: 10, padding: '34px 40px 40px', fontFamily: F, boxShadow: '0 26px 60px rgba(0,0,0,.45)'}}>
++        <div style={{fontWeight: 900, fontSize: 50, color: INK, letterSpacing: -1.2, marginBottom: 22}}>
++          <span style={marker(interpolate(t, [e.t0 + 0.2, e.t0 + 0.7], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'}), 'rgba(255,212,0,.55)')}>{e.title}</span>
++        </div>
++        <div style={{display: 'grid', gridTemplateColumns: (e.cols ?? []).map(() => '1fr').join(' '), borderTop: `3px solid ${INK}`}}>
++          {(e.cols ?? []).map((c: string, i: number) => (
++            <div key={`h${i}`} style={{fontWeight: 700, fontSize: 30, color: '#7a6f5e', padding: '12px 14px', borderBottom: `2px solid ${INK}`}}>{c}</div>
++          ))}
++          {rows.map((r, j) => {
++            if (t < r.t - 0.02) return r.cells.map((_, i) => <div key={`${j}-${i}`} />);
++            const q = interpolate(t, [r.t, r.t + 0.3], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: easeOut});
++            const h = r.hi ? interpolate(t, [r.t + 0.25, r.t + 0.65], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'}) : 0;
++            return r.cells.map((c, i) => (
++              <div key={`${j}-${i}`} style={{fontWeight: i ? 900 : 700, fontSize: i ? 46 : 38, color: r.hi && i ? '#0d6b3d' : INK, padding: '18px 14px',
++                borderBottom: '1.5px dashed rgba(29,36,51,.3)', opacity: q, transform: `translateX(${(1 - q) * 20}px)`, letterSpacing: -1,
++                background: i ? `linear-gradient(rgba(31,164,99,.22), rgba(31,164,99,.22)) no-repeat 0 0 / ${h * 100}% 100%` : undefined}}>{c}</div>
++            ));
++          })}
++        </div>
++        {e.foot && t >= e.foot.t ? (
++          <div style={{marginTop: 22, fontWeight: 900, fontSize: 44, color: '#fff', background: INK, borderRadius: 12, padding: '10px 22px', display: 'inline-block',
++            opacity: interpolate(t, [e.foot.t, e.foot.t + 0.25], [0, 1], {extrapolateRight: 'clamp'})}}>{e.foot.text}</div>
++        ) : null}
++      </div>
++    </div>
++  );
++};
++
++// VJ-07: 로고 범퍼 (종이 위 엠블럼 + 채널명) — 끝날 때 아래 장면으로 걷힘
++const Bumper: React.FC<{e: Ev}> = ({e}) => {
++  const {t} = useInOut(e.t0, e.t1);
++  const q = spring({frame: Math.max(0, (t - e.t0) * 30), fps: 30, config: {damping: 14, stiffness: 170}});
++  const out = interpolate(t, [e.t1 - 0.25, e.t1], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: easeIO});
++  const name: string = e.name ?? 'AI윙스랩';
++  return (
++    <AbsoluteFill style={{...paperBg, justifyContent: 'center', alignItems: 'center', clipPath: `inset(0 0 ${out * 100}% 0)`}}>
++      <div style={{display: 'flex', alignItems: 'center', gap: 28, transform: `scale(${0.85 + 0.15 * q})`, opacity: Math.min(1, q * 1.4)}}>
++        <Img src={staticFile('emblem.png')} style={{height: 150}} />
++        <div style={{fontFamily: F, fontWeight: 900, fontSize: 120, color: INK, letterSpacing: -3}}>
++          {name.slice(0, 2)}<span style={{color: ORG}}>{name.slice(2, 4)}</span>{name.slice(4)}
++        </div>
++      </div>
++    </AbsoluteFill>
++  );
++};
++
++// VJ-11: 거대 키워드 타이포 (기울인 입체 글씨, 화면 폭 절반 이상)
++const BigType: React.FC<{e: Ev}> = ({e}) => {
++  const {t, p} = useInOut(e.t0, e.t1, 0.2, 0.25);
++  const q = spring({frame: Math.max(0, (t - e.t0) * 30), fps: 30, config: {damping: 12, stiffness: 190}});
++  const depth = Array.from({length: 12}, (_, i) => `${i + 1}px ${i + 1}px 0 #B34700`).join(',');
++  return (
++    <div style={{position: 'absolute', left: 0, right: 0, top: e.top ?? 560, textAlign: 'center', opacity: p, fontFamily: F}}>
++      {e.sub ? <div style={{display: 'inline-block', fontWeight: 800, fontSize: 44, color: '#fff', background: INK, padding: '6px 24px', borderRadius: 10,
++        transform: 'rotate(-4deg)', marginBottom: 6}}>{e.sub}</div> : null}
++      <div style={{fontWeight: 900, fontSize: 200, color: YEL, letterSpacing: -6, lineHeight: 1, whiteSpace: 'nowrap',
++        transform: `scale(${0.6 + 0.4 * q}) rotate(-5deg) skewX(-8deg)`, textShadow: `${depth}, 0 28px 50px rgba(0,0,0,.55)`, WebkitTextStroke: `3px ${INK}`}}>
++        {e.text}
++      </div>
++    </div>
++  );
++};
++
+ const EVENT: Record<string, React.FC<{e: Ev; cams: Cam[]}>> = {
+   panel: Panel, counter: Counter, proof: Proof, title: Title, chips: Chips, stamp: Stamp, nametag: NameTag, box: BoxHL, step: Step,
+   chapter: Chapter, badge: Badge, compare: Compare, flow: Flow, gift: Gift, cta: Cta, subscribe: Subscribe, flash: Flash, emoji: Emoji,
++  question: Question, table: Table, bumper: Bumper, bigtype: BigType,
+ };
+ 
+ // 장면 위에 그리는 순서: B롤 → (얼굴) → 박스 → 패널류 → 자막 → 로고 → 장 카드·플래시
+-const ORDER = ['box', 'panel', 'compare', 'flow', 'gift', 'cta', 'counter', 'proof', 'chips', 'title', 'step', 'badge', 'nametag', 'stamp', 'emoji', 'subscribe'];
++const ORDER = ['box', 'panel', 'compare', 'flow', 'table', 'gift', 'cta', 'counter', 'proof', 'bigtype', 'chips', 'title', 'step', 'badge', 'nametag', 'stamp', 'emoji', 'subscribe', 'question'];
+ 
+ export const Wings: React.FC<WProps> = (p) => {
+   useFonts();
+@@ -674,9 +781,10 @@ export const Wings: React.FC<WProps> = (p) => {
+   const t = f / fps;
+   const live = (e: Ev) => t >= e.t0 - 0.05 && t <= e.t1 + 0.05;
+   const brolls = p.events.filter((e) => e.type === 'broll');
+-  const evs = p.events.filter((e) => e.type !== 'broll' && e.type !== 'chapter' && e.type !== 'flash' && live(e))
++  const isTop = (e: Ev) => e.type === 'chapter' || e.type === 'flash' || e.type === 'bumper';
++  const evs = p.events.filter((e) => e.type !== 'broll' && !isTop(e) && live(e))
+     .sort((a, b) => ORDER.indexOf(a.type) - ORDER.indexOf(b.type));
+-  const top = p.events.filter((e) => (e.type === 'chapter' || e.type === 'flash') && live(e));
++  const top = p.events.filter((e) => isTop(e) && live(e));
+   const inBroll = brolls.some((e) => t >= e.t0 && t < e.t1);
+   return (
+     <AbsoluteFill style={{background: '#000', fontFamily: F}}>
+@@ -693,7 +801,7 @@ export const Wings: React.FC<WProps> = (p) => {
+         return C ? <C key={`${e.type}${e.t0}${i}`} e={e} cams={p.cams} /> : null;
+       })}
+       <Subs p={p} />
+-      <Logo />
++      <Logo tail={(p as any).logoTail} />
+       {top.map((e, i) => {
+         const C = EVENT[e.type];
+         return <C key={`t${i}`} e={e} cams={p.cams} />;
