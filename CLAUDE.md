@@ -64,6 +64,10 @@ AI윙스랩과 AI롱폼연구소는 **같은 편집 방식**으로 만든다 (�
 - 검증 결과(research/findings/2026-12-04_gemini-accuracy.md): 자막 **문구**·내용·구성은 잘 읽지만 **시각·스타일은 자주 틀린다**. 수치는 vlab/subs 측정값만 쓴다.
 - 같은 영상을 반복 호출하지 않는다 (lab-work/<ID>/gemini.json 있으면 재사용).
 
+## 기본 운영 = 매일 저비용 분석 (사용자 결정 2026-12-05, 크레딧 절약)
+`python automation/daily.py`: 받기·측정은 PC, 화면 설명은 Gemini 2분, Claude(Opus)는 하루 1번 읽기만(실측 1편 $0.11, 상한 $1). 결과 research/daily/, 대기열 automation/queue.txt.
+`lab.py run`(비싼 연구 루프)은 사용자가 직접 켜라고 할 때만 쓴다.
+
 ## 유튜브 차단 풀기 (매 실행 시작 때 확인)
 automation/state/YT_BLOCKED 파일의 시각에서 6시간이 지났으면: 그 파일을 지우고, blocked_reason 에 "YouTube"/"봇"/"YT_BLOCKED" 가 들어간 과제를
 `python automation/lab.py task-set <ID> status=todo blocked_reason=""` 로 되돌린다. 다운로드는 한 번에 최대 3편(scripts/measure_refs.sh).
