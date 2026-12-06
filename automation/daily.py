@@ -15,6 +15,7 @@ WORK = LAB.parent / "lab-work"
 REFS = WORK / "refs"
 QUEUE = LAB / "automation" / "queue.txt"
 MAX_USD = "1"
+PENDING = lab.STATE / "pending_summary.txt"
 
 
 class Stop(Exception):
@@ -104,10 +105,18 @@ def ask_claude(digest, model="opus"):
     return d["result"], d["total_cost_usd"]
 
 
-def daily(n):
+def digest_of(vid):
     import compare
+    title = json.loads((REFS / f"{vid}.info.json").read_text(encoding="utf-8")).get("title", "")
+    g = WORK / vid / "gemini_0.0-120.0.json"
+    seen = json.loads(g.read_text(encoding="utf-8"))["result"] if g.exists() else None
+    return (f"## {vid} {title}\n이미지: {vid}/grid.jpg\n측정: {json.dumps(compare.metrics(vid), ensure_ascii=False)}\n"
+            f"Gemini: {json.dumps(seen, ensure_ascii=False)}")
+
+
+def daily(n):
     lines = QUEUE.read_text(encoding="utf-8").splitlines()
-    done, notes, digest = [], [], []
+    done, notes = [], []
     for line in [l for l in lines if video_id(l)]:
         if len(done) >= n:
             break
@@ -119,20 +128,25 @@ def daily(n):
         except Exception as e:
             notes.append(f"{vid} 건너뜀: {e}"); lines.remove(line); continue
         try:
-            seen = describe(vid)
+            describe(vid)
         except (Exception, SystemExit) as e:  # gemini_video 는 오류 때 sys.exit 한다
-            seen = None; notes.append(f"{vid} Gemini 실패: {str(e)[:150]}")
+            notes.append(f"{vid} Gemini 실패: {str(e)[:150]}")
         done.append(vid); lines.remove(line)
-        title = json.loads((REFS / f"{vid}.info.json").read_text(encoding="utf-8")).get("title", "")
-        digest.append(f"## {vid} {title}\n이미지: {vid}/grid.jpg\n측정: {json.dumps(compare.metrics(vid), ensure_ascii=False)}\n"
-                      f"Gemini: {json.dumps(seen, ensure_ascii=False)}")
     QUEUE.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    # Claude 가 못 읽은 영상(사용 한도 등)은 쌓아 두고 다음 실행 때 함께 읽는다
+    pending = PENDING.read_text(encoding="utf-8").split() if PENDING.exists() else []
+    todo = pending + done
     text, cost = "새로 측정한 영상이 없어 Claude 를 부르지 않았다.", 0
-    if done:
+    if todo:
         try:
-            text, cost = ask_claude("\n\n".join(digest))
+            text, cost = ask_claude("\n\n".join(digest_of(v) for v in todo))
+            PENDING.unlink(missing_ok=True)
+            if pending:
+                notes.append(f"밀린 요약 {len(pending)}편 포함: {', '.join(pending)}")
         except Exception as e:
-            text = f"Claude 요약 실패: {e}\n측정값과 Gemini 설명은 lab-work/<ID>/ 에 남아 있다."
+            lab.STATE.mkdir(parents=True, exist_ok=True)
+            PENDING.write_text(" ".join(todo), encoding="utf-8")
+            text = f"Claude 요약 실패: {e}\n측정·Gemini 결과는 남아 있고, 이 {len(todo)}편은 다음 실행 때 함께 요약한다."
     out = LAB / "research/daily" / f"{dt.date.today()}.md"
     out.parent.mkdir(parents=True, exist_ok=True)
     with open(out, "a", encoding="utf-8") as f:
