@@ -117,35 +117,39 @@ def digest_of(vid):
 def daily(n):
     lines = QUEUE.read_text(encoding="utf-8").splitlines()
     done, notes = [], []
+    tried = 0
     for line in [l for l in lines if video_id(l)]:
-        if len(done) >= n:
+        if tried >= n:  # 실패도 1편으로 센다: 실패가 이어져도 하루 n편 넘게 받지 않는다
             break
+        tried += 1
         vid = video_id(line)
         try:
             measure(vid, 720)
         except Stop as e:
             notes.append(f"중단: {e}"); break
         except Exception as e:
-            notes.append(f"{vid} 건너뜀: {e}"); lines.remove(line); continue
+            notes.append(f"{vid} 건너뜀: {e}"); lab.log("daily.jsonl", {"video": vid, "ok": False, "note": str(e)[:300]})
+            lines.remove(line); QUEUE.write_text("\n".join(lines) + "\n", encoding="utf-8"); continue
         try:
             describe(vid)
         except (Exception, SystemExit) as e:  # gemini_video 는 오류 때 sys.exit 한다
             notes.append(f"{vid} Gemini 실패: {str(e)[:150]}")
         done.append(vid); lines.remove(line)
+        QUEUE.write_text("\n".join(lines) + "\n", encoding="utf-8")  # 중간에 끊겨도 같은 영상을 다시 받지 않게
+        lab.STATE.mkdir(parents=True, exist_ok=True)
+        PENDING.write_text(" ".join((PENDING.read_text(encoding="utf-8").split() if PENDING.exists() else []) + [vid]), encoding="utf-8")
     QUEUE.write_text("\n".join(lines) + "\n", encoding="utf-8")
     # Claude 가 못 읽은 영상(사용 한도 등)은 쌓아 두고 다음 실행 때 함께 읽는다
-    pending = PENDING.read_text(encoding="utf-8").split() if PENDING.exists() else []
-    todo = pending + done
+    todo = list(dict.fromkeys(PENDING.read_text(encoding="utf-8").split())) if PENDING.exists() else []  # 오늘 것 포함
+    old = [v for v in todo if v not in done]
     text, cost = "새로 측정한 영상이 없어 Claude 를 부르지 않았다.", 0
     if todo:
         try:
             text, cost = ask_claude("\n\n".join(digest_of(v) for v in todo))
             PENDING.unlink(missing_ok=True)
-            if pending:
-                notes.append(f"밀린 요약 {len(pending)}편 포함: {', '.join(pending)}")
+            if old:
+                notes.append(f"밀린 요약 {len(old)}편 포함: {', '.join(old)}")
         except Exception as e:
-            lab.STATE.mkdir(parents=True, exist_ok=True)
-            PENDING.write_text(" ".join(todo), encoding="utf-8")
             text = f"Claude 요약 실패: {e}\n측정·Gemini 결과는 남아 있고, 이 {len(todo)}편은 다음 실행 때 함께 요약한다."
     out = LAB / "research/daily" / f"{dt.date.today()}.md"
     out.parent.mkdir(parents=True, exist_ok=True)

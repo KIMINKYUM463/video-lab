@@ -2,7 +2,8 @@
 # 해제: Unregister-ScheduledTask -TaskName "VideoLabResearch" -Confirm:$false
 $lab = Split-Path $PSScriptRoot -Parent
 $py = (Get-Command python).Source
-$action = New-ScheduledTaskAction -Execute $py -Argument "automation/daily.py" -WorkingDirectory $lab
+# 창을 숨긴다: 새벽에 뜬 검은 창을 닫으면 분석이 끊긴다 (2026-12-07 05:00 실행이 그렇게 끊김)
+$action = New-ScheduledTaskAction -Execute "powershell.exe" -Argument "-NoProfile -WindowStyle Hidden -Command `"python automation/daily.py *> logs/daily_last.txt`"" -WorkingDirectory $lab
 $trigger = New-ScheduledTaskTrigger -Daily -At 05:00
 $set = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Hours 6)
 Register-ScheduledTask -TaskName "VideoLabResearch" -Action $action -Trigger $trigger -Settings $set -Force -Description "AI 영상 편집 연구소 매일 저비용 분석" | Out-Null

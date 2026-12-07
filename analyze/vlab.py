@@ -208,11 +208,17 @@ def audio(video):
             abrupt.append({"t": t(k), "kind": "abrupt_start", "from_db": round(float(db[k - 1]), 1), "to_db": round(float(db[k]), 1)})
     # 효과음/타격 후보: spectral flux 피크
     nfft = 1024
-    frames_ = len(x) // hop - 2
-    idx = np.arange(nfft)[None, :] + (np.arange(frames_) * hop)[:, None]
-    idx = idx[idx[:, -1] < len(x)]
-    spec = np.abs(np.fft.rfft(x[idx] * np.hanning(nfft), axis=1))
-    flux = np.maximum(np.diff(np.log1p(spec), axis=0), 0).sum(1)
+    # 2만 창씩 나눠 계산: 한 번에 하면 1시간 영상에서 약 5GB 를 써서 측정이 죽었다 (2026-12-06 매일 분석)
+    win = np.lib.stride_tricks.sliding_window_view(x, nfft)[::hop]
+    han = np.hanning(nfft).astype(np.float32)
+    parts, prev = [], None
+    for i in range(0, len(win), 20000):
+        s = np.log1p(np.abs(np.fft.rfft(win[i:i + 20000] * han, axis=1)))
+        if prev is not None:
+            s = np.vstack([prev, s])
+        parts.append(np.maximum(np.diff(s, axis=0), 0).sum(1))
+        prev = s[-1:]
+    flux = np.concatenate(parts)
     fmed, fmad = np.median(flux), np.median(np.abs(flux - np.median(flux))) + 1e-9
     onsets = [{"t": t(k + 1), "strength": round(float((flux[k] - fmed) / fmad), 1)}
               for k in range(1, len(flux) - 1)
