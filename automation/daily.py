@@ -12,7 +12,8 @@ import lab
 
 LAB = lab.LAB
 WORK = LAB.parent / "lab-work"
-REFS = WORK / "refs"
+# 원본 영상은 여유가 큰 D: 에 받는다 (C: 는 92% 참, 2026-12-09). D: 가 없는 PC 는 lab-work/refs
+REFS = Path("D:/video-lab-work/refs") if Path("D:/video-lab-work").exists() else WORK / "refs"
 QUEUE = LAB / "automation" / "queue.txt"
 MAX_USD = "1"
 PENDING = lab.STATE / "pending_summary.txt"
@@ -31,8 +32,11 @@ def measure(vid, height=1080):
     blocked = lab.STATE / "YT_BLOCKED"
     if blocked.exists() and time.time() - blocked.stat().st_mtime < 6 * 3600:
         raise Stop("유튜브 차단 후 6시간이 안 지남")
-    if shutil.disk_usage(LAB).free / 1e9 < 15:
-        raise Stop("디스크 여유 15GB 미만")
+    # 원본(수백 MB)은 REFS 드라이브, 측정 결과(수 MB)는 C: — 각각 최소 여유만 지킨다 (C: 가 꽉 차면 Windows 가 멈춘다)
+    if shutil.disk_usage(REFS.anchor if REFS.exists() else LAB).free / 1e9 < 10:
+        raise Stop(f"{REFS.anchor} 여유 10GB 미만")
+    if shutil.disk_usage(LAB).free / 1e9 < 5:
+        raise Stop("C: 여유 5GB 미만")
     REFS.mkdir(parents=True, exist_ok=True)
     mp4 = REFS / f"{vid}.mp4"
     r = subprocess.run([sys.executable, "-m", "yt_dlp", "-q", "--no-progress", "--sleep-requests", "2",
