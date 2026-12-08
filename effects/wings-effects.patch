@@ -1,8 +1,17 @@
 diff --git a/editor/src/wings/Wings.tsx b/editor/src/wings/Wings.tsx
-index 7f4fe6d..32f9d54 100644
+index 7f4fe6d..f538407 100644
 --- a/editor/src/wings/Wings.tsx
 +++ b/editor/src/wings/Wings.tsx
-@@ -8,7 +8,7 @@ import {
+@@ -1,14 +1,14 @@
+ // AI윙스스쿨 인터뷰 편집 (1920×1080·30fps)
+ // 구간마다 편집법이 다름: hook / intro / body / outro (props.style)
+-import React, {useEffect, useState} from 'react';
++import React, {useEffect, useMemo, useState} from 'react';
+ import {
+-  AbsoluteFill, Easing, Img, OffthreadVideo, Sequence, continueRender, delayRender, interpolate, spring, staticFile,
++  AbsoluteFill, Easing, Freeze, Img, OffthreadVideo, Sequence, continueRender, delayRender, interpolate, spring, staticFile,
+   useCurrentFrame, useVideoConfig,
+ } from 'remotion';
  
  export type Clip = {src: string; srcStart: number; start: number; dur: number; face?: string; faceMask?: string};
  export type Cam = {t: number; s: number; x: number; y: number; d: number};
@@ -26,39 +35,43 @@ index 7f4fe6d..32f9d54 100644
      </div>
    </div>
  );
-@@ -166,13 +166,17 @@ const Subs: React.FC<{p: WProps}> = ({p}) => {
+@@ -166,13 +166,20 @@ const Subs: React.FC<{p: WProps}> = ({p}) => {
    const s = p.subs.find((x) => t >= x.t0 && t < x.t1);
    if (!s) return null;
    const k = (t - s.t0) * fps; // 등장 후 프레임
 +  // 말하는 사람별 색: 진행자(host) 자막은 노랑, 강조어는 흰색 (daily 2026-12-05)
 +  const host = s.who === 'host';
-+  const fg = host ? YEL : '#fff';
-+  const hc = host ? '#fff' : YEL;
++  // VJ-12: 종이 화면(canvas) 위에서는 검은 글씨·테두리 없음, 인물 위에서는 흰 글씨+테두리
++  const paper = p.events.some((e) => e.type === 'canvas' && t >= e.t0 + 0.15 && t < e.t1 - 0.15);
++  const fg = paper ? INK : host ? YEL : '#fff';
++  const hc = paper ? '#0d6b3d' : host ? '#fff' : YEL;
++  const ts = (o: string) => (paper ? 'none' : o);
    if (p.style === 'hook') {
      const sc = interpolate(k, [0, 4], [1.18, 1], {extrapolateRight: 'clamp', easing: easeOut});
      return (
        <div style={{position: 'absolute', left: 0, right: 0, bottom: 120, textAlign: 'center'}}>
 -        <span style={{display: 'inline-block', transform: `scale(${sc})`, fontFamily: F, fontWeight: 900, fontSize: 84, color: '#fff',
-+        <span style={{display: 'inline-block', transform: `scale(${sc})`, fontFamily: F, fontWeight: 900, fontSize: 84, color: fg,
-           textShadow: outline(7) + ',0 10px 30px rgba(0,0,0,.6)', letterSpacing: -1.5, lineHeight: 1.2}}>
+-          textShadow: outline(7) + ',0 10px 30px rgba(0,0,0,.6)', letterSpacing: -1.5, lineHeight: 1.2}}>
 -          <Hi text={s.text} hi={s.hi} color={YEL} />
++        <span style={{display: 'inline-block', transform: `scale(${sc})`, fontFamily: F, fontWeight: 900, fontSize: 84, color: fg,
++          textShadow: ts(outline(7) + ',0 10px 30px rgba(0,0,0,.6)'), letterSpacing: -1.5, lineHeight: 1.2}}>
 +          <Hi text={s.text} hi={s.hi} color={hc} />
          </span>
        </div>
      );
-@@ -180,9 +184,9 @@ const Subs: React.FC<{p: WProps}> = ({p}) => {
+@@ -180,9 +187,9 @@ const Subs: React.FC<{p: WProps}> = ({p}) => {
    if (p.style === 'intro') {
      return (
        <div style={{position: 'absolute', left: 0, right: 0, bottom: 74, textAlign: 'center'}}>
 -        <span style={{fontFamily: F, fontWeight: 800, fontSize: 62, color: '#fff', textShadow: outline(5) + ',0 6px 18px rgba(0,0,0,.5)',
-+        <span style={{fontFamily: F, fontWeight: 800, fontSize: 62, color: fg, textShadow: outline(5) + ',0 6px 18px rgba(0,0,0,.5)',
++        <span style={{fontFamily: F, fontWeight: 800, fontSize: 62, color: fg, textShadow: ts(outline(5) + ',0 6px 18px rgba(0,0,0,.5)'),
            letterSpacing: -1}}>
 -          <Hi text={s.text} hi={s.hi} color={YEL} />
 +          <Hi text={s.text} hi={s.hi} color={hc} />
          </span>
        </div>
      );
-@@ -190,7 +194,7 @@ const Subs: React.FC<{p: WProps}> = ({p}) => {
+@@ -190,7 +197,7 @@ const Subs: React.FC<{p: WProps}> = ({p}) => {
    if (p.style === 'body') {
      return (
        <div style={{position: 'absolute', left: 0, right: 0, bottom: 56, textAlign: 'center'}}>
@@ -67,19 +80,19 @@ index 7f4fe6d..32f9d54 100644
            padding: '12px 30px 14px', borderRadius: 18, boxShadow: '0 8px 26px rgba(0,0,0,.28)', letterSpacing: -1,
            borderBottom: `6px solid ${BLUE}`}}>
            <Hi text={s.text} hi={s.hi} color={BLUE} />
-@@ -203,9 +207,9 @@ const Subs: React.FC<{p: WProps}> = ({p}) => {
+@@ -203,9 +210,9 @@ const Subs: React.FC<{p: WProps}> = ({p}) => {
    return (
      <div style={{position: 'absolute', left: 120, bottom: 86, display: 'flex', alignItems: 'stretch', transform: `translateX(${x}px)`}}>
        <div style={{width: 10, background: YEL, borderRadius: 6, marginRight: 22}} />
 -      <span style={{fontFamily: F, fontWeight: 700, fontSize: 56, color: '#fff', textShadow: outline(4) + ',0 6px 20px rgba(0,0,0,.6)',
-+      <span style={{fontFamily: F, fontWeight: 700, fontSize: 56, color: fg, textShadow: outline(4) + ',0 6px 20px rgba(0,0,0,.6)',
++      <span style={{fontFamily: F, fontWeight: 700, fontSize: 56, color: fg, textShadow: ts(outline(4) + ',0 6px 20px rgba(0,0,0,.6)'),
          letterSpacing: -1, lineHeight: 1.25}}>
 -        <Hi text={s.text} hi={s.hi} color={YEL} />
 +        <Hi text={s.text} hi={s.hi} color={hc} />
        </span>
      </div>
    );
-@@ -659,13 +663,227 @@ const Emoji: React.FC<{e: Ev}> = ({e}) => {
+@@ -659,28 +666,312 @@ const Emoji: React.FC<{e: Ev}> = ({e}) => {
    );
  };
  
@@ -295,20 +308,79 @@ index 7f4fe6d..32f9d54 100644
 +  );
 +};
 +
++// ───────── lab batch2: VJ-01 종이 캔버스 · VJ-10 형광펜 · VJ-09 로고 팝업 · VN-03 컷 전환(xfade) ─────────
++// 형광펜: 왼쪽→오른쪽으로 칠해짐 (글자가 비치게 multiply)
++const Sweep: React.FC<{t: number; t0: number; d?: number; x: number; y: number; w: number; h: number; o?: number}> = ({t, t0, d, x, y, w, h, o = 1}) => {
++  const k = interpolate(t, [t0, t0 + (d ?? 0.6)], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: easeOut});
++  return <div style={{position: 'absolute', left: x - 6, top: y + h * 0.12, width: (w + 12) * k, height: h * 0.88, borderRadius: 4,
++    background: 'rgba(46,204,113,.45)', mixBlendMode: 'multiply', opacity: o}} />;
++};
++
++// VJ-01: 캡처·문서 이미지를 종이 배경 위 카드로 (여백+그림자). hl = 이미지 픽셀 좌표 형광펜 [{x,y,w,h,t}]
++const Canvas: React.FC<{e: Ev}> = ({e}) => {
++  const {t, p} = useInOut(e.t0, e.t1, 0.3, 0.25);
++  const k = Math.min(1500 / e.w, (e.title ? 620 : 700) / e.h);
++  return (
++    <AbsoluteFill style={{...paperBg, opacity: p}}>
++      <AbsoluteFill style={{justifyContent: 'center', alignItems: 'center', flexDirection: 'column', paddingBottom: 110, gap: 22, fontFamily: F}}>
++        {e.title ? <div style={{fontWeight: 900, fontSize: 52, color: INK, letterSpacing: -1.2}}>{e.title}</div> : null}
++        <div style={{position: 'relative', padding: 18, background: '#fff', borderRadius: 10,
++          boxShadow: '0 30px 70px rgba(0,0,0,.28), 0 2px 0 rgba(0,0,0,.05)', transform: `translateY(${(1 - p) * 30}px) rotate(${-0.5 * p}deg)`}}>
++          <Img src={staticFile(e.src)} style={{display: 'block', width: e.w * k, height: e.h * k, borderRadius: 4}} />
++          {(e.hl ?? []).map((h: any, i: number) => <Sweep key={i} t={t} t0={h.t} d={h.d} x={18 + h.x * k} y={18 + h.y * k} w={h.w * k} h={h.h * k} />)}
++        </div>
++      </AbsoluteFill>
++    </AbsoluteFill>
++  );
++};
++
++// VJ-10: 화면 녹화 글자 위 형광펜 (x,y,w,h = 원본 px, 카메라 확대·이동을 따라감)
++const Marker: React.FC<{e: Ev; cams: Cam[]}> = ({e, cams}) => {
++  const {t, p} = useInOut(e.t0, e.t1, 0.01, 0.25);
++  const c = camAt(cams, t);
++  const a = toScreen(c, e.x, e.y), b = toScreen(c, e.x + e.w, e.y + e.h);
++  // 투명도는 Sweep 자체에: 부모에 opacity<1 을 주면 multiply 가 영상과 안 섞여 사라지기 시작할 때 색이 튐 (batch2 재검 marker f53)
++  return <AbsoluteFill style={{pointerEvents: 'none'}}><Sweep t={t} t0={e.t0} d={e.d} x={a.X} y={a.Y} w={b.X - a.X} h={b.Y - a.Y} o={p} /></AbsoluteFill>;
++};
++
++// VJ-09: 이름을 말할 때 오른쪽 위 로고 카드 (logo = public 안 파일)
++const Brand: React.FC<{e: Ev}> = ({e}) => {
++  const {t, p} = useInOut(e.t0, e.t1, 0.2, 0.25);
++  const q = spring({frame: Math.max(0, (t - e.t0) * 30), fps: 30, config: {damping: 10, stiffness: 220}});
++  return (
++    <div style={{position: 'absolute', right: 60, top: e.top ?? 140, opacity: p, transform: `scale(${0.6 + 0.4 * q}) rotate(${(1 - q) * -6}deg)`,
++      transformOrigin: 'right top', fontFamily: F, display: 'flex', alignItems: 'center', gap: 16, background: '#fff', borderRadius: 18,
++      padding: '14px 28px 14px 16px', boxShadow: '0 16px 40px rgba(0,0,0,.4)'}}>
++      <Img src={staticFile(e.logo)} style={{height: 72}} />
++      <div style={{fontWeight: 900, fontSize: 46, color: INK, letterSpacing: -1}}>{e.name}</div>
++    </div>
++  );
++};
++
  const EVENT: Record<string, React.FC<{e: Ev; cams: Cam[]}>> = {
    panel: Panel, counter: Counter, proof: Proof, title: Title, chips: Chips, stamp: Stamp, nametag: NameTag, box: BoxHL, step: Step,
    chapter: Chapter, badge: Badge, compare: Compare, flow: Flow, gift: Gift, cta: Cta, subscribe: Subscribe, flash: Flash, emoji: Emoji,
 +  question: Question, table: Table, bumper: Bumper, bigtype: BigType,
 +  checklist: Checklist, stack: Stack, namecard: NameCard, stepbar: StepBar,
++  canvas: Canvas, marker: Marker, brand: Brand,
  };
  
  // 장면 위에 그리는 순서: B롤 → (얼굴) → 박스 → 패널류 → 자막 → 로고 → 장 카드·플래시
 -const ORDER = ['box', 'panel', 'compare', 'flow', 'gift', 'cta', 'counter', 'proof', 'chips', 'title', 'step', 'badge', 'nametag', 'stamp', 'emoji', 'subscribe'];
-+const ORDER = ['box', 'panel', 'compare', 'flow', 'table', 'gift', 'cta', 'counter', 'proof', 'stack', 'checklist', 'bigtype', 'chips', 'title', 'step', 'stepbar', 'badge', 'nametag', 'namecard', 'stamp', 'emoji', 'subscribe', 'question'];
++const ORDER = ['canvas', 'marker', 'box', 'panel', 'compare', 'flow', 'table', 'gift', 'cta', 'counter', 'proof', 'stack', 'checklist', 'bigtype', 'chips', 'title', 'step', 'stepbar', 'badge', 'nametag', 'namecard', 'brand', 'stamp', 'emoji', 'subscribe', 'question'];
  
- export const Wings: React.FC<WProps> = (p) => {
+-export const Wings: React.FC<WProps> = (p) => {
++// 모든 시각(t·t0·t1·tw)을 프레임 격자에 맞춘다: 초 비교(t >= x)와 Math.round(x*fps) 가 같은 프레임을 가리키게 (batch2 QC #A, T0057)
++const TKEYS = new Set(['t', 't0', 't1', 'tw']);
++const snap = (v: any, fps: number): any => Array.isArray(v) ? v.map((x) => snap(x, fps))
++  : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, TKEYS.has(k) && typeof x === 'number' ? Math.round(x * fps) / fps : snap(x, fps)]))
++  : v;
++
++export const Wings: React.FC<WProps> = (raw) => {
    useFonts();
-@@ -674,9 +892,10 @@ export const Wings: React.FC<WProps> = (p) => {
+   const f = useCurrentFrame();
+   const {fps} = useVideoConfig();
++  const p: WProps = useMemo(() => snap(raw, fps), [raw, fps]);
    const t = f / fps;
    const live = (e: Ev) => t >= e.t0 - 0.05 && t <= e.t1 + 0.05;
    const brolls = p.events.filter((e) => e.type === 'broll');
@@ -319,9 +391,26 @@ index 7f4fe6d..32f9d54 100644
 -  const top = p.events.filter((e) => (e.type === 'chapter' || e.type === 'flash') && live(e));
 +  const top = p.events.filter((e) => isTop(e) && live(e));
    const inBroll = brolls.some((e) => t >= e.t0 && t < e.t1);
++  // VN-03: 컷(t0)에서 앞 컷 마지막 프레임이 d초 동안 사라지고(디졸브), 새 컷은 다음 컷(t1)까지 천천히 확대
++  // 시작·끝은 프레임으로 판정: VideoLayer 클립과 같은 Math.round 를 써야 컷 직전 1프레임 튐이 없다 (batch2 QC #1)
++  const fr = (s: number) => Math.round(s * fps);
++  const xf = p.events.find((e) => e.type === 'xfade' && f >= fr(e.t0) && f < fr(e.t1));
++  const zoomOf = (e: Ev, at: number) => 1 + (e.zoom ?? 0.04) * interpolate(at, [e.t0, e.t1], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
++  const prev = xf ? p.events.find((e) => e.type === 'xfade' && Math.abs(e.t1 - xf.t0) < 0.02) : undefined;
++  const fadeO = xf ? interpolate(f - fr(xf.t0), [0, (xf.d ?? 0.2) * fps], [1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'}) : 0;
    return (
      <AbsoluteFill style={{background: '#000', fontFamily: F}}>
-@@ -693,7 +912,7 @@ export const Wings: React.FC<WProps> = (p) => {
+-      <VideoLayer p={p} />
++      <AbsoluteFill style={{transform: `scale(${xf ? zoomOf(xf, t) : 1})`}}><VideoLayer p={p} /></AbsoluteFill>
++      {xf && fadeO > 0 ? (
++        <AbsoluteFill style={{opacity: fadeO, transform: `scale(${prev ? zoomOf(prev, prev.t1) : 1})`}}>
++          <Freeze frame={fr(xf.t0) - 1}><VideoLayer p={p} /></Freeze>
++        </AbsoluteFill>
++      ) : null}
+       {brolls.filter(live).map((e, i) => <Broll key={`b${i}`} e={e} />)}
+       {p.style === 'outro' || p.style === 'intro' ? (
+         <AbsoluteFill style={{background: 'radial-gradient(ellipse at center, rgba(0,0,0,0) 60%, rgba(0,0,0,.35) 100%)'}} />
+@@ -693,7 +984,7 @@ export const Wings: React.FC<WProps> = (p) => {
          return C ? <C key={`${e.type}${e.t0}${i}`} e={e} cams={p.cams} /> : null;
        })}
        <Subs p={p} />

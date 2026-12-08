@@ -57,6 +57,7 @@
 | T0006 | 2 | done | 자막 OCR·위치·크기 측정 도구 | engine-developer | analyze/captions.py(전 프레임, blackhat/tophat 글자 마스크, IoU 교체 검출, 글자색 k-means, Windo | 실사·박스·애니메이션 자막 검증은 신규 과제로 |
 | T0009 | 2 | done | GitHub private 저장소 연결 | release-manager | https://github.com/KIMINKYUM463/video-lab push 완료, 자동 실행이 매 실행 push 중 | 다른 PC에서 clone + scripts/update.ps1 실행 결과 확인 |
 | T0016 | 2 | done | 부업 인터뷰 지정 채널 측정 (돈터치·일터뷰·현장속으로·머니멘터리) | reference-researcher | 일터뷰 iHCmjnJRmIg 측정(vlab+subs+words) 후 index·findings 갱신, 4채널 모두 완료. 공통: 컷 간격 중앙  |  |
+| T0057 | 2 | done | xfade 끝 1프레임 확대 튐 수정 (batch2 QC2) | editor | QC3 독립 재검수 PASS: xfade f221 단일 컷(27.03, 직후 0.35), check_flash 결함 2개 검출·정상 5개 통과, |  |
 | T0011 | 1 | dropped | CT-001 실험: explainer 장면 전환을 문장 도중으로 옮기기 | engine-developer | 사용자 지시(2026-12-04): 윙스팜은 개선 대상 아님. CT-001 실험은 운영 채널 영상으로 재설계(T0022) |  |
 | T0019 | 2 | dropped | 윙스팜 20편 QC 지적사항 실험 (E1 스크롤 저더·E2 흰 화면·E4 정지 장면) | engine-developer | 사용자 지시(2026-12-04): 윙스팜은 개선 대상 아님 |  |
 | T0024 | 2 | dropped | 유튜브 차단 해제 후 실패한 3편 재측정 (B0a5ak9dxaU Zb5vC6OAMCk mtt8jIsIdQg) | reference-researcher | T0026 과 중복 |  |

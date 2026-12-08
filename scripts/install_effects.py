@@ -1,4 +1,4 @@
-"""AI윙스 편집 프로그램에 화면 효과 9개를 넣는다 (사용법: docs/EFFECTS.md). 원본은 Wings.tsx.bak 으로 남긴다.
+"""AI윙스 편집 프로그램에 화면 효과 14개를 넣는다 (사용법: docs/EFFECTS.md). 원본은 Wings.tsx.bak 으로 남긴다.
 
 python scripts/install_effects.py "<ai-wings-interview-edit 폴더>"
 """
@@ -13,9 +13,10 @@ if not wings.exists():
 before = wings.read_bytes()  # 실패하면 이 상태로 되돌린다
 now = before.decode("utf-8")
 bak = wings.with_suffix(".tsx.bak")
-if "checklist: Checklist" in now:
+DONE = "canvas: Canvas"  # 이번 버전(v0.5.0)에만 있는 줄
+if DONE in now:
     sys.exit("이미 설치되어 있습니다.")
-if "bigtype: BigType" in now:  # v0.3.0 효과가 깔린 상태 → 원본(.bak)으로 되돌린 뒤 새 패치를 넣는다
+if "bigtype: BigType" in now:  # v0.3.0·v0.4.0 효과가 깔린 상태 → 원본(.bak)으로 되돌린 뒤 새 패치를 넣는다
     if not bak.exists():
         sys.exit(f"예전 효과가 설치돼 있는데 원본 백업({bak.name})이 없어 올릴 수 없습니다. 편집 Claude 에게 패치를 직접 합치게 하세요.")
     shutil.copy2(bak, wings)
@@ -25,7 +26,7 @@ env = {**os.environ, "GIT_CEILING_DIRECTORIES": str(root.parent)}
 if not bak.exists():
     shutil.copy2(wings, bak)
 r = subprocess.run(["git", "apply", "--ignore-whitespace", str(patch)], cwd=root, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")
-if r.returncode or "checklist: Checklist" not in wings.read_text(encoding="utf-8"):
+if r.returncode or DONE not in wings.read_text(encoding="utf-8"):
     wings.write_bytes(before)
     sys.exit(f"이 프로그램은 버전이 달라 자동으로 넣지 못했습니다 (파일은 원래대로 둠). 편집 Claude 에게 {patch} 를 보고 직접 합치게 하세요.\n{r.stderr[:300]}")
-print("설치 완료: 거대 글씨, 로고 범퍼, 종이 질문 카드, 수익 표, 체크리스트, 카드 쌓기, 이름 카드, 단계 바, 진행자 자막 색")
+print("설치 완료: 거대 글씨, 로고 범퍼, 종이 질문 카드, 수익 표, 체크리스트, 카드 쌓기, 이름 카드, 단계 바, 진행자 자막 색, 종이 캔버스, 형광펜, 배경 따라 자막 색, 로고 팝업, 컷 전환")

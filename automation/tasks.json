@@ -1196,5 +1196,26 @@
   "outputs": [],
   "blocked_reason": "",
   "next": ""
+ },
+ {
+  "id": "T0057",
+  "title": "xfade 끝 1프레임 확대 튐 수정 (batch2 QC2)",
+  "goal": "Wings.tsx xfade 끝 판정 f < Math.round(t1*fps) 가 초 단위인 camAt 카메라 전환과 1프레임 어긋나, xfade 데모 f221 에서 다음 컷 1프레임 전에 4% 확대가 1배로 튄다(차이값 0.54→9.41). 끝 판정을 실제 컷을 만드는 층과 같은 기준으로 맞추거나(props 생성 때 xfade·cams·clips 시각을 프레임 격자 round(t*30)/30 으로 스냅), 끝을 t < xf.t1 (camAt 과 같은 초 기준)으로 한다. 시작 쪽도 cams 컷이면 같은 문제가 생길 수 있으니 함께 맞춘다. patch·설치기 갱신.",
+  "done_when": "xfade.mp4 재렌더 후 f220->221 차이값이 전 영상 수준(<2), f221->222 만 컷으로 남음. xfade_hook f86-f94 튐 없음(check_flash 0건) 유지. quality-control 재검수 PASS",
+  "priority": 2,
+  "agent": "editor",
+  "related": "",
+  "status": "done",
+  "created": "2026-12-08T19:23:56",
+  "started": null,
+  "updated": "2026-12-08T19:39:51",
+  "attempts": 0,
+  "progress": "QC3 독립 재검수 PASS: xfade f221 단일 컷(27.03, 직후 0.35), check_flash 결함 2개 검출·정상 5개 통과, 설치기 새 사본·v0.4.0 업그레이드 = 데모 md5 33c64f6c",
+  "done_steps": [],
+  "outputs": [
+   "quality-control/2026-12-08_batch2_effects_qc3.md"
+  ],
+  "blocked_reason": "",
+  "next": ""
  }
 ]
