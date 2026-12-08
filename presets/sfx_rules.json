@@ -1,0 +1,48 @@
+{
+  "id": "sfx_rules",
+  "status": "가설 (레퍼런스 측정 1편, 음정형 효과음만)",
+  "use": "Wings.tsx 화면 효과(docs/EFFECTS.md) 이벤트에 효과음을 붙일 때. 소리 이름은 AI윙스 편집기 editor/sfx/earshot/ 키트 이름(mix.py 가 earshot/<이름>.wav 로 읽음).",
+  "evidence": "research/findings/2026-12-09_sfx_for_graphics.md — OZ 외주편집본 음정형 효과음 n=11(눈 확인), 시차 n=9 중앙 +44ms(-114~+236), 후킹·서론 5.1/분, 본문 0.06/분. 탐지기 정답 검사: W1 C 렌더 음정형 5/5, 오검출 0. 휙·팝·딸깍은 섞인 오디오로 확인 불가.",
+  "units": {
+    "offset_ms": "효과음 시작 - 화면 효과 t0 (해당 항목은 item t). 음수 = 소리가 먼저",
+    "level_db_vs_voice": "효과음 최대 100ms RMS - 목소리 RMS (dB). mix.py 식으로 v 환산: v = 10^((level + crest - 9)/20) / 0.75, earshot crest ≈ 9dB → v ≈ 1.33*10^(level/20)",
+    "basis": "O=OZ 측정, C=정답 렌더 보정, E=기존 엔진 값(측정 아님), D=설계 판단(근거 없음)"
+  },
+  "global": {
+    "min_gap_s": 0.9,
+    "priority": ["xmark", "bigtype", "titlecard", "bumper", "question", "namecard", "table", "brand", "canvas", "split", "blurfill", "checklist", "stack", "stepbar", "timecall"],
+    "max_per_min": {"hook": 6, "intro": 4, "body": 2, "outro": 4},
+    "max_per_min_basis": "O: 후킹·서론 5.1/분, 본문 0.06/분 (음정형 하한값). 컷 휙(enrich earshot/cut v0.22)은 개수에서 제외",
+    "peak_max_dbfs": -6,
+    "peak_basis": "T0021 T-1: 전환 효과음 자리에서 클리핑 (추정)"
+  },
+  "effects": {
+    "bigtype":   {"sfx": true,  "sound": "money",   "offset_ms": 30,  "level_db_vs_voice": -8,  "max": "편당 2", "basis": "O #2 #4 (n=2)"},
+    "bumper":    {"sfx": true,  "sound": "logo",    "offset_ms": 0,   "level_db_vs_voice": -10, "max": "편당 1", "basis": "E"},
+    "titlecard": {"sfx": true,  "sound": "title",   "offset_ms": 30,  "level_db_vs_voice": -10, "max": "편당 1", "basis": "O #9 (n=1)"},
+    "question":  {"sfx": true,  "sound": "panel",   "offset_ms": -80, "level_db_vs_voice": -12, "max": "질문마다 1", "basis": "E"},
+    "namecard":  {"sfx": true,  "sound": "name",    "offset_ms": 0,   "level_db_vs_voice": -12, "max": "편당 1", "basis": "E"},
+    "checklist": {"sfx": true,  "sound": "tick",    "offset_ms": 30,  "level_db_vs_voice": -15, "at": "items[].t", "max": "항목 4개 넘으면 첫·마지막만, 목록 전체를 1회로 셈", "basis": "E + O 3-2 자제"},
+    "stack":     {"sfx": true,  "sound": "item",    "offset_ms": 0,   "level_db_vs_voice": -14, "at": "items[].t", "max": "3장 넘으면 첫 장만", "basis": "E + O 3-2 자제"},
+    "stepbar":   {"sfx": true,  "sound": "step",    "offset_ms": 0,   "level_db_vs_voice": -14, "at": "t0", "max": "첫 등장만 (단계 전진마다 넣지 않음)", "basis": "E + O: 단계 라벨 화면 음정형 0"},
+    "xmark":     {"sfx": true,  "sound": "stamp",   "offset_ms": 0,   "level_db_vs_voice": -8,  "at": "tx", "max": "편당 2", "basis": "E"},
+    "table":     {"sfx": true,  "sound": "money",   "offset_ms": 30,  "level_db_vs_voice": -10, "at": "rows[hi].t", "max": "표당 1 (강조 행만)", "basis": "O 금액 강조와 같은 성격 (가설)"},
+    "timecall":  {"sfx": true,  "sound": "chip",    "offset_ms": 0,   "level_db_vs_voice": -14, "at": "items[-1].t", "max": "콜아웃당 1", "basis": "D"},
+    "canvas":    {"sfx": true,  "sound": "panel",   "offset_ms": -80, "level_db_vs_voice": -12, "basis": "E"},
+    "split":     {"sfx": true,  "sound": "broll",   "offset_ms": -80, "level_db_vs_voice": -15, "basis": "E"},
+    "blurfill":  {"sfx": true,  "sound": "broll",   "offset_ms": -80, "level_db_vs_voice": -15, "basis": "E"},
+    "brand":     {"sfx": true,  "sound": "chip",    "offset_ms": 0,   "level_db_vs_voice": -14, "basis": "O #16 (n=1)"},
+    "xfade":     {"sfx": false, "why": "enrich() 컷 휙이 이미 있음. v0.22 휙은 말 위에서 거의 안 들림(C 보정)"},
+    "marker":    {"sfx": false, "why": "O: 본문 빨간 상자·화면 녹화 전환 23개에 음정형 0"},
+    "aside":     {"sfx": false, "why": "D: 말 대신 읽는 글"},
+    "qbar":      {"sfx": false, "why": "상시 요소"},
+    "logoSub":   {"sfx": false, "why": "상시 요소"},
+    "disclaimer":{"sfx": false, "why": "자동 고지"},
+    "redact":    {"sfx": false, "why": "가림은 눈에 띄면 안 됨"}
+  },
+  "assets": {
+    "kit": "~/Downloads/윙스인터뷰_스킬v2/ai-wings-interview-edit/editor/sfx/earshot/ (26종, Earshot CLI 절차 생성)",
+    "license": "확인 불가 — 로컬에 LICENSE 없음. 상업 업로드 전 github.com/Leonxlnx/earshot LICENSE 확인 필요",
+    "avoid": "editor/sfx/ 의 옛 파일 중 ALIAS 없는 것(boing, hon2_whoosh, hon_swish, hon_whoosh, menu, paper, pop_rep, rep_screen, rep_tick): 출처 기록 없음"
+  }
+}
