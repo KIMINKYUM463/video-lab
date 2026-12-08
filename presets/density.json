@@ -1,0 +1,21 @@
+{
+ "name": "interview-graphic-density",
+ "version": 1,
+ "source": "research/findings/2026-12-09_graphic_density.md (레퍼런스 9편 눈 확인 + 7편 props 측정, 2026-12-09)",
+ "status": "가설 단계 규칙 — 레퍼런스 근거는 첫 120초 1초 단위 5편 + 본문 컷 시트 표본 9편. 이탈 데이터로 검증 전",
+ "genre": "인물 얼굴이 나오는 부업·수익화 인터뷰/토크 (슬라이드 강의형은 적용 제외)",
+ "counts_as_graphic": ["question", "namecard", "compare", "chips", "stamp", "checklist", "stepbar", "stack", "table", "canvas", "brand", "gift", "subscribe", "title", "bigtype"],
+ "not_counted": ["subs", "emoji", "chapter", "bumper", "xfade", "always-on logo/label"],
+ "not_counted_note": "실제 화면·폰·서류 촬영 인서트(증거 화면)는 카드가 아니므로 이 상한에 넣지 않는다",
+ "window_s": 30,
+ "max_coverage_per_window": 0.5,
+ "max_coverage_per_window_hook": 0.7,
+ "hook_s": 30,
+ "target_body_coverage": 0.35,
+ "min_gap_between_graphics_s": 1.5,
+ "gap_exempt": "같은 카드 안의 단계 진행·같은 자리 연속 교체(이름 카드 갈아끼우기)는 한 그래픽으로 본다",
+ "min_graphic_free_run_s": 15,
+ "min_graphic_free_run_per_s": 60,
+ "max_graphics_per_min_body": 3,
+ "on_violation": "새 효과를 넣지 않는다(요약 카드·로고 팝업처럼 자막·말과 같은 정보를 되풀이하는 것부터 뺀다). 질문 카드는 구조 표시라 마지막에 줄인다"
+}
