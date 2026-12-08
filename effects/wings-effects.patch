@@ -1,5 +1,61 @@
+diff --git a/editor/render_wings.mjs b/editor/render_wings.mjs
+index ed2e359..2b36476 100644
+--- a/editor/render_wings.mjs
++++ b/editor/render_wings.mjs
+@@ -3,11 +3,24 @@
+ import {bundle} from '@remotion/bundler';
+ import {renderMedia, renderStill, selectComposition} from '@remotion/renderer';
+ import fs from 'node:fs';
++import os from 'node:os';
+ import path from 'node:path';
+ import {fileURLToPath} from 'node:url';
+ 
+ const here = path.dirname(fileURLToPath(import.meta.url));
+-const START = Date.now() - 5000;
++// 이 렌더 전용 Temp: 끝나면 이 폴더만 지운다. 예전처럼 Temp 의 remotion-v*assets 를 시각으로 지우면 동시에 도는 다른 렌더(다른 세션 포함)의 영상 캐시를 지워 EPIPE 로 실패시킨다
++const sysTmp = os.tmpdir();
++// 지난 렌더가 남긴 전용 폴더 정리: 폴더 안 pid 의 프로세스가 끝났을 때만 지운다 (돌고 있는 다른 렌더 것은 건드리지 않음)
++const alive = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
++for (const d of fs.readdirSync(sysTmp).filter((d) => d.startsWith('wings-render-'))) {
++  const full = path.join(sysTmp, d);
++  let pid = 0;
++  try { pid = Number(fs.readFileSync(path.join(full, 'pid'), 'utf8')); } catch {}
++  if (pid && !alive(pid)) { try { fs.rmSync(full, {recursive: true, force: true}); } catch {} }
++}
++const myTmp = fs.mkdtempSync(path.join(sysTmp, 'wings-render-'));
++fs.writeFileSync(path.join(myTmp, 'pid'), String(process.pid));
++process.env.TEMP = process.env.TMP = myTmp;
+ const [work, mode, secs, list] = process.argv.slice(2);
+ const shortBrowser = path.join(process.env.LOCALAPPDATA ?? '', 'remotion-headless', 'chrome-headless-shell.exe');
+ const browserExecutable = fs.existsSync(shortBrowser) ? shortBrowser : null;
+@@ -36,7 +49,7 @@ try {
+       const t0 = Date.now();
+       await renderMedia({
+         composition, serveUrl, inputProps, browserExecutable, codec: 'h264', crf: 18, x264Preset: 'veryfast', muted: true,
+-        concurrency: conc, offthreadVideoCacheSizeInBytes: 3 * 1024 ** 3,
++        concurrency: conc, frameRange: process.env.RANGE ? process.env.RANGE.split('-').map(Number) : undefined, offthreadVideoCacheSizeInBytes: 3 * 1024 ** 3,
+         outputLocation: path.join(outDir, `${sec}.mp4`),
+         onProgress: ({progress}) => {
+           const p = Math.floor(progress * 20);
+@@ -50,11 +63,10 @@ try {
+   }
+ } finally {
+   fs.rmSync(serveUrl, {recursive: true, force: true});
+-  // 렌더가 Temp 에 남기는 영상 캐시(호출마다 0.5~1GB) 정리 — 이 실행이 시작된 뒤 생긴 것만
+-  const tmp = process.env.TEMP ?? process.env.TMP ?? '';
+-  for (const d of fs.existsSync(tmp) ? fs.readdirSync(tmp) : []) {
+-    if (!d.startsWith('remotion-v') || !d.includes('assets')) continue;
+-    const full = path.join(tmp, d);
+-    try { if (fs.statSync(full).mtimeMs >= START) fs.rmSync(full, {recursive: true, force: true}); } catch {}
++  // 렌더가 Temp 에 남기는 영상 캐시(호출마다 0.5~1GB)는 이 렌더 전용 폴더 안에만 생긴다
++  // 항목별로 지운다. 이 프로세스가 아직 잡고 있는 파일(크롬 프로필, 정지 이미지 모드의 영상 캐시)은 남고, pid 파일을 보고 다음 렌더가 정리
++  for (const d of fs.readdirSync(myTmp).filter((d) => d !== 'pid')) {
++    try { fs.rmSync(path.join(myTmp, d), {recursive: true, force: true, maxRetries: 8, retryDelay: 250}); } catch {}
+   }
++  if (fs.readdirSync(myTmp).length === 1) fs.rmSync(myTmp, {recursive: true, force: true});
+ }
 diff --git a/editor/src/wings/Wings.tsx b/editor/src/wings/Wings.tsx
-index 7f4fe6d..ec321fa 100644
+index 7f4fe6d..382f40c 100644
 --- a/editor/src/wings/Wings.tsx
 +++ b/editor/src/wings/Wings.tsx
 @@ -1,14 +1,14 @@
@@ -39,12 +95,12 @@ index 7f4fe6d..ec321fa 100644
                  style={{width: S, height: S, clipPath: clip}} />
                <div style={{position: 'absolute', inset: 0, borderRadius: '50%', boxShadow: `inset 0 0 0 6px ${YEL}`, clipPath: clip}} />
              </div>
-@@ -148,12 +149,12 @@ const FaceLayer: React.FC<{p: WProps}> = ({p}) => {
+@@ -148,15 +149,19 @@ const FaceLayer: React.FC<{p: WProps}> = ({p}) => {
  };
  
  // ───────── 로고 (좌측 상단) ─────────
 -const Logo: React.FC<{dark?: boolean}> = () => (
-+const Logo: React.FC<{tail?: string}> = ({tail = '스쿨'}) => (
++const Logo: React.FC<{tail?: string; sub?: string}> = ({tail = '스쿨', sub}) => (<>
    <div style={{position: 'absolute', left: 34, top: 28, display: 'flex', alignItems: 'center', gap: 12, padding: '8px 22px 8px 12px',
      borderRadius: 48, background: 'rgba(8,18,40,.72)', boxShadow: '0 6px 18px rgba(0,0,0,.35)', border: '2px solid rgba(255,255,255,.12)'}}>
      <Img src={staticFile('emblem.png')} style={{height: 52}} />
@@ -53,36 +109,50 @@ index 7f4fe6d..ec321fa 100644
 +      AI<span style={{color: YEL}}>윙스</span>{tail}
      </div>
    </div>
- );
-@@ -166,13 +167,20 @@ const Subs: React.FC<{p: WProps}> = ({p}) => {
+-);
++  {/* lab batch4: 고정 프로그램·회차 태그 (logoSub) — 로고 밑 한 줄 */}
++  {sub ? <div style={{position: 'absolute', left: 40, top: 104, fontFamily: F, fontWeight: 700, fontSize: 26, color: '#fff', letterSpacing: -0.5,
++    padding: '5px 16px 7px', borderRadius: 10, background: 'rgba(8,18,40,.62)', borderLeft: `5px solid ${YEL}`, maxWidth: 760,
++    whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'}}>{sub}</div> : null}
++</>);
+ 
+ // ───────── 자막 ─────────
+ const Subs: React.FC<{p: WProps}> = ({p}) => {
+@@ -166,31 +171,42 @@ const Subs: React.FC<{p: WProps}> = ({p}) => {
    const s = p.subs.find((x) => t >= x.t0 && t < x.t1);
    if (!s) return null;
    const k = (t - s.t0) * fps; // 등장 후 프레임
 +  // 말하는 사람별 색: 진행자(host) 자막은 노랑, 강조어는 흰색 (daily 2026-12-05)
 +  const host = s.who === 'host';
 +  // VJ-12: 종이 화면(canvas) 위에서는 검은 글씨·테두리 없음, 인물 위에서는 흰 글씨+테두리
-+  const paper = p.events.some((e) => e.type === 'canvas' && t >= e.t0 + 0.15 && t < e.t1 - 0.15);
++  // split: 시각이 아니라 실제 배치로 판정 — 인물 칸(아래 끝 1080-160k)이 자막 줄 위로 올라가 있고(k≥0.92) 흐림 채움이 덮지 않을 때만 종이 (batch3 QC F-2)
++  const onPaper = (e: Ev) => e.type === 'canvas' ? t >= e.t0 + 0.15 && t < e.t1 - 0.15
++    : e.type === 'split' && splitK(e, t) >= 0.92 && !p.events.some((b) => b.type === 'blurfill' && t >= b.t0 && t < b.t1);
++  const paper = p.events.some(onPaper);
 +  const fg = paper ? INK : host ? YEL : '#fff';
 +  const hc = paper ? '#0d6b3d' : host ? '#fff' : YEL;
 +  const ts = (o: string) => (paper ? 'none' : o);
++  const lift = qbarLift(p.events, t);
    if (p.style === 'hook') {
      const sc = interpolate(k, [0, 4], [1.18, 1], {extrapolateRight: 'clamp', easing: easeOut});
      return (
-       <div style={{position: 'absolute', left: 0, right: 0, bottom: 120, textAlign: 'center'}}>
+-      <div style={{position: 'absolute', left: 0, right: 0, bottom: 120, textAlign: 'center'}}>
 -        <span style={{display: 'inline-block', transform: `scale(${sc})`, fontFamily: F, fontWeight: 900, fontSize: 84, color: '#fff',
 -          textShadow: outline(7) + ',0 10px 30px rgba(0,0,0,.6)', letterSpacing: -1.5, lineHeight: 1.2}}>
 -          <Hi text={s.text} hi={s.hi} color={YEL} />
++      <div style={{position: 'absolute', left: 0, right: 0, bottom: 120 + lift, textAlign: 'center'}}>
 +        <span style={{display: 'inline-block', transform: `scale(${sc})`, fontFamily: F, fontWeight: 900, fontSize: 84, color: fg,
 +          textShadow: ts(outline(7) + ',0 10px 30px rgba(0,0,0,.6)'), letterSpacing: -1.5, lineHeight: 1.2}}>
 +          <Hi text={s.text} hi={s.hi} color={hc} />
          </span>
        </div>
      );
-@@ -180,9 +188,9 @@ const Subs: React.FC<{p: WProps}> = ({p}) => {
+   }
    if (p.style === 'intro') {
      return (
-       <div style={{position: 'absolute', left: 0, right: 0, bottom: 74, textAlign: 'center'}}>
+-      <div style={{position: 'absolute', left: 0, right: 0, bottom: 74, textAlign: 'center'}}>
 -        <span style={{fontFamily: F, fontWeight: 800, fontSize: 62, color: '#fff', textShadow: outline(5) + ',0 6px 18px rgba(0,0,0,.5)',
++      <div style={{position: 'absolute', left: 0, right: 0, bottom: 74 + lift, textAlign: 'center'}}>
 +        <span style={{fontFamily: F, fontWeight: 800, fontSize: 62, color: fg, textShadow: ts(outline(5) + ',0 6px 18px rgba(0,0,0,.5)'),
            letterSpacing: -1}}>
 -          <Hi text={s.text} hi={s.hi} color={YEL} />
@@ -90,18 +160,22 @@ index 7f4fe6d..ec321fa 100644
          </span>
        </div>
      );
-@@ -190,7 +198,7 @@ const Subs: React.FC<{p: WProps}> = ({p}) => {
+   }
    if (p.style === 'body') {
      return (
-       <div style={{position: 'absolute', left: 0, right: 0, bottom: 56, textAlign: 'center'}}>
+-      <div style={{position: 'absolute', left: 0, right: 0, bottom: 56, textAlign: 'center'}}>
 -        <span style={{display: 'inline-block', fontFamily: F, fontWeight: 800, fontSize: 52, color: '#111', background: 'rgba(255,255,255,.96)',
++      <div style={{position: 'absolute', left: 0, right: 0, bottom: 56 + lift, textAlign: 'center'}}>
 +        <span style={{display: 'inline-block', fontFamily: F, fontWeight: 800, fontSize: 52, color: '#111', background: host ? 'rgba(255,241,168,.97)' : 'rgba(255,255,255,.96)',
            padding: '12px 30px 14px', borderRadius: 18, boxShadow: '0 8px 26px rgba(0,0,0,.28)', letterSpacing: -1,
            borderBottom: `6px solid ${BLUE}`}}>
            <Hi text={s.text} hi={s.hi} color={BLUE} />
-@@ -203,9 +211,9 @@ const Subs: React.FC<{p: WProps}> = ({p}) => {
+@@ -201,11 +217,11 @@ const Subs: React.FC<{p: WProps}> = ({p}) => {
+   // outro: 왼쪽 정렬 하단
+   const x = interpolate(k, [0, 5], [-24, 0], {extrapolateRight: 'clamp', easing: easeOut});
    return (
-     <div style={{position: 'absolute', left: 120, bottom: 86, display: 'flex', alignItems: 'stretch', transform: `translateX(${x}px)`}}>
+-    <div style={{position: 'absolute', left: 120, bottom: 86, display: 'flex', alignItems: 'stretch', transform: `translateX(${x}px)`}}>
++    <div style={{position: 'absolute', left: 120, bottom: 86 + lift, display: 'flex', alignItems: 'stretch', transform: `translateX(${x}px)`}}>
        <div style={{width: 10, background: YEL, borderRadius: 6, marginRight: 22}} />
 -      <span style={{fontFamily: F, fontWeight: 700, fontSize: 56, color: '#fff', textShadow: outline(4) + ',0 6px 20px rgba(0,0,0,.6)',
 +      <span style={{fontFamily: F, fontWeight: 700, fontSize: 56, color: fg, textShadow: ts(outline(4) + ',0 6px 20px rgba(0,0,0,.6)'),
@@ -111,7 +185,7 @@ index 7f4fe6d..ec321fa 100644
        </span>
      </div>
    );
-@@ -601,7 +609,7 @@ const Subscribe: React.FC<{e: Ev}> = ({e}) => {
+@@ -601,7 +617,7 @@ const Subscribe: React.FC<{e: Ev}> = ({e}) => {
          <div style={{display: 'flex', alignItems: 'center', gap: 16, background: '#fff', borderRadius: 60, padding: '14px 30px 14px 16px',
            boxShadow: '0 14px 30px rgba(0,0,0,.4)'}}>
            <Img src={staticFile('emblem.png')} style={{height: 64}} />
@@ -120,7 +194,7 @@ index 7f4fe6d..ec321fa 100644
          </div>
          <div style={{background: clicked ? '#E5E5E5' : RED, color: clicked ? '#333' : '#fff', fontWeight: 900, fontSize: 44, borderRadius: 60,
            padding: '22px 46px', boxShadow: '0 14px 30px rgba(0,0,0,.4)', transform: `scale(${clicked && t < e.t0 + 1.05 ? 0.92 : 1})`}}>
-@@ -659,28 +667,312 @@ const Emoji: React.FC<{e: Ev}> = ({e}) => {
+@@ -659,41 +675,585 @@ const Emoji: React.FC<{e: Ev}> = ({e}) => {
    );
  };
  
@@ -295,7 +369,7 @@ index 7f4fe6d..ec321fa 100644
 +  const {t, p} = useInOut(e.t0, e.t1, 0.5, 0.3);
 +  const w = interpolate(t, [e.t0, e.t0 + 0.45], [0, 100], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: easeOut});
 +  return (
-+    <div style={{position: 'absolute', left: 70, bottom: 200, opacity: Math.min(1, p * 2), fontFamily: F, display: 'flex', alignItems: 'stretch',
++    <div style={{position: 'absolute', left: 70, bottom: 200 + qbarLift(e._bars ?? [], t), opacity: Math.min(1, p * 2), fontFamily: F, display: 'flex', alignItems: 'stretch',
 +      filter: 'drop-shadow(0 16px 30px rgba(0,0,0,.45))'}}>
 +      <div style={{width: 16, background: GREEN, borderRadius: '8px 0 0 8px'}} />
 +      <div style={{...paperBg, padding: '16px 34px 18px 26px', borderRadius: '0 10px 10px 0', clipPath: `inset(0 ${100 - w}% 0 0)`}}>
@@ -385,35 +459,288 @@ index 7f4fe6d..ec321fa 100644
 +  );
 +};
 +
++// ───────── lab batch4: 지금 질문 바 · 괄호 자막 · 개인정보 가림 · 성과 고지 ─────────
++const QBAR_H = 54;
++// 지금 답하는 질문을 화면 맨 아래 띠에 (신사임당형). props.qbar=true 면 질문 카드에서 자동으로 만든다
++const QIN = 0.3, QOUT = 0.2;
++const qfade = (e: Ev, t: number) => Math.min(
++  interpolate(t, [e.t0, e.t0 + QIN], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: easeOut}),
++  interpolate(t, [e.t1 - QOUT, e.t1], [1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: easeIO}));
++// 자막·괄호·이름 카드는 바가 나타나는 만큼만 올라간다 (즉시 54px 점프 금지, batch4 QC)
++const qbarLift = (evs: Ev[], t: number) => QBAR_H * Math.max(0, ...evs.filter((e) => e.type === 'qbar' && t >= e.t0 && t < e.t1).map((e) => qfade(e, t)));
++const QBar: React.FC<{e: Ev}> = ({e}) => {
++  const p = qfade(e, useCurrentFrame() / useVideoConfig().fps);
++  return (
++    <div style={{position: 'absolute', left: 0, right: e.right ?? 0, bottom: 0, height: QBAR_H, opacity: p, display: 'flex', alignItems: 'center', gap: 16,
++      padding: '0 40px', background: 'rgba(8,18,40,.86)', borderTop: `3px solid ${GREEN}`, fontFamily: F, boxSizing: 'border-box'}}>
++      <Img src={staticFile('emblem.png')} style={{height: 34}} />
++      {e.n ? <div style={{fontWeight: 900, fontSize: 26, color: '#fff', background: GREEN, borderRadius: 8, padding: '1px 12px 3px'}}>Q{e.n}</div> : null}
++      <div style={{fontWeight: 700, fontSize: 30, color: '#fff', letterSpacing: -0.5, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'}}>{e.text}</div>
++    </div>
++  );
++};
++
++// 괄호 상황·코멘트 자막: "(서울 새벽 5시)" — 말 자막 위 가운데, 작은 글씨
++const Aside: React.FC<{e: Ev}> = ({e}) => {
++  const {t, p} = useInOut(e.t0, e.t1, 0.25, 0.2);
++  return (
++    <div style={{position: 'absolute', left: 0, right: 0, bottom: (e.bottom ?? 176) + qbarLift(e._bars ?? [], t), textAlign: 'center', opacity: p, transform: `translateY(${(1 - p) * 12}px)`}}>
++      <span style={{fontFamily: F, fontWeight: 700, fontSize: 40, color: e.color ?? '#e9f0ff', letterSpacing: -0.5,
++        textShadow: outline(3) + ',0 4px 12px rgba(0,0,0,.5)'}}>({String(e.text).replace(/^\(|\)$/g, '')})</span>
++    </div>
++  );
++};
++
++// 개인정보·제3자 가림: x,y,w,h = 원본 px, 카메라·컷 전환 확대를 따라감. t0·t1 을 빼면 그 구간 전체를 가린다
++// 대상이 화면에 보이는 모든 프레임을 덮어야 한다 (batch4 QC R1). blur 40 + 회색 막: 글자 윤곽이 남지 않게 (R2)
++const Redact: React.FC<{e: Ev; cams: Cam[]}> = ({e, cams}) => {
++  const f = useCurrentFrame(), {fps} = useVideoConfig(), t = f / fps;
++  if (t < e.t0 || t > e.t1) return null;  // 서서히 나타나면 그 사이 정보가 보인다 → t0~t1 프레임 전부 즉시 가림
++  const fr = (s: number) => Math.round(s * fps);
++  const xfs: Ev[] = e._xf ?? [];
++  const zoomOf = (x: Ev, at: number) => 1 + (x.zoom ?? 0.04) * interpolate(at, [x.t0, x.t1], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
++  const xf = xfs.find((x) => f >= fr(x.t0) && f < fr(x.t1));
++  const box = (at: number, z: number) => {
++    const c = camAt(cams, at), a = toScreen(c, e.x, e.y), b = toScreen(c, e.x + e.w, e.y + e.h);
++    const L = 960 + (a.X - 960) * z, T = 540 + (a.Y - 540) * z;  // 컷 전환 확대는 화면 가운데 기준
++    return <div key={at} style={{position: 'absolute', left: L, top: T, width: (b.X - a.X) * z, height: (b.Y - a.Y) * z, borderRadius: e.round ? '50%' : 8,
++      backdropFilter: `blur(${e.blur ?? 40}px)`, background: 'rgba(110,110,110,.45)'} as React.CSSProperties} />;
++  };
++  // 디졸브 동안은 멈춘 앞 컷 위치도 가린다
++  const prev = xf ? xfs.find((x) => Math.abs(x.t1 - xf.t0) < 0.02) : undefined;
++  const fading = xf && f - fr(xf.t0) < (xf.d ?? 0.2) * fps;
++  return <>{box(t, xf ? zoomOf(xf, t) : 1)}{fading ? box((fr(xf.t0) - 1) / fps, prev ? zoomOf(prev, prev.t1) : 1) : null}</>;
++};
++
++const DISCLAIMER = '※성과는 개인의 노력에 따라 다를 수 있습니다';
++// 수익 표현 고지: 오른쪽 위 작은 글씨. props.disclaimer=true 면 금액이 나오는 효과 동안, 'always' 면 내내
++const Disclaimer: React.FC<{e: Ev}> = ({e}) => {
++  const {p} = useInOut(e.t0, e.t1, 0.2, 0.2);
++  return <div style={{position: 'absolute', right: 40, top: 34, opacity: p, fontFamily: F, fontWeight: 600, fontSize: 24, color: 'rgba(255,255,255,.92)',
++    padding: '4px 14px 6px', borderRadius: 8, background: 'rgba(0,0,0,.45)', letterSpacing: -0.3}}>{e.text ?? DISCLAIMER}</div>;
++};
++
++// props 에서 자동 효과를 만든다 (질문 바·성과 고지). 시각은 snap 뒤 값이라 프레임 격자 위
++const MONEY = /(\d[\d,.~]*)\s*(?:만|억|천)?\s*원/g;
++// "0원" 만 있는 비교는 성과 금액이 아니다 (batch4 QC D1)
++const hasMoney = (s: string) => [...s.matchAll(MONEY)].some((m) => /[1-9]/.test(m[1]));
++const derive = (p: WProps): WProps => {
++  const o = p as any;
++  const add: Ev[] = [];
++  if (o.qbar) {
++    // canvas 를 질문 카드 대신 쓰면 q:{n,text} 를 달아야 그 질문 바가 이어진다
++    const qs = p.events.filter((e) => e.type === 'question' || (e.type === 'canvas' && e.q)).sort((a, b) => a.t0 - b.t0);
++    qs.forEach((q, i) => {
++      const d = q.type === 'question' ? q : q.q;
++      const end = i + 1 < qs.length ? qs[i + 1].t0 : p.dur;
++      if (end - q.t1 >= 1) add.push({type: 'qbar', t0: q.t1, t1: end, n: d.n, text: d.short ?? d.text});
++    });
++  }
++  if (o.disclaimer) {
++    const text = typeof o.disclaimer === 'string' && o.disclaimer !== 'always' ? o.disclaimer : undefined;
++    const spans = o.disclaimer === 'always' ? [[0, p.dur]]
++      : p.events.filter((e) => e.type !== 'disclaimer' && hasMoney(JSON.stringify({...e, type: ''}))).map((e) => [e.t0, e.t1]).sort((a, b) => a[0] - b[0]);
++    const merged: number[][] = [];
++    for (const s of spans) merged.length && s[0] <= merged[merged.length - 1][1] + 0.5 ? (merged[merged.length - 1][1] = Math.max(merged[merged.length - 1][1], s[1])) : merged.push([...s]);
++    merged.forEach(([t0, t1]) => add.push({type: 'disclaimer', t0, t1, text}));
++  }
++  // 몸통(body) 편집은 오른쪽 아래 얼굴 원이 있다 → 바를 얼굴 원 왼쪽에서 끊는다
++  if (p.style === 'body') add.forEach((e) => { if (e.type === 'qbar') e.right = 376; });
++  const bars = add.filter((e) => e.type === 'qbar');
++  const xfs = p.events.filter((e) => e.type === 'xfade');
++  const evs = p.events.map((e) => e.type === 'aside' || e.type === 'namecard' ? {...e, _bars: bars}
++    : e.type === 'redact' ? {...e, t0: e.t0 ?? 0, t1: e.t1 ?? p.dur, _xf: xfs} : e);
++  return {...p, events: [...evs, ...add]};
++};
++
++// ───────── lab batch3: VN-01 흐림 채움 · VJ-14 빨간 X · VN-05 화면 분할 · VN-06 제목 카드 · 시간 콜아웃 ─────────
++// 세로·다른 비율 영상(폰 화면·쇼츠)을 가운데에, 같은 영상을 크게 흐리게 깔아 빈 곳을 채움. w,h = 원본 크기
++const BlurFill: React.FC<{e: Ev}> = ({e}) => {
++  const {fps} = useVideoConfig();
++  const f = useCurrentFrame();
++  const {pin: p} = useInOut(e.t0, e.t1, 0.25, 0.2);
++  if (f >= Math.round(e.t1 * fps)) return null; // 끝은 컷 (batch3 QC F-1: 페이드아웃 중 반투명 폰이 분할 인물 얼굴 위에 겹침)
++  const H = e.boxH ?? 860, W = (H * e.w) / e.h;
++  const vid = (style: React.CSSProperties) => <OffthreadVideo src={staticFile(e.src)} startFrom={Math.round((e.srcStart ?? 0) * fps)} muted style={style} />;
++  return (
++    <AbsoluteFill style={{opacity: p, background: '#000'}}>
++      <Sequence from={Math.round(e.t0 * fps)} durationInFrames={Math.max(1, Math.round((e.t1 - e.t0) * fps))} layout="none">
++        {vid({position: 'absolute', left: 0, top: 0, width: 1920, height: 1080, objectFit: 'cover', transform: 'scale(1.15)', filter: 'blur(40px) brightness(.55)'})}
++        <div style={{position: 'absolute', left: 960 - W / 2, top: e.top ?? 40, width: W, height: H, borderRadius: 24, overflow: 'hidden',
++          boxShadow: '0 30px 80px rgba(0,0,0,.6)', transform: `scale(${0.94 + 0.06 * p})`}}>
++          {vid({width: W, height: H, objectFit: 'cover'})}
++        </div>
++      </Sequence>
++    </AbsoluteFill>
++  );
++};
++
++// VN-05: 인물(현재 영상)을 왼쪽 칸으로 밀고 오른쪽에 자료 1~2칸. media = [{src, w, h, srcStart?}] (mp4 면 영상, 아니면 이미지)
++// 인물 칸은 전체 화면에서 줄어들며 들어간다(k=0 이면 원래 화면과 같음 → 시작·끝 튐 없음). 칸 가운데에 얼굴(faceX)이 오게 자른다
++// 오른쪽 자료 칸 폭은 자료 비율에 맞추고 남는 폭은 인물 칸이 쓴다 (세로 쇼츠면 인물 칸이 넓어짐)
++const SPLIT = {L: 60, T: 130, H: 790, TOTAL: 1800, GAP: 40, MAXW: 870};
++const splitK = (e: Ev, t: number) => Math.min(
++  interpolate(t, [e.t0, e.t0 + 0.4], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: easeOut}),
++  interpolate(t, [e.t1 - 0.3, e.t1], [1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: easeIO}));
++const Split: React.FC<{e: Ev; cams: Cam[]; children: React.ReactNode}> = ({e, cams, children}) => {
++  const {fps} = useVideoConfig();
++  const {t} = useInOut(e.t0, e.t1);
++  const k = splitK(e, t);
++  const media: any[] = e.media ?? [];
++  const gap = 20, mh = (SPLIT.H - gap * (media.length - 1)) / Math.max(1, media.length);
++  const fit = media.map((m) => Math.min(SPLIT.MAXW / m.w, mh / m.h));
++  const colW = Math.max(0, ...media.map((m, i) => m.w * fit[i]));
++  const PW = SPLIT.TOTAL - SPLIT.GAP - colW, R = SPLIT.L + PW + SPLIT.GAP;
++  const s = 1 + (SPLIT.H / 1080 - 1) * k;
++  const fx = toScreen(camAt(cams, t), e.faceX ?? 960, 0).X; // faceX = 원본 영상에서 얼굴 x(px) → 지금 카메라 기준 화면 x
++  return (
++    <AbsoluteFill>
++      <AbsoluteFill style={{...paperBg, opacity: k}} />
++      <div style={{position: 'absolute', left: SPLIT.L * k, top: SPLIT.T * k, width: 1920 + (PW - 1920) * k, height: 1080 + (SPLIT.H - 1080) * k,
++        overflow: 'hidden', borderRadius: 22 * k, boxShadow: `0 24px 60px rgba(0,0,0,${0.35 * k})`}}>
++        <AbsoluteFill style={{transform: `translateX(${(PW / 2 - fx * s) * k}px) scale(${s})`, transformOrigin: '0 0'}}>{children}</AbsoluteFill>
++      </div>
++      {media.map((m, i) => {
++        const w = m.w * fit[i], h = m.h * fit[i];
++        const style: React.CSSProperties = {width: w, height: h, objectFit: 'cover', display: 'block'};
++        return (
++          <div key={i} style={{position: 'absolute', left: R + (colW - w) / 2, top: SPLIT.T + i * (mh + gap) + (mh - h) / 2, width: w, height: h,
++            borderRadius: 18, overflow: 'hidden', boxShadow: '0 24px 60px rgba(0,0,0,.35)', opacity: k, transform: `translateX(${(1 - k) * 80}px)`}}>
++            {/\.mp4$/i.test(m.src) ? (
++              <Sequence from={Math.round(e.t0 * fps)} durationInFrames={Math.max(1, Math.round((e.t1 - e.t0) * fps))} layout="none">
++                <OffthreadVideo src={staticFile(m.src)} startFrom={Math.round((m.srcStart ?? 0) * fps)} muted style={style} />
++              </Sequence>
++            ) : <Img src={staticFile(m.src)} style={style} />}
++          </div>
++        );
++      })}
++    </AbsoluteFill>
++  );
++};
++
++// VJ-14: 잘못된 생각 카드(실제로 말한 글을 잘라 씀)에 빨간 X 가 그어짐. tx = X 긋는 시각(부정하는 말)
++const XMark: React.FC<{e: Ev}> = ({e}) => {
++  const {t, p} = useInOut(e.t0, e.t1, 0.3, 0.25);
++  const tx = e.tx ?? e.t0 + 0.6;
++  const s1 = interpolate(t, [tx, tx + 0.22], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: easeOut});
++  const s2 = interpolate(t, [tx + 0.14, tx + 0.36], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: easeOut});
++  const shake = t >= tx && t - tx < 0.3 ? Math.sin((t - tx) * 80) * 5 * (1 - (t - tx) / 0.3) : 0;
++  const right = e.side === 'right';
++  // 선은 왼→오(첫 줄)·오→왼(둘째 줄)으로 잘라 보이며 그어진다 (dash 는 비율 늘린 SVG 에서 끊겨 보여 안 씀)
++  const line = (x1: number, x2: number, k: number) => (
++    <svg style={{position: 'absolute', left: 0, top: 0, width: '100%', height: '100%', overflow: 'visible',
++      clipPath: x1 < x2 ? `inset(-20% ${(1 - k) * 100}% -20% -5%)` : `inset(-20% -5% -20% ${(1 - k) * 100}%)`}} viewBox="0 0 100 100" preserveAspectRatio="none">
++      <line x1={x1} y1={8} x2={x2} y2={92} stroke={RED} strokeWidth={16} strokeLinecap="round" vectorEffect="non-scaling-stroke" />
++    </svg>
++  );
++  return (
++    <div style={{position: 'absolute', [right ? 'right' : 'left']: 80, top: e.top ?? 300, opacity: p, fontFamily: F,
++      transform: `translate(${shake + (1 - p) * (right ? 50 : -50)}px, 0) rotate(-2deg)`} as React.CSSProperties}>
++      <div style={{...paperBg, position: 'relative', padding: '30px 54px 36px', borderRadius: 12, boxShadow: '0 24px 60px rgba(0,0,0,.45)'}}>
++        <div style={{fontWeight: 900, fontSize: e.size ?? 84, color: INK, letterSpacing: -2, whiteSpace: 'nowrap', opacity: 1 - 0.35 * s2}}>{e.text}</div>
++        {line(6, 94, s1)}
++        {line(94, 6, s2)}
++      </div>
++    </div>
++  );
++};
++
++// VN-06: 콜드 오픈 뒤 제목 카드 (검정 또는 종이 배경). 제목은 업로드 제목·실제 발화만
++// 첫 프레임부터 불투명(컷): 서서히 나타나면 t0 프레임에 뒤 화면이 1프레임 비친다 (batch3 데모 f0)
++const TitleCard: React.FC<{e: Ev}> = ({e}) => {
++  const {t} = useInOut(e.t0, e.t1);
++  // 퇴장은 위→아래로 닦아냄(범퍼와 같음): 페이드하면 아래 질문 카드 글자와 반투명으로 겹친다 (batch3 QC T-1)
++  const out = interpolate(t, [e.t1 - 0.25, e.t1], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: easeIO});
++  const q = interpolate(t, [e.t0 + 0.05, e.t0 + 0.6], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: easeOut});
++  const paper = e.bg === 'paper';
++  return (
++    <AbsoluteFill style={{...(paper ? paperBg : {background: '#000'}), clipPath: `inset(${out * 100}% 0 0 0)`, justifyContent: 'center', alignItems: 'center',
++      flexDirection: 'column', fontFamily: F}}>
++      {e.sub ? <div style={{fontWeight: 700, fontSize: 40, color: paper ? '#7a6f5e' : '#9aa4b2', marginBottom: 18, opacity: q, letterSpacing: 2}}>{e.sub}</div> : null}
++      <div style={{fontWeight: 900, fontSize: e.size ?? 110, color: paper ? INK : '#fff', letterSpacing: -4 + 3 * (1 - q), opacity: q,
++        transform: `translateY(${(1 - q) * 24}px)`, whiteSpace: 'nowrap'}}>{keyText(e.text, e.key, paper ? ORG : YEL)}</div>
++      <div style={{marginTop: 26, height: 8, width: 360 * q, borderRadius: 4, background: paper ? ORG : YEL}} />
++    </AbsoluteFill>
++  );
++};
++
++// 시간 콜아웃 (daily 2026-12-08): 말할 때마다 위쪽에 한 칸씩, 시간 말(key, 없으면 전체)만 색, 앞 칸은 흐려짐. 기본 오른쪽 위(가운데는 머리를 가림)
++// 글자 폭(px): 렌더하는 크롬에서 같은 글꼴로 잰다 — 새 칸 자리를 정확히 넓히는 데 쓴다
++let measureCtx: CanvasRenderingContext2D | null = null;
++const textW = (s: string, font: string) => {
++  measureCtx = measureCtx ?? document.createElement('canvas').getContext('2d');
++  if (!measureCtx) return s.length * 60;
++  measureCtx.font = font;
++  return measureCtx.measureText(s).width;
++};
++
++const TimeCall: React.FC<{e: Ev}> = ({e}) => {
++  const {t, p} = useInOut(e.t0, e.t1, 0.2, 0.25);
++  const all: {text: string; key?: string; t: number}[] = e.items ?? [];
++  const items = all.filter((it) => t >= it.t);
++  // arrows:false = 대비("한 달, 두 달이 아니라 3년") — 진행처럼 보이는 화살표 대신 점 (batch3 QC M-2)
++  const sep = e.arrows === false ? '·' : '→';
++  const right = e.side !== 'left';
++  return (
++    <div style={{position: 'absolute', left: 80, right: 80, top: e.top ?? 170, display: 'flex', alignItems: 'center', opacity: p, fontFamily: F,
++      justifyContent: e.side === 'left' ? 'flex-start' : e.side === 'center' ? 'center' : 'flex-end'}}>
++      {items.map((it, i) => {
++        // 새 칸은 제 폭만큼 0.2초에 걸쳐 자리를 넓히며 같은 비율로 커진다: 앞 칸들이 미끄러지고, 새 칸이 앞 칸을 덮지 않는다 (batch3 QC M-1: 한 프레임 270px 점프)
++        const chipW = textW(it.text, `900 64px ${F}`) - 1.5 * it.text.length + 66;
++        const full = chipW + (i ? 44 + textW(sep, `900 54px ${F}`) : 0);
++        const g = interpolate(t, [it.t, it.t + 0.2], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: easeOut});
++        // 다음 칸이 나오면 0.2초에 걸쳐 작아지고 흐려진다
++        const nx = all[i + 1];
++        const old = nx ? interpolate(t, [nx.t, nx.t + 0.2], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: easeOut}) : 0;
++        return (
++          <div key={i} style={{width: full * g, flexShrink: 0, display: 'flex', justifyContent: right ? 'flex-end' : 'flex-start'}}>
++            <div style={{display: 'flex', alignItems: 'center', gap: 22, flexShrink: 0, whiteSpace: 'nowrap', opacity: Math.min(1, g * 1.5),
++              transform: `scale(${g})`, transformOrigin: right ? 'right center' : 'left center'}}>
++              {i ? <div style={{fontSize: 54, fontWeight: 900, color: '#fff', opacity: 0.7, textShadow: outline(3), marginLeft: 22}}>{sep}</div> : null}
++              <div style={{background: 'rgba(8,18,40,.9)', borderRadius: 16, padding: '12px 30px 16px', boxShadow: '0 14px 34px rgba(0,0,0,.45)',
++                border: `3px solid ${old > 0.5 ? 'rgba(255,255,255,.15)' : YEL}`, opacity: 1 - 0.5 * old, transform: `scale(${1 - 0.12 * old})`,
++                fontWeight: 900, fontSize: 64, color: '#fff', letterSpacing: -1.5, whiteSpace: 'nowrap'}}>
++                {keyText(it.text, it.key ?? it.text, YEL)}
++              </div>
++            </div>
++          </div>
++        );
++      })}
++    </div>
++  );
++};
++
  const EVENT: Record<string, React.FC<{e: Ev; cams: Cam[]}>> = {
    panel: Panel, counter: Counter, proof: Proof, title: Title, chips: Chips, stamp: Stamp, nametag: NameTag, box: BoxHL, step: Step,
    chapter: Chapter, badge: Badge, compare: Compare, flow: Flow, gift: Gift, cta: Cta, subscribe: Subscribe, flash: Flash, emoji: Emoji,
 +  question: Question, table: Table, bumper: Bumper, bigtype: BigType,
 +  checklist: Checklist, stack: Stack, namecard: NameCard, stepbar: StepBar,
 +  canvas: Canvas, marker: Marker, brand: Brand,
++  qbar: QBar, aside: Aside, redact: Redact, disclaimer: Disclaimer,
++  xmark: XMark, titlecard: TitleCard, timecall: TimeCall,
  };
  
  // 장면 위에 그리는 순서: B롤 → (얼굴) → 박스 → 패널류 → 자막 → 로고 → 장 카드·플래시
 -const ORDER = ['box', 'panel', 'compare', 'flow', 'gift', 'cta', 'counter', 'proof', 'chips', 'title', 'step', 'badge', 'nametag', 'stamp', 'emoji', 'subscribe'];
-+const ORDER = ['canvas', 'marker', 'box', 'panel', 'compare', 'flow', 'table', 'gift', 'cta', 'counter', 'proof', 'stack', 'checklist', 'bigtype', 'chips', 'title', 'step', 'stepbar', 'badge', 'nametag', 'namecard', 'brand', 'stamp', 'emoji', 'subscribe', 'question'];
- 
--export const Wings: React.FC<WProps> = (p) => {
++const ORDER = ['redact', 'canvas', 'marker', 'box', 'panel', 'compare', 'flow', 'table', 'gift', 'cta', 'counter', 'proof', 'stack', 'checklist', 'bigtype', 'chips', 'title', 'step', 'stepbar', 'badge', 'nametag', 'namecard', 'brand', 'timecall', 'xmark', 'stamp', 'emoji', 'subscribe', 'aside', 'qbar', 'disclaimer', 'question'];
++
 +// 모든 시각(t·t0·t1·tw)을 프레임 격자에 맞춘다: 초 비교(t >= x)와 Math.round(x*fps) 가 같은 프레임을 가리키게 (batch2 QC #A, T0057)
 +const TKEYS = new Set(['t', 't0', 't1', 'tw']);
 +const snap = (v: any, fps: number): any => Array.isArray(v) ? v.map((x) => snap(x, fps))
 +  : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, TKEYS.has(k) && typeof x === 'number' ? Math.round(x * fps) / fps : snap(x, fps)]))
 +  : v;
-+
+ 
+-export const Wings: React.FC<WProps> = (p) => {
 +export const Wings: React.FC<WProps> = (raw) => {
    useFonts();
    const f = useCurrentFrame();
    const {fps} = useVideoConfig();
-+  const p: WProps = useMemo(() => snap(raw, fps), [raw, fps]);
++  const p: WProps = useMemo(() => derive(snap(raw, fps)), [raw, fps]);
    const t = f / fps;
    const live = (e: Ev) => t >= e.t0 - 0.05 && t <= e.t1 + 0.05;
    const brolls = p.events.filter((e) => e.type === 'broll');
 -  const evs = p.events.filter((e) => e.type !== 'broll' && e.type !== 'chapter' && e.type !== 'flash' && live(e))
-+  const isTop = (e: Ev) => e.type === 'chapter' || e.type === 'flash' || e.type === 'bumper';
++  const isTop = (e: Ev) => e.type === 'chapter' || e.type === 'flash' || e.type === 'bumper' || e.type === 'titlecard';
 +  const evs = p.events.filter((e) => e.type !== 'broll' && !isTop(e) && live(e))
      .sort((a, b) => ORDER.indexOf(a.type) - ORDER.indexOf(b.type));
 -  const top = p.events.filter((e) => (e.type === 'chapter' || e.type === 'flash') && live(e));
@@ -426,24 +753,37 @@ index 7f4fe6d..ec321fa 100644
 +  const zoomOf = (e: Ev, at: number) => 1 + (e.zoom ?? 0.04) * interpolate(at, [e.t0, e.t1], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
 +  const prev = xf ? p.events.find((e) => e.type === 'xfade' && Math.abs(e.t1 - xf.t0) < 0.02) : undefined;
 +  const fadeO = xf ? interpolate(f - fr(xf.t0), [0, (xf.d ?? 0.2) * fps], [1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'}) : 0;
++  const sp = p.events.find((e) => e.type === 'split' && f >= fr(e.t0) && f < fr(e.t1));
++  const video = <AbsoluteFill style={{transform: `scale(${xf ? zoomOf(xf, t) : 1})`}}><VideoLayer p={p} /></AbsoluteFill>;
++  // 가림은 인물 영상 층의 일부: 영상(+디졸브 정지 컷) 바로 위, B롤·흐림 채움·카드보다 아래 (T0074)
++  const redacts = evs.filter((e) => e.type === 'redact').map((e, i) => <Redact key={`r${i}`} e={e} cams={p.cams} />);
    return (
      <AbsoluteFill style={{background: '#000', fontFamily: F}}>
 -      <VideoLayer p={p} />
-+      <AbsoluteFill style={{transform: `scale(${xf ? zoomOf(xf, t) : 1})`}}><VideoLayer p={p} /></AbsoluteFill>
++      {/* 화면 분할 중 가림은 인물 칸과 같이 줄어들어야 한다 → Split 안에 그린다 (batch3+4 합침) */}
++      {sp ? <Split e={sp} cams={p.cams}>{video}{redacts}</Split> : video}
 +      {xf && fadeO > 0 ? (
 +        <AbsoluteFill style={{opacity: fadeO, transform: `scale(${prev ? zoomOf(prev, prev.t1) : 1})`}}>
 +          <Freeze frame={fr(xf.t0) - 1}><VideoLayer p={p} /></Freeze>
 +        </AbsoluteFill>
 +      ) : null}
++      {sp ? null : redacts}
        {brolls.filter(live).map((e, i) => <Broll key={`b${i}`} e={e} />)}
++      {p.events.filter((e) => e.type === 'blurfill' && live(e)).map((e, i) => <BlurFill key={`bf${i}`} e={e} />)}
        {p.style === 'outro' || p.style === 'intro' ? (
          <AbsoluteFill style={{background: 'radial-gradient(ellipse at center, rgba(0,0,0,0) 60%, rgba(0,0,0,.35) 100%)'}} />
-@@ -693,7 +985,7 @@ export const Wings: React.FC<WProps> = (p) => {
+       ) : null}
+       {evs.filter((e) => e.type === 'box').map((e, i) => <BoxHL key={`x${e.t0}${i}`} e={e} cams={p.cams} />)}
+       {/* 얼굴 원은 강조 상자의 어둡게 처리보다 위 — 얼굴이 가려지거나 어두워지지 않게 */}
+       {p.style === 'body' && !inBroll ? <FaceLayer p={p} /> : null}
+-      {evs.filter((e) => e.type !== 'box').map((e, i) => {
++      {evs.filter((e) => e.type !== 'box' && e.type !== 'redact').map((e, i) => {
+         const C = EVENT[e.type];
          return C ? <C key={`${e.type}${e.t0}${i}`} e={e} cams={p.cams} /> : null;
        })}
        <Subs p={p} />
 -      <Logo />
-+      <Logo tail={(p as any).logoTail} />
++      <Logo tail={(p as any).logoTail} sub={(p as any).logoSub} />
        {top.map((e, i) => {
          const C = EVENT[e.type];
          return <C key={`t${i}`} e={e} cams={p.cams} />;

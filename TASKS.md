@@ -19,15 +19,19 @@
 | T0052 | 2 | todo | 자막 디자인: 배경 따라 자막색 바뀜(VJ-12)·키워드 강조 규칙 | typography |  |  |
 | T0054 | 2 | todo | check_video 급시작을 편집점/소재 안 발화로 구분 | cut-editor |  |  |
 | T0056 | 2 | todo | VJ-14·18·21 그래픽 컴포넌트 구현(소스 없이 재현 가능한 제이린식 기술) | motion-camera |  |  |
+| T0063 | 2 | todo | batch4 효과 재편집: 가림 범위(대상이 보이는 모든 구간)·blur 강도 + 화면 문구 잘라쓰기(aside2·logoSub·aside1) | typography |  |  |
+| T0065 | 2 | todo | 7편 전체(W3) 재편집: 단계·체크 타이밍 2곳 + 기존 4프레임 컷 + check_flash 확대 오탐 |  |  |  |
+| T0071 | 2 | todo | 검수 규칙: 효과 시각 onset·잘라 쓰기 자동 검사 | knowledge-manager |  |  |
+| T0073 | 2 | todo | 밀도 규칙을 자동 배치에 연결 | viewer-psychology |  |  |
 | T0013 | 3 | todo | 마스터링 기준 재검토 (−16.2 LUFS, −2.7 dBTP) | audio-mixer |  |  |
 | T0031 | 3 | todo | P2 아이콘 슬라이드 정지 줄이기: 요소를 말 단어 시점에 순차 등장 | motion-camera |  |  |
 | T0041 | 3 | todo | 실사 컷 vs 자막·요소 교체 구분 (인터뷰) | frame-analyst |  |  |
 | T0046 | 3 | todo | VFR 원본 측정 프레임 번호 재확인: vlab passthrough 수정(T0022) 전 측정본 중 frames_decoded != frames_expected 인 영상 찾아 재측정 | frame-analyst |  |  |
 | T0053 | 3 | todo | subs.py 정지 노란 글씨 오검출 억제 + 다른 색(빨강·하늘) 자막 | typography |  |  |
-| T0058 | 2 | in_progress | 7편 전체에 효과 14개 적용 (W3) | engine-developer | 렌더 중 |  |
-| T0059 | 2 | in_progress | 효과 3차 묶음 (W4) | broll-visualizer | 제작 중 |  |
-| T0060 | 2 | in_progress | 효과 4차 묶음 (W5) | typography | 제작 중 |  |
+| T0064 | 3 | todo | Wings 기존 1프레임 튐 2건(D부터 있음) + batch4 코드 잠재 위험 3건 | motion-camera |  |  |
+| T0058 | 2 | in_progress | 7편 전체에 효과 14개 적용 (W3) | engine-developer | 최종판 전체 렌더 중 |  |
 | T0061 | 2 | in_progress | 매일 분석 3편 | reference-researcher | 측정 중 |  |
+| T0072 | 2 | in_progress | 질문 카드 뒤 4프레임 근접 샷 | cut-editor | 원인 찾고 수정, 3구간 렌더에서 짧은 샷 0곳. 실제 build.py 반영은 승인 대기 | 7편 전체를 fixed props 로 렌더 후 check_video 전체 짧은 샷 0 확인 (분할창 끝 0. |
 | T0028 | 1 | blocked | 편집 Claude 연결: 연구 결과를 편집 스킬로 배포 | engine-developer | AI윙스랩·AI롱폼연구소는 같은 편집 방식(사용자 2026-12-04). 편집 프로젝트 위치·렌더 도구는 아직 미확인 | 막힘: 사용자 확인 필요: 다른 PC에서 인터뷰 편집에 쓰는 프로젝트 폴더/스킬 이름과 렌더 방식. .claude/skills 작성은 대화 세션에서 |
 | T0032 | 1 | blocked | AI 인터뷰어 질문 카드 정지 줄이기: 질문 음성 1문장(≤4s)+카드 ≤5s | viewer-psychology | 이 PC 확인: ~/Downloads/윙스님_4주차_업로드/2026-12-02/V17~V19 폴더엔 최종 mp4·썸네일·제목txt 만 있음. s | 막힘: 사용자 확인 필요: V 계열(인터뷰짬뽕 질문 카드) 편집 파이프라인 소스(plan·질문 음성 대본 생성 코드·소재)가 어느 PC/경로에 있는지. 받으면 대본 규칙 수정+재렌더 가능 |
 | T0055 | 1 | blocked | AI윙스 프로그램: 질문 카드 컴포넌트 누락·마지막 flow 시각 버그 (사용자 승인 후 원본 반영) | engine-developer | 원본 읽기 확인: v2 Wings.tsx EVENT·ORDER 에 question 없음(v1 866·893행엔 있음, themes.tsx 도 v | 막힘: 사용자 승인 필요: v2 원본 Wings.tsx 에 question 카드 반영(안 A v1 모양 / 안 B 종이 카드 선택) |
@@ -62,6 +66,15 @@
 | T0009 | 2 | done | GitHub private 저장소 연결 | release-manager | https://github.com/KIMINKYUM463/video-lab push 완료, 자동 실행이 매 실행 push 중 | 다른 PC에서 clone + scripts/update.ps1 실행 결과 확인 |
 | T0016 | 2 | done | 부업 인터뷰 지정 채널 측정 (돈터치·일터뷰·현장속으로·머니멘터리) | reference-researcher | 일터뷰 iHCmjnJRmIg 측정(vlab+subs+words) 후 index·findings 갱신, 4채널 모두 완료. 공통: 컷 간격 중앙  |  |
 | T0057 | 2 | done | xfade 끝 1프레임 확대 튐 수정 (batch2 QC2) | editor | QC3 독립 재검수 PASS: xfade f221 단일 컷(27.03, 직후 0.35), check_flash 결함 2개 검출·정상 5개 통과, |  |
+| T0059 | 2 | done | 효과 3차 묶음 (W4) | qc-inspector | 2차 독립 검수 PASS, v0.6.0 합치기 대기 |  |
+| T0060 | 2 | done | 효과 4차 묶음 (W5) | typography | 재검수 PASS, v0.6.0 합치는 중 |  |
+| T0062 | 2 | done | batch3 효과 재편집: 제목 카드 퇴장 겹침 + 흐림채움→분할 고스트 |  | 2차 독립 재검수 PASS: T-1 닦아내기 겹침 없음(f29-35), T-2 한 구절, F-1 f142->f143 컷 고스트 없음, F-2 f |  |
+| T0066 | 2 | done | v0.6.0 합치기 (효과 23개) | release-manager | v0.6.0 출시(효과 24개, 최종 재검수 PASS) |  |
+| T0067 | 2 | done | 기술 DB를 효과 23개와 맞추기 | knowledge-keeper | 효과 24개 DB 반영(검수 완료 19), 후보 21개, 규칙 8개 |  |
+| T0068 | 2 | done | 그래픽 밀도 기준 | viewer-psychology | 7편이 레퍼런스보다 3~10배 빽빽. 밀도 규칙 후보(가설) 작성 |  |
+| T0069 | 2 | done | 너무 짧은 샷 검사 | cut-editor | 0.4초 미만 샷 검출(100만+ 5채널 최단 0.5초), 7편 C에서 15곳 |  |
+| T0070 | 2 | done | 효과음 규칙 | sound-designer | 레퍼런스는 강조 그래픽에만 효과음(후킹 5/분, 본문 0.06/분). 우리 C는 12.4/분 |  |
+| T0074 | 2 | done | v0.6.0 가림 상자가 흐림 채움·B롤 위에 뜸 (합친 코드) | motion-camera | 독립 재검수 PASS (qc2): 흐림 채움 f4131~f4225 상자 영역 ≤1.05, B롤 중 상자 없음, 1.0·1.42배 인물 화면 가림 |  |
 | T0011 | 1 | dropped | CT-001 실험: explainer 장면 전환을 문장 도중으로 옮기기 | engine-developer | 사용자 지시(2026-12-04): 윙스팜은 개선 대상 아님. CT-001 실험은 운영 채널 영상으로 재설계(T0022) |  |
 | T0019 | 2 | dropped | 윙스팜 20편 QC 지적사항 실험 (E1 스크롤 저더·E2 흰 화면·E4 정지 장면) | engine-developer | 사용자 지시(2026-12-04): 윙스팜은 개선 대상 아님 |  |
 | T0024 | 2 | dropped | 유튜브 차단 해제 후 실패한 3편 재측정 (B0a5ak9dxaU Zb5vC6OAMCk mtt8jIsIdQg) | reference-researcher | T0026 과 중복 |  |
