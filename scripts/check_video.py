@@ -6,7 +6,7 @@ python scripts/check_video.py <완성영상.mp4> [--preset deliver-remotion-14|m
   <이름>_검수.md         문제 목록(시각 mm:ss, 근거 수치)과 판정
   <이름>_mastered.mp4    음량이 목표 밖이거나 피크·클리핑이 있을 때만 만든다 (영상은 재인코딩 없이 복사)
 --words : 음성 인식으로 문제 지점의 말을 같이 적는다 (첫 실행 때 모델 약 3GB 내려받음, GPU 없으면 느림)
-검사 항목: 소리 급단절(말끝 잘림 후보) · 클리핑 · True Peak · 통합 음량 · 1.2초 넘는 무음 · 8초 넘게 멈춘 화면 · 검은 프레임
+검사 항목: 소리 급단절(말끝 잘림 후보) · 클리핑 · True Peak · 통합 음량 · 1.2초 넘는 무음 · 8초 넘게 멈춘 화면 · 검은 프레임 · 0.4초 안 되는 샷
 """
 import argparse, json, shutil, sys
 from pathlib import Path
@@ -18,6 +18,15 @@ import vlab, loudness
 from evidence import still_runs, mmss
 
 STILL_MAX_S = 8.0  # 레퍼런스 인터뷰 본문 정지 최장 3.1~5.5s (research/findings/2026-12-04_own-channel-diagnosis.md)
+# 100만+ 인터뷰 5채널(T0017) 전면 컷 사이 샷 최단 15프레임(0.5s, 흰 번쩍임 추정 2프레임 1건 제외) → 0.4s(30fps 12프레임) 미만은 튐.
+MIN_SHOT_S, FULL_CUT_AREA = 0.4, 0.3  # 면적 0.3 미만 변화(자막·그래픽 교체)는 샷 경계가 아니다
+
+
+def short_shots(cuts, fps, min_s=MIN_SHOT_S):
+    """frames.json cuts → [(시작 t, 프레임 수)] 전면 컷 두 개 사이가 min_s 보다 짧은 샷."""
+    c = [x for x in cuts if x["area"] >= FULL_CUT_AREA]
+    n = round(min_s * fps)
+    return [(a["t"], b["frame"] - a["frame"]) for a, b in zip(c, c[1:]) if b["frame"] - a["frame"] < n]
 
 
 def main():
@@ -42,6 +51,7 @@ def main():
     d = vlab.out_dir(src)
     csv = np.loadtxt(d / "frame_diff.csv", delimiter=",", skiprows=1)
     stills = [(s, e) for s, e in still_runs(csv[:, 1], csv[:, 2]) if e - s >= STILL_MAX_S]
+    shorts = short_shots(vlab.load(d, "frames.json")["cuts"], meta["fps"])
 
     print("3/4 음량 판정…")
     lufs, tp = au["integrated_lufs"], au["true_peak_dbtp"]
@@ -55,7 +65,7 @@ def main():
         print("4/4 음량은 목표 안 — 보정 사본 만들지 않음"); r = None
 
     high = [i for i in issues if i["severity"] == "high"]
-    verdict = "수정 필요" if high or stills else ("확인 권장" if issues else "통과")
+    verdict = "수정 필요" if high or stills or shorts else ("확인 권장" if issues else "통과")
     L = [f"# 검수 — {src.name}", "",
          f"- 판정: **{verdict}**  (자동 측정 결과. 지적된 곳은 해당 시각을 직접 보고 듣고 확정할 것)",
          f"- 길이 {mmss(meta['duration_s'])} · {meta['width']}x{meta['height']} · {meta['fps']}fps",
@@ -65,9 +75,10 @@ def main():
          "", "## 문제 목록", ""]
     rows = [(i["t"], i["type"], i["severity"], i["evidence"], i.get("words", "")) for i in issues]
     rows += [(s, "long_still_screen", "high", f"화면이 {e - s:.1f}초 동안 멈춤 (기준 {STILL_MAX_S:.0f}초)", "") for s, e in stills[:15]]
+    rows += [(t0, "short_shot", "high", f"샷이 {n}프레임({n / meta['fps']:.2f}초)뿐 (기준 {MIN_SHOT_S}초)", "") for t0, n in shorts]
     names = {"abrupt_end": "소리 급단절(말끝 잘림 후보)", "abrupt_start": "소리 급시작(편집점 툭 튐)", "long_silence": "긴 무음",
              "clipping": "클리핑(소리 찢어짐)", "true_peak_over_-1dBTP": "피크 과다", "black_frames": "검은 화면",
-             "long_still_screen": "긴 정지 화면"}
+             "long_still_screen": "긴 정지 화면", "short_shot": "너무 짧은 샷(화면 튐)"}
     if rows:
         L += ["| 시각 | 문제 | 심각도 | 근거 | 그때 말 |", "|---|---|---|---|---|"]
         L += [f"| {mmss(tt)} | {names.get(ty, ty)} | {sev} | {ev} | {w} |" for tt, ty, sev, ev, w in sorted(rows)]
@@ -76,6 +87,7 @@ def main():
     L += ["", "## 고치는 법 (편집 Claude 용)", "",
           "- 소리 급시작·급단절: 그 편집점 앞뒤 소리에 10~30ms 페이드 또는 크로스페이드를 넣고, 말끝이 잘렸으면 컷을 뒤로 0.1~0.3초 늦춘다.",
           f"- 긴 정지 화면: {STILL_MAX_S:.0f}초 안에 말에 맞춘 변화(자료 화면 교체, 강조, 천천히 확대)를 넣는다. 일정 간격 기계적 확대는 금지.",
+          f"- 너무 짧은 샷: 그 샷을 빼고 앞이나 뒤 샷을 늘려 한 샷으로 합치거나, 컷 지점을 옮겨 {MIN_SHOT_S}초 이상으로 늘린다.",
           "- 긴 무음: 문장 중간이면 0.3초 이하로 줄인다. 의도한 여운이면 그대로 둔다.",
           "- 음량·피크: 위 보정 사본을 쓰거나, 편집 프로그램 마스터에 리미터를 건다.",
           "", f"측정 원자료: `{d}`  ·  도구: video-lab {(LAB / 'VERSION').read_text().strip()}"]
