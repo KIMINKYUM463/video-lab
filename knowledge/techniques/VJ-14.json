@@ -2,8 +2,8 @@
  "id": "VJ-14",
  "name": "아이콘+빨간 X 부정 표시",
  "category": "motion-graphics",
- "status": "분석 완료",
- "version": "0.1.0",
+ "status": "검수 완료",
+ "version": "0.6.0",
  "analyzed_at": "2026-12-05",
  "agent": "frame-analyst(T0051 세션 직접)",
  "references": [
@@ -41,7 +41,8 @@
  "observed": "'편집 없이'라고 말할 때 Premiere·CapCut 로고 → 다음 초에 빨간 X 가 그어짐(1→2s). 27~30s 카메라·마이크 아이콘 3개도 같은 방식. HcmW 105s 는 진행자 팔 X 제스처 위에 빨간 X.",
  "measured": {
   "frame_evidence": "../lab-work/T0051/sheet_<ID>.jpg (0~120s 1fps), ../lab-work/T0051/evidence.jpg",
-  "uses_in_5_videos": 2
+  "uses_in_5_videos": 2,
+  "qc_verdict": "PASS (batch3_effects_qc2: 카드가 컷 f134 전에 사라짐, 문서 tx 규칙이 데모와 일치)"
  },
  "estimated": {
   "values": {},
@@ -67,17 +68,21 @@
  ],
  "license": "",
  "implementation": {
-  "method": "아이콘 PNG 팝 등장 → 0.3~1s 뒤 빨간 대각선 2개 stroke-dashoffset 그리기(부정 단어 시작 시각).",
-  "code": "",
+  "method": "Wings.tsx 이벤트/props `xmark`, scripts/install_effects.py 로 설치",
+  "code": "effects/wings-effects.patch (Wings.tsx 패치, v0.6.0 기준)",
   "preset": ""
  },
- "tests": [],
+ "tests": [
+  "tests/check_flash.py"
+ ],
  "qc": {
-  "report": "",
-  "result": ""
+  "report": "quality-control/2026-12-09_batch3_effects_qc2.md",
+  "result": "PASS (batch3_effects_qc2: 카드가 컷 f134 전에 사라짐, 문서 tx 규칙이 데모와 일치)"
  },
  "comparison": "",
- "failures": [],
+ "failures": [
+  "batch3_effects_qc X-1: 문서 tx 규칙(부정하는 말이 시작되는 단어)과 데모 불일치 → 문서 수정"
+ ],
  "stable_version": "",
  "applied_in": [],
  "performance": "",
@@ -85,6 +90,10 @@
   {
    "at": "2026-12-05",
    "change": "T0051 프레임 확인 후 등록"
+  },
+  {
+   "at": "2026-12-09",
+   "change": "v0.6.0 에서 Wings.tsx 효과 `xmark` 로 구현·독립 검수 PASS → 상태 '검수 완료'"
   }
  ]
 }

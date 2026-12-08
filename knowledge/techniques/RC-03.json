@@ -1,0 +1,63 @@
+{
+ "id": "RC-03",
+ "name": "여러 명 이름 표시·약력 카드",
+ "category": "overlay",
+ "status": "분석 완료",
+ "version": "0.1.0",
+ "analyzed_at": "2026-12-09",
+ "agent": "knowledge-manager(T-DB 정리 세션)",
+ "references": [
+  {
+   "channel": "5TF8BKFWERo·5iV7NuZBBoA",
+   "video_url": "research/findings/2026-12-09_backlog_mining.md",
+   "range": {
+    "t0": null,
+    "t1": null,
+    "f0": null,
+    "f1": null
+   }
+  }
+ ],
+ "observed": "셋이 앉은 화면에서 각자 아래 이름+한 줄 소개를 동시에, 두 사람 약력 3줄 카드.",
+ "measured": {
+  "evidence": "research/findings/2026-12-09_backlog_mining.md 8번 (프레임 확인)"
+ },
+ "estimated": {
+  "values": {},
+  "confidence": "가설(시청 효과 미검증), 구현 품 XS"
+ },
+ "unknown": [
+  "현재 namecard 는 한 명만"
+ ],
+ "purpose": "공동 출연·대담 편에서 누가 누군지 보여 준다.",
+ "apply_when": [
+  "2인 이상 출연"
+ ],
+ "avoid_when": [
+  "단독 출연"
+ ],
+ "genres": {},
+ "tools": [],
+ "license": "",
+ "implementation": {
+  "method": "WE-namecard 를 people:[{name,role,x}], lines:[] 로 확장",
+  "code": "",
+  "preset": ""
+ },
+ "tests": [],
+ "qc": {
+  "report": "",
+  "result": ""
+ },
+ "comparison": "",
+ "failures": [],
+ "stable_version": "",
+ "applied_in": [],
+ "performance": "",
+ "history": [
+  {
+   "at": "2026-12-09",
+   "change": "후보 등록(구현 없음, status 는 '분석 완료' = 연구만 됨): research/findings/2026-12-09_backlog_mining.md 8번 (프레임 확인)"
+  }
+ ]
+}

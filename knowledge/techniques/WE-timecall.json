@@ -1,0 +1,67 @@
+{
+ "id": "WE-timecall",
+ "name": "시간 콜아웃",
+ "category": "overlay",
+ "status": "검수 완료",
+ "version": "0.6.0",
+ "analyzed_at": "2026-12-09",
+ "agent": "knowledge-manager(T-DB 정리 세션)",
+ "references": [
+  {
+   "channel": "제이린",
+   "video_url": "research/findings/2026-12-04_jaelin_visual.md",
+   "range": {
+    "t0": null,
+    "t1": null,
+    "f0": null,
+    "f1": null
+   }
+  }
+ ],
+ "observed": "Wings.tsx 효과 `timecall`. 사용법·데이터 형식은 docs/EFFECTS.md 표.",
+ "measured": {
+  "render_check": "실제 렌더 확인",
+  "qc_verdict": "PASS (batch3_effects_qc2)"
+ },
+ "estimated": {
+  "values": {},
+  "confidence": "시청 효과는 검증 전"
+ },
+ "unknown": [
+  "시청 지속률·이해도에 주는 효과 미검증"
+ ],
+ "purpose": "기간·시각을 말하는 순간 오른쪽 위에 한 칸씩 쌓는다(한 달→두 달→3년).",
+ "apply_when": [
+  "기간·시각을 차례로 말할 때",
+  "대비('~가 아니라 3년')는 arrows:false"
+ ],
+ "avoid_when": [
+  "카드 쌓기와 같은 시간"
+ ],
+ "genres": {},
+ "tools": [],
+ "license": "",
+ "implementation": {
+  "method": "Wings.tsx 이벤트/props `timecall`, scripts/install_effects.py 로 설치",
+  "code": "effects/wings-effects.patch (Wings.tsx 패치, v0.6.0 기준)",
+  "preset": ""
+ },
+ "tests": [
+  "tests/check_flash.py"
+ ],
+ "qc": {
+  "report": "quality-control/2026-12-09_batch3_effects_qc2.md",
+  "result": "PASS (batch3_effects_qc2)"
+ },
+ "comparison": "",
+ "failures": [],
+ "stable_version": "",
+ "applied_in": [],
+ "performance": "",
+ "history": [
+  {
+   "at": "2026-12-09",
+   "change": "기술 DB 등록: v0.6.0 출고 효과. 상태 '검수 완료' = 코드+테스트+독립 검수 리포트"
+  }
+ ]
+}

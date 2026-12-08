@@ -1,0 +1,69 @@
+{
+ "id": "VJ-09",
+ "name": "로고 팝업",
+ "category": "overlay",
+ "status": "검수 완료",
+ "version": "0.5.0",
+ "analyzed_at": "2026-12-09",
+ "agent": "knowledge-manager(T-DB 정리 세션)",
+ "references": [
+  {
+   "channel": "제이린",
+   "video_url": "research/findings/2026-12-04_jaelin_visual.md",
+   "range": {
+    "t0": null,
+    "t1": null,
+    "f0": null,
+    "f1": null
+   }
+  }
+ ],
+ "observed": "Wings.tsx 효과 `brand`. 사용법·데이터 형식은 docs/EFFECTS.md 표.",
+ "measured": {
+  "render_check": "실제 렌더 확인",
+  "qc_verdict": "PASS (batch2_effects_qc3: f93 = '윙스라고' 3.10초). ep7_full_qc low: 왼쪽 위 로고와 같은 엠블럼 2개 동시"
+ },
+ "estimated": {
+  "values": {},
+  "confidence": "시청 효과는 검증 전"
+ },
+ "unknown": [
+  "시청 지속률·이해도에 주는 효과 미검증"
+ ],
+ "purpose": "툴·회사 이름을 말하는 순간 1~2초 로고를 보여 준다.",
+ "apply_when": [
+  "툴·회사 이름 언급"
+ ],
+ "avoid_when": [
+  "이름 카드가 떠 있는 동안",
+  "사용 권한 없는 로고"
+ ],
+ "genres": {},
+ "tools": [],
+ "license": "",
+ "implementation": {
+  "method": "Wings.tsx 이벤트/props `brand`, scripts/install_effects.py 로 설치",
+  "code": "effects/wings-effects.patch (Wings.tsx 패치, v0.6.0 기준)",
+  "preset": ""
+ },
+ "tests": [
+  "tests/check_flash.py"
+ ],
+ "qc": {
+  "report": "quality-control/2026-12-08_batch2_effects_qc3.md",
+  "result": "PASS (batch2_effects_qc3: f93 = '윙스라고' 3.10초). ep7_full_qc low: 왼쪽 위 로고와 같은 엠블럼 2개 동시"
+ },
+ "comparison": "",
+ "failures": [
+  "ep7_full_qc low: 결론 로고 팝업 엠블럼이 왼쪽 위 채널 로고와 동시에 2개(자막도 같은 말)"
+ ],
+ "stable_version": "",
+ "applied_in": [],
+ "performance": "",
+ "history": [
+  {
+   "at": "2026-12-09",
+   "change": "기술 DB 등록: v0.5.0 출고 효과. 상태 '검수 완료' = 코드+테스트+독립 검수 리포트"
+  }
+ ]
+}

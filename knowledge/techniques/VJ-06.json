@@ -1,0 +1,63 @@
+{
+ "id": "VJ-06",
+ "name": "상황 B-roll (AI/스톡) 공감 장면",
+ "category": "broll",
+ "status": "분석 완료",
+ "version": "0.1.0",
+ "analyzed_at": "2026-12-09",
+ "agent": "knowledge-manager(T-DB 정리 세션)",
+ "references": [
+  {
+   "channel": "제이린",
+   "video_url": "research/findings/2026-12-04_jaelin_visual.md",
+   "range": {
+    "t0": null,
+    "t1": null,
+    "f0": null,
+    "f1": null
+   }
+  }
+ ],
+ "observed": "시청자 고민 장면(노트북 앞 걱정하는 사람)으로 공감.",
+ "measured": {
+  "evidence": "research/findings/2026-12-04_jaelin_visual.md VJ-06: 31s (프레임 확인)"
+ },
+ "estimated": {
+  "values": {},
+  "confidence": "가설(시청 효과 미검증)"
+ },
+ "unknown": [
+  "소스 확보 방법 미정"
+ ],
+ "purpose": "시청자 고민을 장면으로 보여 준다.",
+ "apply_when": [
+  "공감 유도 구간"
+ ],
+ "avoid_when": [
+  "스톡·AI 이미지 저작권·품질 불명"
+ ],
+ "genres": {},
+ "tools": [],
+ "license": "",
+ "implementation": {
+  "method": "B-roll 이미지/영상 삽입(canvas·fullscreen)",
+  "code": "",
+  "preset": ""
+ },
+ "tests": [],
+ "qc": {
+  "report": "",
+  "result": ""
+ },
+ "comparison": "",
+ "failures": [],
+ "stable_version": "",
+ "applied_in": [],
+ "performance": "",
+ "history": [
+  {
+   "at": "2026-12-09",
+   "change": "후보 등록(구현 없음, status 는 '분석 완료' = 연구만 됨): research/findings/2026-12-04_jaelin_visual.md VJ-06: 31s (프레임 확인)"
+  }
+ ]
+}

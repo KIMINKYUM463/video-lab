@@ -1,0 +1,63 @@
+{
+ "id": "VJ-04",
+ "name": "다시 그린 데이터 표 (손글씨풍 머리글·금액 칸 초록)",
+ "category": "overlay",
+ "status": "분석 완료",
+ "version": "0.1.0",
+ "analyzed_at": "2026-12-09",
+ "agent": "knowledge-manager(T-DB 정리 세션)",
+ "references": [
+  {
+   "channel": "제이린",
+   "video_url": "research/findings/2026-12-04_jaelin_visual.md",
+   "range": {
+    "t0": null,
+    "t1": null,
+    "f0": null,
+    "f1": null
+   }
+  }
+ ],
+ "observed": "'수익화 성공 사례' 표를 다시 그려 손글씨풍 머리글, 금액 칸 초록 하이라이트.",
+ "measured": {
+  "evidence": "research/findings/2026-12-04_jaelin_visual.md VJ-04: 15s (프레임 확인)"
+ },
+ "estimated": {
+  "values": {},
+  "confidence": "가설(시청 효과 미검증)"
+ },
+ "unknown": [
+  "WE-table 과 겹침 — 변형으로 볼지 판단 필요"
+ ],
+ "purpose": "표 캡처를 읽기 좋게 재구성한다.",
+ "apply_when": [
+  "수익 표를 말할 때"
+ ],
+ "avoid_when": [
+  "원본 숫자를 바꿀 때"
+ ],
+ "genres": {},
+ "tools": [],
+ "license": "",
+ "implementation": {
+  "method": "WE-table 에 손글씨 머리글·금액 하이라이트 변형",
+  "code": "",
+  "preset": ""
+ },
+ "tests": [],
+ "qc": {
+  "report": "",
+  "result": ""
+ },
+ "comparison": "",
+ "failures": [],
+ "stable_version": "",
+ "applied_in": [],
+ "performance": "",
+ "history": [
+  {
+   "at": "2026-12-09",
+   "change": "후보 등록(구현 없음, status 는 '분석 완료' = 연구만 됨): research/findings/2026-12-04_jaelin_visual.md VJ-04: 15s (프레임 확인)"
+  }
+ ]
+}

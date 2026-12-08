@@ -1,0 +1,63 @@
+{
+ "id": "RC-16",
+ "name": "그 자리에서 새로고침 (실시간 증명)",
+ "category": "shooting",
+ "status": "분석 완료",
+ "version": "0.1.0",
+ "analyzed_at": "2026-12-09",
+ "agent": "knowledge-manager(T-DB 정리 세션)",
+ "references": [
+  {
+   "channel": "itObCxPovPY",
+   "video_url": "research/daily/2026-12-08.md",
+   "range": {
+    "t0": null,
+    "t1": null,
+    "f0": null,
+    "f1": null
+   }
+  }
+ ],
+ "observed": "수익 대시보드를 가까이 찍고 키보드 누르는 손과 로딩을 한 컷에.",
+ "measured": {
+  "evidence": "daily 12-08 itObCxPovPY 30~35s (화면 확인)"
+ },
+ "estimated": {
+  "values": {},
+  "confidence": "가설(시청 효과 미검증)"
+ },
+ "unknown": [
+  "'주작 방지' 문구는 Gemini 설명만(미확인)"
+ ],
+ "purpose": "미리 저장한 캡처가 아님을 보여 신뢰를 높인다.",
+ "apply_when": [
+  "수익 화면을 보여 줄 때"
+ ],
+ "avoid_when": [
+  "촬영 불가 영상"
+ ],
+ "genres": {},
+ "tools": [],
+ "license": "",
+ "implementation": {
+  "method": "편집이 아니라 촬영 요청 목록 항목(VJ-19 와 같은 계열)",
+  "code": "",
+  "preset": ""
+ },
+ "tests": [],
+ "qc": {
+  "report": "",
+  "result": ""
+ },
+ "comparison": "",
+ "failures": [],
+ "stable_version": "",
+ "applied_in": [],
+ "performance": "",
+ "history": [
+  {
+   "at": "2026-12-09",
+   "change": "후보 등록(구현 없음, status 는 '분석 완료' = 연구만 됨): daily 12-08 itObCxPovPY 30~35s (화면 확인)"
+  }
+ ]
+}

@@ -1,0 +1,63 @@
+{
+ "id": "RC-12",
+ "name": "숫자 확대 콜아웃",
+ "category": "overlay",
+ "status": "분석 완료",
+ "version": "0.1.0",
+ "analyzed_at": "2026-12-09",
+ "agent": "knowledge-manager(T-DB 정리 세션)",
+ "references": [
+  {
+   "channel": "nA28TER2LDs",
+   "video_url": "research/daily/2026-12-08.md",
+   "range": {
+    "t0": null,
+    "t1": null,
+    "f0": null,
+    "f1": null
+   }
+  }
+ ],
+ "observed": "작은 수익 캡처에서 금액을 빨간 박스로 잡고 선으로 이어진 큰 박스에 '₩16,082,814' 확대.",
+ "measured": {
+  "evidence": "daily 12-08 nA28TER2LDs 30s (화면 확인)"
+ },
+ "estimated": {
+  "values": {},
+  "confidence": "가설(시청 효과 미검증)"
+ },
+ "unknown": [
+  "VJ-10 확장으로 볼지 판단 필요"
+ ],
+ "purpose": "글씨 작은 캡처의 핵심 숫자를 읽히게 한다.",
+ "apply_when": [
+  "대시보드·정산 캡처"
+ ],
+ "avoid_when": [
+  "숫자를 바꿀 때"
+ ],
+ "genres": {},
+ "tools": [],
+ "license": "",
+ "implementation": {
+  "method": "canvas hl + 확대 박스 레이어(VJ-10 확장)",
+  "code": "",
+  "preset": ""
+ },
+ "tests": [],
+ "qc": {
+  "report": "",
+  "result": ""
+ },
+ "comparison": "",
+ "failures": [],
+ "stable_version": "",
+ "applied_in": [],
+ "performance": "",
+ "history": [
+  {
+   "at": "2026-12-09",
+   "change": "후보 등록(구현 없음, status 는 '분석 완료' = 연구만 됨): daily 12-08 nA28TER2LDs 30s (화면 확인)"
+  }
+ ]
+}

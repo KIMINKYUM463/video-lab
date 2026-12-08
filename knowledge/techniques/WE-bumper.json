@@ -1,0 +1,64 @@
+{
+ "id": "WE-bumper",
+ "name": "로고 범퍼 (0.9초)",
+ "category": "overlay",
+ "status": "구현 완료",
+ "version": "0.3.0",
+ "analyzed_at": "2026-12-09",
+ "agent": "knowledge-manager(T-DB 정리 세션)",
+ "references": [
+  {
+   "channel": "제이린",
+   "video_url": "research/findings/2026-12-04_jaelin_visual.md",
+   "range": {
+    "t0": null,
+    "t1": null,
+    "f0": null,
+    "f1": null
+   }
+  }
+ ],
+ "observed": "Wings.tsx 효과 `bumper`. 사용법·데이터 형식은 docs/EFFECTS.md 표.",
+ "measured": {
+  "render_check": "실제 렌더 확인",
+  "qc_verdict": "독립 검수 없음(7편 전체 검수 ep7_full_qc 에서 범퍼 첫 프레임이 기존 C 와 같다고만 관찰)"
+ },
+ "estimated": {
+  "values": {},
+  "confidence": "시청 효과는 검증 전"
+ },
+ "unknown": [
+  "시청 지속률·이해도에 주는 효과 미검증"
+ ],
+ "purpose": "후킹이 끝나고 본편이 시작됨을 알린다(VJ-07).",
+ "apply_when": [
+  "후킹 직후 본편 시작"
+ ],
+ "avoid_when": [
+  "제목 카드와 같은 자리에 동시에 쓰지 않는다(둘 중 하나)"
+ ],
+ "genres": {},
+ "tools": [],
+ "license": "",
+ "implementation": {
+  "method": "Wings.tsx 이벤트/props `bumper`, scripts/install_effects.py 로 설치",
+  "code": "effects/wings-effects.patch (Wings.tsx 패치, v0.6.0 기준)",
+  "preset": ""
+ },
+ "tests": [],
+ "qc": {
+  "report": "",
+  "result": "독립 검수 없음(7편 전체 검수 ep7_full_qc 에서 범퍼 첫 프레임이 기존 C 와 같다고만 관찰)"
+ },
+ "comparison": "",
+ "failures": [],
+ "stable_version": "",
+ "applied_in": [],
+ "performance": "",
+ "history": [
+  {
+   "at": "2026-12-09",
+   "change": "기술 DB 등록: v0.3.0 출고 효과. 상태 '구현 완료' = 코드만(독립 검수 없음). 출고 v0.3.0."
+  }
+ ]
+}

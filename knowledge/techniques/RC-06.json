@@ -1,0 +1,63 @@
+{
+ "id": "RC-06",
+ "name": "서스펜스 검은 카드 (반전 직전 멈춤)",
+ "category": "overlay",
+ "status": "분석 완료",
+ "version": "0.1.0",
+ "analyzed_at": "2026-12-09",
+ "agent": "knowledge-manager(T-DB 정리 세션)",
+ "references": [
+  {
+   "channel": "휴먼인사이드(x6CMVo3wxGY)",
+   "video_url": "research/findings/2026-12-09_backlog_mining.md",
+   "range": {
+    "t0": null,
+    "t1": null,
+    "f0": null,
+    "f1": null
+   }
+  }
+ ],
+ "observed": "반전 직전 검은 화면에 '혹시…' 한마디 0.5~1초.",
+ "measured": {
+  "evidence": "research/findings/2026-12-09_backlog_mining.md 11번, x6CMVo3wxGY 498 (프레임 확인)"
+ },
+ "estimated": {
+  "values": {},
+  "confidence": "가설(시청 효과 미검증), 구현 품 XS"
+ },
+ "unknown": [
+  "남용 시 역효과 가설"
+ ],
+ "purpose": "핵심 공개 직전에 멈춤을 만든다.",
+ "apply_when": [
+  "반전·핵심 공개 직전(편당 1회)"
+ ],
+ "avoid_when": [
+  "남용"
+ ],
+ "genres": {},
+ "tools": [],
+ "license": "",
+ "implementation": {
+  "method": "{type:'beat',t0,t1,text}",
+  "code": "",
+  "preset": ""
+ },
+ "tests": [],
+ "qc": {
+  "report": "",
+  "result": ""
+ },
+ "comparison": "",
+ "failures": [],
+ "stable_version": "",
+ "applied_in": [],
+ "performance": "",
+ "history": [
+  {
+   "at": "2026-12-09",
+   "change": "후보 등록(구현 없음, status 는 '분석 완료' = 연구만 됨): research/findings/2026-12-09_backlog_mining.md 11번, x6CMVo3wxGY 498 (프레임 확인)"
+  }
+ ]
+}

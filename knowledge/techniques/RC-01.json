@@ -1,0 +1,63 @@
+{
+ "id": "RC-01",
+ "name": "사례 카드 (사람+결과+증거 한 장)",
+ "category": "overlay",
+ "status": "분석 완료",
+ "version": "0.1.0",
+ "analyzed_at": "2026-12-09",
+ "agent": "knowledge-manager(T-DB 정리 세션)",
+ "references": [
+  {
+   "channel": "애미키/0Ui(부업극장)",
+   "video_url": "research/findings/2026-12-09_backlog_mining.md",
+   "range": {
+    "t0": null,
+    "t1": null,
+    "f0": null,
+    "f1": null
+   }
+  }
+ ],
+ "observed": "왼쪽 인물 일러스트+'50대 주부 김OO님 / 1개월 만에 월 200만 원 달성'(결과만 큰 글씨), 오른쪽 실제 대화·정산 캡처에 빨간 박스.",
+ "measured": {
+  "evidence": "research/findings/2026-12-09_backlog_mining.md 6번, AMyKzt6CSts 1347 / 0UiGCuGN648 1626 (프레임 확인)"
+ },
+ "estimated": {
+  "values": {},
+  "confidence": "가설(시청 효과 미검증), 구현 품 M"
+ },
+ "unknown": [
+  "증빙 이미지 개인정보 처리 필요(WE-redact)"
+ ],
+ "purpose": "한 사람 사례를 사람·결과·증거 한 장으로 정리한다.",
+ "apply_when": [
+  "수강생·출연자 성과 소개"
+ ],
+ "avoid_when": [
+  "실제 증빙이 없을 때"
+ ],
+ "genres": {},
+ "tools": [],
+ "license": "",
+ "implementation": {
+  "method": "{type:'case',who,before,result,img,hl} — canvas 레이아웃 재사용(왼쪽 글·오른쪽 이미지)",
+  "code": "",
+  "preset": ""
+ },
+ "tests": [],
+ "qc": {
+  "report": "",
+  "result": ""
+ },
+ "comparison": "",
+ "failures": [],
+ "stable_version": "",
+ "applied_in": [],
+ "performance": "",
+ "history": [
+  {
+   "at": "2026-12-09",
+   "change": "후보 등록(구현 없음, status 는 '분석 완료' = 연구만 됨): research/findings/2026-12-09_backlog_mining.md 6번, AMyKzt6CSts 1347 / 0UiGCuGN648 1626 (프레임 확인)"
+  }
+ ]
+}

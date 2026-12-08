@@ -2,8 +2,8 @@
  "id": "VJ-21",
  "name": "단계 아이콘 진행 바",
  "category": "infographic",
- "status": "분석 완료",
- "version": "0.1.0",
+ "status": "검수 완료",
+ "version": "0.4.0",
  "analyzed_at": "2026-12-05",
  "agent": "frame-analyst(T0051 세션 직접)",
  "references": [
@@ -21,7 +21,8 @@
  "observed": "어두운 남색 배경 가운데 둥근 사각 카드 4개(기획→가사·음악→자막·이미지→영상·썸네일)와 화살표, 말하는 단계 카드만 밝고 나머지 흐림. 약 15s 동안 단계 이동.",
  "measured": {
   "frame_evidence": "../lab-work/T0051/sheet_<ID>.jpg (0~120s 1fps), ../lab-work/T0051/evidence.jpg",
-  "uses_in_5_videos": 1
+  "uses_in_5_videos": 1,
+  "qc_verdict": "PASS (v040_effects_qc2). ep7_full_qc: 결론 단계 바 '신청'이 0.5초 일찍 켜져 FAIL(데이터)"
  },
  "estimated": {
   "values": {},
@@ -46,17 +47,21 @@
  ],
  "license": "",
  "implementation": {
-  "method": "카드 배열 + active index 를 발화 시각으로 지정, 비활성 opacity 0.4.",
-  "code": "",
+  "method": "Wings.tsx 이벤트/props `stepbar`, scripts/install_effects.py 로 설치",
+  "code": "effects/wings-effects.patch (Wings.tsx 패치, v0.6.0 기준)",
   "preset": ""
  },
- "tests": [],
+ "tests": [
+  "tests/check_flash.py"
+ ],
  "qc": {
-  "report": "",
-  "result": ""
+  "report": "quality-control/2026-12-08_v040_effects_qc2.md",
+  "result": "PASS (v040_effects_qc2). ep7_full_qc: 결론 단계 바 '신청'이 0.5초 일찍 켜져 FAIL(데이터)"
  },
  "comparison": "",
- "failures": [],
+ "failures": [
+  "ep7_full_qc: 결론 '신청' 268.07초에 켜졌으나 실제 '신청하시고'는 ~268.6초(STT 가 무음을 단어에 붙여 30.08로 잘못 잡음) — T0065"
+ ],
  "stable_version": "",
  "applied_in": [],
  "performance": "",
@@ -64,6 +69,10 @@
   {
    "at": "2026-12-05",
    "change": "T0051 프레임 확인 후 등록"
+  },
+  {
+   "at": "2026-12-09",
+   "change": "v0.4.0 에서 Wings.tsx 효과 `stepbar` 로 구현·독립 검수 PASS → 상태 '검수 완료'"
   }
  ]
 }

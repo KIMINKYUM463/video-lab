@@ -1,0 +1,70 @@
+{
+ "id": "VN-01",
+ "name": "흐림 채움 (세로 영상 → 16:9)",
+ "category": "overlay",
+ "status": "검수 완료",
+ "version": "0.6.0",
+ "analyzed_at": "2026-12-09",
+ "agent": "knowledge-manager(T-DB 정리 세션)",
+ "references": [
+  {
+   "channel": "나혼자구독",
+   "video_url": "research/findings/2026-12-04_nahonja_webtoon_visual.md",
+   "range": {
+    "t0": null,
+    "t1": null,
+    "f0": null,
+    "f1": null
+   }
+  }
+ ],
+ "observed": "Wings.tsx 효과 `blurfill`. 사용법·데이터 형식은 docs/EFFECTS.md 표.",
+ "measured": {
+  "render_check": "실제 렌더 확인",
+  "qc_verdict": "PASS (batch3_effects_qc2, 분할과 함께)"
+ },
+ "estimated": {
+  "values": {},
+  "confidence": "시청 효과는 검증 전"
+ },
+ "unknown": [
+  "시청 지속률·이해도에 주는 효과 미검증"
+ ],
+ "purpose": "세로·다른 비율 영상을 크게 흐리게 깔아 양옆 빈 곳을 채운다.",
+ "apply_when": [
+  "폰 화면 녹화·쇼츠를 보여 줄 때(5초 이하)"
+ ],
+ "avoid_when": [
+  "분할과 같은 영상을 동시에 보이게 둘 때",
+  "끝을 페이드할 때(반투명 폰이 분할 인물 얼굴 위에 겹침)"
+ ],
+ "genres": {},
+ "tools": [],
+ "license": "",
+ "implementation": {
+  "method": "Wings.tsx 이벤트/props `blurfill`, scripts/install_effects.py 로 설치",
+  "code": "effects/wings-effects.patch (Wings.tsx 패치, v0.6.0 기준)",
+  "preset": ""
+ },
+ "tests": [
+  "tests/check_flash.py"
+ ],
+ "qc": {
+  "report": "quality-control/2026-12-09_batch3_effects_qc2.md",
+  "result": "PASS (batch3_effects_qc2, 분할과 함께)"
+ },
+ "comparison": "",
+ "failures": [
+  "batch3_effects_qc F-1: 끝을 페이드해 폰이 분할 인물 얼굴 위에 겹침 → 끝은 컷, 분할로 이어 가면 t1 = 분할 t0+0.4",
+  "F-3: fill_split f120 1프레임 변화 → 원본 쇼츠 컷으로 확인(효과 결함 아님)"
+ ],
+ "stable_version": "",
+ "applied_in": [],
+ "performance": "",
+ "history": [
+  {
+   "at": "2026-12-09",
+   "change": "기술 DB 등록: v0.6.0 출고 효과. 상태 '검수 완료' = 코드+테스트+독립 검수 리포트"
+  }
+ ]
+}

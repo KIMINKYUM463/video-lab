@@ -62,3 +62,4 @@ T0020 03:31 YT_BLOCKED 6시간 대기 중, 측정 못함(blocked). 09:14 이후 
 - 2026-12-04 T0016: 돈터치·현장속으로·머니멘터리 각 1편 측정(전 구간) → research/findings/2026-12-04_side-hustle-named-channels.md, index 갱신. 일터뷰는 다운로드 3편 제한으로 다음 실행(in_progress).
 - 2026-12-04 T0016 완료: 일터뷰 iHCmjnJRmIg 측정(하드변화 13.7/분, LUFS -10.8·TP+1.2), 지정 4채널 측정 끝, index·findings 갱신
 - 2026-12-04 T0017(1차): 휴먼스토리·지식인사이드·월급쟁이부자들 각 1편 측정·compare·자막 유형 분류(대사형/대사형/질문형) → research/findings/2026-12-04_T0017_big-interview-channels.md, research/scripts/t17_caption_type.py. 신사임당·삼프로는 다운로드 3편 제한으로 다음 실행.
+- 2026-12-09 기술 DB 정리: 출고 효과 24개 중 22개를 knowledge/techniques 에 신규 등록 + VJ-14·VJ-21 갱신(검수 완료 = 코드+check_flash/test_plan_effects+독립 QC PASS, 구현 완료 5 = 독립 검수 없음), 후보 21개를 '분석 완료'로 등록(구현 없음), knowledge/rules.md 효과 규칙 8개(QC 근거, 8번은 가설). lab.py status 기술 DB: 검수 대기 1·분석 완료 30·테스트 중 3·검수 완료 19·구현 완료 5, 형식 오류 0. 규칙 자동 검사 과제 T0071 등록.

@@ -1,0 +1,70 @@
+{
+ "id": "VN-06",
+ "name": "제목 카드 (콜드 오픈 직후)",
+ "category": "overlay",
+ "status": "검수 완료",
+ "version": "0.6.0",
+ "analyzed_at": "2026-12-09",
+ "agent": "knowledge-manager(T-DB 정리 세션)",
+ "references": [
+  {
+   "channel": "나혼자구독",
+   "video_url": "research/findings/2026-12-04_nahonja_webtoon_visual.md",
+   "range": {
+    "t0": null,
+    "t1": null,
+    "f0": null,
+    "f1": null
+   }
+  }
+ ],
+ "observed": "Wings.tsx 효과 `titlecard`. 사용법·데이터 형식은 docs/EFFECTS.md 표.",
+ "measured": {
+  "render_check": "실제 렌더 확인",
+  "qc_verdict": "PASS (batch3_effects_qc2)"
+ },
+ "estimated": {
+  "values": {},
+  "confidence": "시청 효과는 검증 전"
+ },
+ "unknown": [
+  "시청 지속률·이해도에 주는 효과 미검증"
+ ],
+ "purpose": "후킹 직후 1~1.5초 제목을 보여 준다(결말 먼저 훅의 타이틀 카드).",
+ "apply_when": [
+  "콜드 오픈 직후 1~1.5초"
+ ],
+ "avoid_when": [
+  "두 발화를 이어 쓰거나 '정도' 같은 단서를 뺄 때",
+  "로고 범퍼와 동시에"
+ ],
+ "genres": {},
+ "tools": [],
+ "license": "",
+ "implementation": {
+  "method": "Wings.tsx 이벤트/props `titlecard`, scripts/install_effects.py 로 설치",
+  "code": "effects/wings-effects.patch (Wings.tsx 패치, v0.6.0 기준)",
+  "preset": ""
+ },
+ "tests": [
+  "tests/check_flash.py"
+ ],
+ "qc": {
+  "report": "quality-control/2026-12-09_batch3_effects_qc2.md",
+  "result": "PASS (batch3_effects_qc2)"
+ },
+ "comparison": "",
+ "failures": [
+  "batch3_effects_qc T-1: 퇴장 페이드가 아래 질문 카드와 반투명으로 겹침 → 위→아래 닦아내기",
+  "T-2: 두 발화를 이어 붙인 제목 문구 → 한 번에 이어 말한 구절 잘라 쓰기만"
+ ],
+ "stable_version": "",
+ "applied_in": [],
+ "performance": "",
+ "history": [
+  {
+   "at": "2026-12-09",
+   "change": "기술 DB 등록: v0.6.0 출고 효과. 상태 '검수 완료' = 코드+테스트+독립 검수 리포트"
+  }
+ ]
+}

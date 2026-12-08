@@ -1,0 +1,63 @@
+{
+ "id": "VJ-02",
+ "name": "화면 녹화 + 원형 얼굴 PIP + 파스텔 도형 장식",
+ "category": "layout",
+ "status": "분석 완료",
+ "version": "0.1.0",
+ "analyzed_at": "2026-12-09",
+ "agent": "knowledge-manager(T-DB 정리 세션)",
+ "references": [
+  {
+   "channel": "제이린",
+   "video_url": "research/findings/2026-12-04_jaelin_visual.md",
+   "range": {
+    "t0": null,
+    "t1": null,
+    "f0": null,
+    "f1": null
+   }
+  }
+ ],
+ "observed": "화면 녹화에 원형 얼굴 PIP, 파스텔 도형 장식·여백.",
+ "measured": {
+  "evidence": "research/findings/2026-12-04_jaelin_visual.md VJ-02: 48s·153s·302s (프레임 확인)"
+ },
+ "estimated": {
+  "values": {},
+  "confidence": "가설(시청 효과 미검증)"
+ },
+ "unknown": [
+  "우리 PIP 는 있으나 장식·여백 없음"
+ ],
+ "purpose": "화면 녹화 구간을 단조롭지 않게 꾸민다.",
+ "apply_when": [
+  "화면 녹화 설명"
+ ],
+ "avoid_when": [
+  "장식이 글자를 가릴 때"
+ ],
+ "genres": {},
+ "tools": [],
+ "license": "",
+ "implementation": {
+  "method": "split/PIP 레이아웃에 장식 레이어",
+  "code": "",
+  "preset": ""
+ },
+ "tests": [],
+ "qc": {
+  "report": "",
+  "result": ""
+ },
+ "comparison": "",
+ "failures": [],
+ "stable_version": "",
+ "applied_in": [],
+ "performance": "",
+ "history": [
+  {
+   "at": "2026-12-09",
+   "change": "후보 등록(구현 없음, status 는 '분석 완료' = 연구만 됨): research/findings/2026-12-04_jaelin_visual.md VJ-02: 48s·153s·302s (프레임 확인)"
+  }
+ ]
+}

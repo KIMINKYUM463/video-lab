@@ -1,0 +1,63 @@
+{
+ "id": "RC-08",
+ "name": "구독 요청 카드",
+ "category": "overlay",
+ "status": "분석 완료",
+ "version": "0.1.0",
+ "analyzed_at": "2026-12-09",
+ "agent": "knowledge-manager(T-DB 정리 세션)",
+ "references": [
+  {
+   "channel": "바코드랩(HPgOYYT2tLM)",
+   "video_url": "research/findings/2026-12-09_backlog_mining.md",
+   "range": {
+    "t0": null,
+    "t1": null,
+    "f0": null,
+    "f1": null
+   }
+  }
+ ],
+ "observed": "검은 바탕 '구독과 좋아요는 큰 힘이 됩니다'+채널 아이콘, 도입 직후 1~2초.",
+ "measured": {
+  "evidence": "research/findings/2026-12-09_backlog_mining.md 13번, HPgOYYT2tLM 33 (프레임 확인)"
+ },
+ "estimated": {
+  "values": {},
+  "confidence": "가설(시청 효과 미검증), 구현 품 XS"
+ },
+ "unknown": [
+  "효과 불확실"
+ ],
+ "purpose": "구독을 요청한다.",
+ "apply_when": [
+  "도입 직후"
+ ],
+ "avoid_when": [
+  "효과 불확실 — 낮은 순위"
+ ],
+ "genres": {},
+ "tools": [],
+ "license": "",
+ "implementation": {
+  "method": "{type:'cta',t0,t1,text}",
+  "code": "",
+  "preset": ""
+ },
+ "tests": [],
+ "qc": {
+  "report": "",
+  "result": ""
+ },
+ "comparison": "",
+ "failures": [],
+ "stable_version": "",
+ "applied_in": [],
+ "performance": "",
+ "history": [
+  {
+   "at": "2026-12-09",
+   "change": "후보 등록(구현 없음, status 는 '분석 완료' = 연구만 됨): research/findings/2026-12-09_backlog_mining.md 13번, HPgOYYT2tLM 33 (프레임 확인)"
+  }
+ ]
+}

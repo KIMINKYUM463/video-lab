@@ -1,0 +1,63 @@
+{
+ "id": "RC-15",
+ "name": "티저 구간 '[미리보기]' 고정 배지",
+ "category": "overlay",
+ "status": "분석 완료",
+ "version": "0.1.0",
+ "analyzed_at": "2026-12-09",
+ "agent": "knowledge-manager(T-DB 정리 세션)",
+ "references": [
+  {
+   "channel": "itObCxPovPY 외 7곳",
+   "video_url": "research/findings/2026-12-09_backlog_mining.md",
+   "range": {
+    "t0": null,
+    "t1": null,
+    "f0": null,
+    "f1": null
+   }
+  }
+ ],
+ "observed": "하이라이트 도입부 내내 좌상단 연두 테두리 '[미리보기]' 배지, 본편 첫 컷에서 사라짐. 레퍼런스 7곳(38X2·B0a5·Zb5v·bU0K·iHCm·oqnD·FfWQ) 에서 흔함.",
+ "measured": {
+  "evidence": "daily 12-08 itObCxPovPY 0~50s + backlog_mining 변형 목록 (화면 확인)"
+ },
+ "estimated": {
+  "values": {},
+  "confidence": "가설(시청 효과 미검증), 구현 품 XS"
+ },
+ "unknown": [
+  "본편 첫 컷 시각 정의 필요"
+ ],
+ "purpose": "티저와 본편을 구분한다.",
+ "apply_when": [
+  "30~50초 티저를 붙인 인터뷰"
+ ],
+ "avoid_when": [
+  "티저 없는 영상"
+ ],
+ "genres": {},
+ "tools": [],
+ "license": "",
+ "implementation": {
+  "method": "logoSub 위치/props 로 구간 한정 배지",
+  "code": "",
+  "preset": ""
+ },
+ "tests": [],
+ "qc": {
+  "report": "",
+  "result": ""
+ },
+ "comparison": "",
+ "failures": [],
+ "stable_version": "",
+ "applied_in": [],
+ "performance": "",
+ "history": [
+  {
+   "at": "2026-12-09",
+   "change": "후보 등록(구현 없음, status 는 '분석 완료' = 연구만 됨): daily 12-08 itObCxPovPY 0~50s + backlog_mining 변형 목록 (화면 확인)"
+  }
+ ]
+}

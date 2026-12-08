@@ -1,0 +1,63 @@
+{
+ "id": "VJ-03",
+ "name": "권위 몽타주 훅",
+ "category": "hook",
+ "status": "분석 완료",
+ "version": "0.1.0",
+ "analyzed_at": "2026-12-09",
+ "agent": "knowledge-manager(T-DB 정리 세션)",
+ "references": [
+  {
+   "channel": "제이린",
+   "video_url": "research/findings/2026-12-04_jaelin_visual.md",
+   "range": {
+    "t0": null,
+    "t1": null,
+    "f0": null,
+    "f1": null
+   }
+  }
+ ],
+ "observed": "0~10초에 강사 홍보 카드 → 작업한 아이돌 사진 3장 → 툴 화면.",
+ "measured": {
+  "evidence": "research/findings/2026-12-04_jaelin_visual.md VJ-03: 0.5s·2s·9s (프레임 확인); research/daily/2026-12-08.md 경력 포스터 팝업"
+ },
+ "estimated": {
+  "values": {},
+  "confidence": "가설(시청 효과 미검증)"
+ },
+ "unknown": [
+  "소스 권리 확인 필요"
+ ],
+ "purpose": "출연자 이력을 훅에서 한 번에 보여 준다.",
+ "apply_when": [
+  "이력이 강점인 출연자"
+ ],
+ "avoid_when": [
+  "제3자 사진·로고 권리 미확인"
+ ],
+ "genres": {},
+ "tools": [],
+ "license": "",
+ "implementation": {
+  "method": "포스터·프로필 카드 연속 팝업(daily 12-08 8qv3rGJazRw 의 이력 팝업과 같은 계열)",
+  "code": "",
+  "preset": ""
+ },
+ "tests": [],
+ "qc": {
+  "report": "",
+  "result": ""
+ },
+ "comparison": "",
+ "failures": [],
+ "stable_version": "",
+ "applied_in": [],
+ "performance": "",
+ "history": [
+  {
+   "at": "2026-12-09",
+   "change": "후보 등록(구현 없음, status 는 '분석 완료' = 연구만 됨): research/findings/2026-12-04_jaelin_visual.md VJ-03: 0.5s·2s·9s (프레임 확인); research/daily/2026-12-08.md 경력 포스터 팝업"
+  }
+ ]
+}

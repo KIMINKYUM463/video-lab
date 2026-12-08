@@ -1,0 +1,63 @@
+{
+ "id": "RC-13",
+ "name": "머리 주위 도구 아이콘 팝업",
+ "category": "overlay",
+ "status": "분석 완료",
+ "version": "0.1.0",
+ "analyzed_at": "2026-12-09",
+ "agent": "knowledge-manager(T-DB 정리 세션)",
+ "references": [
+  {
+   "channel": "dmBfiGigRfY",
+   "video_url": "research/daily/2026-12-08.md",
+   "range": {
+    "t0": null,
+    "t1": null,
+    "f0": null,
+    "f1": null
+   }
+  }
+ ],
+ "observed": "진행자 머리 양옆 위 카메라·마이크·편집 앱 아이콘.",
+ "measured": {
+  "evidence": "daily 12-08 dmBfiGigRfY 35s (화면 확인)"
+ },
+ "estimated": {
+  "values": {},
+  "confidence": "가설(시청 효과 미검증)"
+ },
+ "unknown": [
+  "VJ-14 의 아이콘과 계열 같음"
+ ],
+ "purpose": "도구·준비물을 늘어놓는 말에 아이콘을 하나씩 띄운다.",
+ "apply_when": [
+  "준비물·도구 나열"
+ ],
+ "avoid_when": [
+  "제3자 로고 권리 미확인"
+ ],
+ "genres": {},
+ "tools": [],
+ "license": "",
+ "implementation": {
+  "method": "brand 팝업 다중 배치",
+  "code": "",
+  "preset": ""
+ },
+ "tests": [],
+ "qc": {
+  "report": "",
+  "result": ""
+ },
+ "comparison": "",
+ "failures": [],
+ "stable_version": "",
+ "applied_in": [],
+ "performance": "",
+ "history": [
+  {
+   "at": "2026-12-09",
+   "change": "후보 등록(구현 없음, status 는 '분석 완료' = 연구만 됨): daily 12-08 dmBfiGigRfY 35s (화면 확인)"
+  }
+ ]
+}

@@ -1,0 +1,69 @@
+{
+ "id": "VJ-05",
+ "name": "카드 쌓기 (실제 발언·후기)",
+ "category": "overlay",
+ "status": "검수 완료",
+ "version": "0.4.0",
+ "analyzed_at": "2026-12-09",
+ "agent": "knowledge-manager(T-DB 정리 세션)",
+ "references": [
+  {
+   "channel": "제이린",
+   "video_url": "research/findings/2026-12-04_jaelin_visual.md",
+   "range": {
+    "t0": null,
+    "t1": null,
+    "f0": null,
+    "f1": null
+   }
+  }
+ ],
+ "observed": "Wings.tsx 효과 `stack`. 사용법·데이터 형식은 docs/EFFECTS.md 표.",
+ "measured": {
+  "render_check": "실제 렌더 확인",
+  "qc_verdict": "PASS (v040_effects_qc2, ep7_full_qc #7: '저는 3년을' 원본 시각과 카드 0.02초 차이)"
+ },
+ "estimated": {
+  "values": {},
+  "confidence": "시청 효과는 검증 전"
+ },
+ "unknown": [
+  "시청 지속률·이해도에 주는 효과 미검증"
+ ],
+ "purpose": "출연자 발언·실제 받은 후기를 카드로 쌓아 근거를 보여 준다.",
+ "apply_when": [
+  "출연자 발언을 근거로 쌓을 때"
+ ],
+ "avoid_when": [
+  "문구를 바꿔 쓸 때(잘라 쓰기만)",
+  "타임콜아웃과 같은 시간"
+ ],
+ "genres": {},
+ "tools": [],
+ "license": "",
+ "implementation": {
+  "method": "Wings.tsx 이벤트/props `stack`, scripts/install_effects.py 로 설치",
+  "code": "effects/wings-effects.patch (Wings.tsx 패치, v0.6.0 기준)",
+  "preset": ""
+ },
+ "tests": [
+  "tests/check_flash.py"
+ ],
+ "qc": {
+  "report": "quality-control/2026-12-08_v040_effects_qc2.md",
+  "result": "PASS (v040_effects_qc2, ep7_full_qc #7: '저는 3년을' 원본 시각과 카드 0.02초 차이)"
+ },
+ "comparison": "",
+ "failures": [
+  "v040_effects_qc: 1번 카드 문구 '한두 달이 아니라 3년을 했습니다'가 두 발화를 이은 것 → '저는 3년을 했습니다'로 잘라 씀"
+ ],
+ "stable_version": "",
+ "applied_in": [],
+ "performance": "",
+ "history": [
+  {
+   "at": "2026-12-09",
+   "change": "기술 DB 등록: v0.4.0 출고 효과. 상태 '검수 완료' = 코드+테스트+독립 검수 리포트"
+  }
+ ]
+}

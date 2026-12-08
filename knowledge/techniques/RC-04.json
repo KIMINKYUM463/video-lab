@@ -1,0 +1,61 @@
+{
+ "id": "RC-04",
+ "name": "삽입 자료 맥락 캡션",
+ "category": "overlay",
+ "status": "분석 완료",
+ "version": "0.1.0",
+ "analyzed_at": "2026-12-09",
+ "agent": "knowledge-manager(T-DB 정리 세션)",
+ "references": [
+  {
+   "channel": "EO(5ZGsrbQbcbE)",
+   "video_url": "research/findings/2026-12-09_backlog_mining.md",
+   "range": {
+    "t0": null,
+    "t1": null,
+    "f0": null,
+    "f1": null
+   }
+  }
+ ],
+ "observed": "로고·기사·캡처를 띄울 때 왼쪽 위 작은 글씨로 자료가 무엇인지 적는다.",
+ "measured": {
+  "evidence": "research/findings/2026-12-09_backlog_mining.md 9번 (프레임 확인)"
+ },
+ "estimated": {
+  "values": {},
+  "confidence": "가설(시청 효과 미검증), 구현 품 XS"
+ },
+ "unknown": [],
+ "purpose": "자료 화면이 무엇인지 말로 설명할 시간을 아낀다.",
+ "apply_when": [
+  "canvas·brand 로 자료를 띄울 때"
+ ],
+ "avoid_when": [
+  "캡션이 발화와 다른 주장을 할 때"
+ ],
+ "genres": {},
+ "tools": [],
+ "license": "",
+ "implementation": {
+  "method": "canvas·brand 에 caption 필드 추가",
+  "code": "",
+  "preset": ""
+ },
+ "tests": [],
+ "qc": {
+  "report": "",
+  "result": ""
+ },
+ "comparison": "",
+ "failures": [],
+ "stable_version": "",
+ "applied_in": [],
+ "performance": "",
+ "history": [
+  {
+   "at": "2026-12-09",
+   "change": "후보 등록(구현 없음, status 는 '분석 완료' = 연구만 됨): research/findings/2026-12-09_backlog_mining.md 9번 (프레임 확인)"
+  }
+ ]
+}

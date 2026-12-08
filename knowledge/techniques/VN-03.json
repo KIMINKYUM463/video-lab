@@ -1,0 +1,69 @@
+{
+ "id": "VN-03",
+ "name": "컷 전환 (0.2초 디졸브 + 천천히 확대)",
+ "category": "overlay",
+ "status": "검수 완료",
+ "version": "0.5.0",
+ "analyzed_at": "2026-12-09",
+ "agent": "knowledge-manager(T-DB 정리 세션)",
+ "references": [
+  {
+   "channel": "나혼자구독",
+   "video_url": "research/findings/2026-12-04_nahonja_webtoon_visual.md",
+   "range": {
+    "t0": null,
+    "t1": null,
+    "f0": null,
+    "f1": null
+   }
+  }
+ ],
+ "observed": "Wings.tsx 효과 `xfade`. 사용법·데이터 형식은 docs/EFFECTS.md 표.",
+ "measured": {
+  "render_check": "실제 렌더 확인",
+  "qc_verdict": "PASS (batch2_effects_qc3, ep7_full_qc #1)"
+ },
+ "estimated": {
+  "values": {},
+  "confidence": "시청 효과는 검증 전"
+ },
+ "unknown": [
+  "시청 지속률·이해도에 주는 효과 미검증"
+ ],
+ "purpose": "다른 촬영분·장면 사이 컷을 디졸브하고 새 컷을 천천히 확대한다.",
+ "apply_when": [
+  "다른 촬영분·다른 장면 사이 컷"
+ ],
+ "avoid_when": [
+  "같은 카메라 확대 컷(0.2초 동안 얼굴이 두 겹)"
+ ],
+ "genres": {},
+ "tools": [],
+ "license": "",
+ "implementation": {
+  "method": "Wings.tsx 이벤트/props `xfade`, scripts/install_effects.py 로 설치",
+  "code": "effects/wings-effects.patch (Wings.tsx 패치, v0.6.0 기준)",
+  "preset": ""
+ },
+ "tests": [
+  "tests/check_flash.py"
+ ],
+ "qc": {
+  "report": "quality-control/2026-12-08_batch2_effects_qc3.md",
+  "result": "PASS (batch2_effects_qc3, ep7_full_qc #1)"
+ },
+ "comparison": "",
+ "failures": [
+  "batch2_effects_qc #1: 디졸브 시작 전 새 컷 1프레임 튐(f87) → 초가 아닌 프레임으로 판정",
+  "qc2 #A: 컷 1프레임 전에 확대가 먼저 풀리던 튐 → Wings 입구에서 모든 시각을 프레임 격자에 맞춤(0.5.0)"
+ ],
+ "stable_version": "",
+ "applied_in": [],
+ "performance": "",
+ "history": [
+  {
+   "at": "2026-12-09",
+   "change": "기술 DB 등록: v0.5.0 출고 효과. 상태 '검수 완료' = 코드+테스트+독립 검수 리포트"
+  }
+ ]
+}

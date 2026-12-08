@@ -1,0 +1,63 @@
+{
+ "id": "RC-14",
+ "name": "지난 편 화면 상단 양쪽 PIP",
+ "category": "layout",
+ "status": "분석 완료",
+ "version": "0.1.0",
+ "analyzed_at": "2026-12-09",
+ "agent": "knowledge-manager(T-DB 정리 세션)",
+ "references": [
+  {
+   "channel": "y-6F_Rlr2vQ",
+   "video_url": "research/daily/2026-12-08.md",
+   "range": {
+    "t0": null,
+    "t1": null,
+    "f0": null,
+    "f1": null
+   }
+  }
+ ],
+ "observed": "진행자 바스트 샷 위 좌우에 지난 편 작업 화면 창 2개, 자막 '1,2편만 보시고'.",
+ "measured": {
+  "evidence": "daily 12-08 y-6F_Rlr2vQ 0s (화면 확인)"
+ },
+ "estimated": {
+  "values": {},
+  "confidence": "가설(시청 효과 미검증)"
+ },
+ "unknown": [
+  "VN-05 split 과 위치 다름"
+ ],
+ "purpose": "시리즈 첫머리에서 앞 편을 언급할 때 보여 준다.",
+ "apply_when": [
+  "시리즈 강의 첫머리"
+ ],
+ "avoid_when": [
+  "단독 영상"
+ ],
+ "genres": {},
+ "tools": [],
+ "license": "",
+ "implementation": {
+  "method": "split 의 media 2개를 상단 소형으로",
+  "code": "",
+  "preset": ""
+ },
+ "tests": [],
+ "qc": {
+  "report": "",
+  "result": ""
+ },
+ "comparison": "",
+ "failures": [],
+ "stable_version": "",
+ "applied_in": [],
+ "performance": "",
+ "history": [
+  {
+   "at": "2026-12-09",
+   "change": "후보 등록(구현 없음, status 는 '분석 완료' = 연구만 됨): daily 12-08 y-6F_Rlr2vQ 0s (화면 확인)"
+  }
+ ]
+}

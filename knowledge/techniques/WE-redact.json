@@ -1,0 +1,70 @@
+{
+ "id": "WE-redact",
+ "name": "개인정보 가림 (redact)",
+ "category": "overlay",
+ "status": "검수 완료",
+ "version": "0.6.0",
+ "analyzed_at": "2026-12-09",
+ "agent": "knowledge-manager(T-DB 정리 세션)",
+ "references": [
+  {
+   "channel": "애미키·0Ui·x6CM 등",
+   "video_url": "research/findings/2026-12-09_backlog_mining.md",
+   "range": {
+    "t0": null,
+    "t1": null,
+    "f0": null,
+    "f1": null
+   }
+  }
+ ],
+ "observed": "Wings.tsx 효과 `redact`. 사용법·데이터 형식은 docs/EFFECTS.md 표.",
+ "measured": {
+  "render_check": "실제 렌더 확인",
+  "qc_verdict": "PASS (v051_batch4_qc B-④: 서론 4편 1,206프레임에서 대상 선명도 ≤ 바탕 잡음). 후킹 적용은 R3 별도"
+ },
+ "estimated": {
+  "values": {},
+  "confidence": "시청 효과는 검증 전"
+ },
+ "unknown": [
+  "시청 지속률·이해도에 주는 효과 미검증"
+ ],
+ "purpose": "증빙 화면의 이름·계좌·제3자 상표·얼굴을 가린다.",
+ "apply_when": [
+  "대상이 화면에 보이는 모든 프레임"
+ ],
+ "avoid_when": [
+  "서서히 나타나게 할 때(그 사이 정보가 보임)",
+  "대상이 움직이는데 구간을 나누지 않을 때"
+ ],
+ "genres": {},
+ "tools": [],
+ "license": "",
+ "implementation": {
+  "method": "Wings.tsx 이벤트/props `redact`, scripts/install_effects.py 로 설치",
+  "code": "effects/wings-effects.patch (Wings.tsx 패치, v0.6.0 기준)",
+  "preset": ""
+ },
+ "tests": [
+  "tests/check_flash.py"
+ ],
+ "qc": {
+  "report": "quality-control/2026-12-09_v051_batch4_qc.md",
+  "result": "PASS (v051_batch4_qc B-④: 서론 4편 1,206프레임에서 대상 선명도 ≤ 바탕 잡음). 후킹 적용은 R3 별도"
+ },
+ "comparison": "",
+ "failures": [
+  "batch4_effects_qc R1(FAIL): 같은 대상이 가림 직전 58프레임 노출 → 대상이 보이는 모든 프레임을 덮는다",
+  "R2: blur 부족 → 기본 blur 40 + 회색 막"
+ ],
+ "stable_version": "",
+ "applied_in": [],
+ "performance": "",
+ "history": [
+  {
+   "at": "2026-12-09",
+   "change": "기술 DB 등록: v0.6.0 출고 효과. 상태 '검수 완료' = 코드+테스트+독립 검수 리포트"
+  }
+ ]
+}

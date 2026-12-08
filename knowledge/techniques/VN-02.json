@@ -1,0 +1,63 @@
+{
+ "id": "VN-02",
+ "name": "떠다니는 불씨 파티클 상시 배경",
+ "category": "fx",
+ "status": "분석 완료",
+ "version": "0.1.0",
+ "analyzed_at": "2026-12-09",
+ "agent": "knowledge-manager(T-DB 정리 세션)",
+ "references": [
+  {
+   "channel": "나혼자구독",
+   "video_url": "research/findings/2026-12-04_nahonja_webtoon_visual.md",
+   "range": {
+    "t0": null,
+    "t1": null,
+    "f0": null,
+    "f1": null
+   }
+  }
+ ],
+ "observed": "흐린 배경 위에 주황 점이 상시 떠다닌다.",
+ "measured": {
+  "evidence": "research/findings/2026-12-04_nahonja_webtoon_visual.md VN-02: 2.5s·11.5s (프레임 확인)"
+ },
+ "estimated": {
+  "values": {},
+  "confidence": "가설(시청 효과 미검증)"
+ },
+ "unknown": [
+  "애니메이션 방식은 하드 변화 시트로 못 봄"
+ ],
+ "purpose": "흐림 채움 배경에 생동감을 준다.",
+ "apply_when": [
+  "흐림 채움 배경"
+ ],
+ "avoid_when": [
+  "글자 가독성 저하"
+ ],
+ "genres": {},
+ "tools": [],
+ "license": "",
+ "implementation": {
+  "method": "blurfill 배경에 파티클 레이어",
+  "code": "",
+  "preset": ""
+ },
+ "tests": [],
+ "qc": {
+  "report": "",
+  "result": ""
+ },
+ "comparison": "",
+ "failures": [],
+ "stable_version": "",
+ "applied_in": [],
+ "performance": "",
+ "history": [
+  {
+   "at": "2026-12-09",
+   "change": "후보 등록(구현 없음, status 는 '분석 완료' = 연구만 됨): research/findings/2026-12-04_nahonja_webtoon_visual.md VN-02: 2.5s·11.5s (프레임 확인)"
+  }
+ ]
+}

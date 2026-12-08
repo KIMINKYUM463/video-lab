@@ -1,0 +1,63 @@
+{
+ "id": "RC-07",
+ "name": "엔딩 카드 (끝 화면 자리)",
+ "category": "overlay",
+ "status": "분석 완료",
+ "version": "0.1.0",
+ "analyzed_at": "2026-12-09",
+ "agent": "knowledge-manager(T-DB 정리 세션)",
+ "references": [
+  {
+   "channel": "신사임당·골든인터뷰",
+   "video_url": "research/findings/2026-12-09_backlog_mining.md",
+   "range": {
+    "t0": null,
+    "t1": null,
+    "f0": null,
+    "f1": null
+   }
+  }
+ ],
+ "observed": "채널 이름+가운데 로고+좌우 '다음 편·추천 영상' 빈 자리.",
+ "measured": {
+  "evidence": "research/findings/2026-12-09_backlog_mining.md 12번, rfMIJFDAjLQ 1397 / Zb5vC6OAMCk 1105 (프레임 확인)"
+ },
+ "estimated": {
+  "values": {},
+  "confidence": "가설(시청 효과 미검증), 구현 품 S"
+ },
+ "unknown": [
+  "우리 영상 끝 화면 배경 유무 확인 필요"
+ ],
+ "purpose": "끝까지 본 시청자를 다음 영상으로 보낸다.",
+ "apply_when": [
+  "영상 마지막 15~20초"
+ ],
+ "avoid_when": [
+  "끝 화면 요소를 유튜브 스튜디오에서 못 붙일 때"
+ ],
+ "genres": {},
+ "tools": [],
+ "license": "",
+ "implementation": {
+  "method": "{type:'endcard',t0,t1} — 빈 자리는 유튜브 스튜디오에서 채움",
+  "code": "",
+  "preset": ""
+ },
+ "tests": [],
+ "qc": {
+  "report": "",
+  "result": ""
+ },
+ "comparison": "",
+ "failures": [],
+ "stable_version": "",
+ "applied_in": [],
+ "performance": "",
+ "history": [
+  {
+   "at": "2026-12-09",
+   "change": "후보 등록(구현 없음, status 는 '분석 완료' = 연구만 됨): research/findings/2026-12-09_backlog_mining.md 12번, rfMIJFDAjLQ 1397 / Zb5vC6OAMCk 1105 (프레임 확인)"
+  }
+ ]
+}

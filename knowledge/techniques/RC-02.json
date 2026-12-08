@@ -1,0 +1,63 @@
+{
+ "id": "RC-02",
+ "name": "챕터 전환 슬라이드",
+ "category": "overlay",
+ "status": "분석 완료",
+ "version": "0.1.0",
+ "analyzed_at": "2026-12-09",
+ "agent": "knowledge-manager(T-DB 정리 세션)",
+ "references": [
+  {
+   "channel": "바코드랩·휴먼인사이드",
+   "video_url": "research/findings/2026-12-09_backlog_mining.md",
+   "range": {
+    "t0": null,
+    "t1": null,
+    "f0": null,
+    "f1": null
+   }
+  }
+ ],
+ "observed": "흰 바탕+작은 빨간 막대+큰 검은 제목('댓글로 해설 쓰기','컷 편집'), 또는 분홍 그라데이션 큰 제목, 0.8~1.2초.",
+ "measured": {
+  "evidence": "research/findings/2026-12-09_backlog_mining.md 7번, uMi9le1sNpQ 346·686·955 / HPgOYYT2tLM 963·1655·1745 (프레임 확인)"
+ },
+ "estimated": {
+  "values": {},
+  "confidence": "가설(시청 효과 미검증), 구현 품 S"
+ },
+ "unknown": [
+  "효과 미검증"
+ ],
+ "purpose": "강의 영상의 단계 경계를 보여 준다(질문 카드의 강의형).",
+ "apply_when": [
+  "AI윙스스쿨 강의형"
+ ],
+ "avoid_when": [
+  "인터뷰(질문 카드가 이미 그 역할)"
+ ],
+ "genres": {},
+ "tools": [],
+ "license": "",
+ "implementation": {
+  "method": "{type:'chapter_card',t0,t1,text}",
+  "code": "",
+  "preset": ""
+ },
+ "tests": [],
+ "qc": {
+  "report": "",
+  "result": ""
+ },
+ "comparison": "",
+ "failures": [],
+ "stable_version": "",
+ "applied_in": [],
+ "performance": "",
+ "history": [
+  {
+   "at": "2026-12-09",
+   "change": "후보 등록(구현 없음, status 는 '분석 완료' = 연구만 됨): research/findings/2026-12-09_backlog_mining.md 7번, uMi9le1sNpQ 346·686·955 / HPgOYYT2tLM 963·1655·1745 (프레임 확인)"
+  }
+ ]
+}
