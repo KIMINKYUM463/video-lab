@@ -65,7 +65,7 @@ AI윙스랩과 AI롱폼연구소는 **같은 편집 방식**으로 만든다 (�
 - 같은 영상을 반복 호출하지 않는다 (lab-work/<ID>/gemini.json 있으면 재사용).
 
 ## 기본 운영 = 매일 저비용 분석 (사용자 결정 2026-12-05, 크레딧 절약)
-`python automation/daily.py`: 받기·측정은 PC, 화면 설명은 Gemini 2분, Claude(Opus)는 하루 1번 읽기만(실측 1편 $0.11, 상한 $1). 결과 research/daily/, 대기열 automation/queue.txt.
+`python automation/daily.py`: 받기·측정은 PC, 화면 설명은 Gemini 2분, Claude(Opus)는 회마다 1번 읽기만(실측 1편 $0.11, 회당 상한 $1). 하루 3회(05·13·21시) × 3편 = 9편 (사용자 결정 2026-12-08). 결과 research/daily/, 대기열 automation/queue.txt.
 `lab.py run`(비싼 연구 루프)은 사용자가 직접 켜라고 할 때만 쓴다.
 
 ## 유튜브 차단 풀기 (매 실행 시작 때 확인)
