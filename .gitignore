@@ -11,3 +11,4 @@ logs/update.log
 *.mp3
 *.png
 !docs/**/*.png
+logs/daily_last.txt

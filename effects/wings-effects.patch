@@ -233,7 +233,7 @@ index 7f4fe6d..32f9d54 100644
 +        const q = spring({frame: Math.max(0, (t - it.t) * 30), fps: 30, config: {damping: 13, stiffness: 190}});
 +        const dx = (left ? 1 : -1) * i * 34;
 +        return (
-+          <div key={i} style={{position: 'absolute', top: i * 150, [left ? 'left' : 'right']: 0, width: 640, background: '#fff', borderRadius: 18,
++          <div key={i} style={{position: 'absolute', top: i * 150, [left ? 'left' : 'right']: 0, width: 610, background: '#fff', borderRadius: 18,
 +            padding: '18px 24px 20px', boxShadow: '0 16px 40px rgba(0,0,0,.4)', display: 'flex', gap: 16, alignItems: 'flex-start',
 +            opacity: Math.min(1, q * 1.4), transform: `translate(${dx}px, ${(1 - q) * 40}px) rotate(${(i % 2 ? 1 : -1) * 1.2}deg)`} as React.CSSProperties}>
 +            <div style={{flex: '0 0 auto', width: 54, height: 54, borderRadius: 27, background: it.color ?? GREEN, color: '#fff', fontWeight: 900, fontSize: 28,
