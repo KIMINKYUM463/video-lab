@@ -293,11 +293,13 @@ async function tick() {
                           : "지금 맡긴 과제가 없습니다. 다음 과제를 고르거나 대기 중입니다.";
   for (const s of d.staff) {
     const ch = chars[s.name]; if (!ch) continue;
-    const working = c.agent === s.name;
+    const working = s.working;
+    // 대화 세션이 맡긴 작업은 current.json 이 아니라 in_progress 과제로만 보인다
+    const job = c.agent === s.name ? {id: c.task, title: c.title, progress: `${mins(c.since)}분째`} : s.last.find(t => t.status === "in_progress");
     ch.el.classList.toggle("working", working); ch.el.classList.toggle("typing", working); ch.el.classList.toggle("front", working);
-    ch.el.querySelector(".st").textContent = working ? `작업 중 ${mins(c.since)}분` : `끝낸 과제 ${s.done}, 남은 과제 ${s.todo}`;
+    ch.el.querySelector(".st").textContent = working ? `작업 중 · ${job?.progress || ""}` : `끝낸 과제 ${s.done}, 남은 과제 ${s.todo}`;
     desks[s.name].el.classList.toggle("on", working);
-    if (working) { if (!busy.has(s.name)) place(s.name, desks[s.name].x, desks[s.name].y); say(s.name, `<b>${esc(c.task)}</b> ${esc(cut(c.title, 44))}`, "work", 0); }
+    if (working && job) { if (!busy.has(s.name)) place(s.name, desks[s.name].x, desks[s.name].y); say(s.name, `<b>${esc(job.id)}</b> ${esc(cut(job.title, 44))}`, "work", 0); }
   }
   chars.boss.el.querySelector(".st").textContent = c.task ? `지시 ${c.task}` : "대기";
   const total = Object.values(d.tasks).reduce((a, b) => a + b, 0) || 1;

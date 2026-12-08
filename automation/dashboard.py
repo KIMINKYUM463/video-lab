@@ -36,7 +36,7 @@ def snapshot():
     staff = []
     for name, desc in agents().items():
         mine = sorted([t for t in ts if t["agent"] == name], key=lambda t: t["updated"] or "", reverse=True)
-        staff.append({"name": name, "desc": desc, "working": cur.get("agent") == name,
+        staff.append({"name": name, "desc": desc, "working": cur.get("agent") == name or any(t["status"] == "in_progress" for t in mine),
                       "done": sum(t["status"] in ("done", "needs_review") for t in mine),
                       "todo": sum(t["status"] in ("todo", "in_progress") for t in mine),
                       "last": [{"id": t["id"], "title": t["title"], "status": t["status"], "progress": t["progress"][:160]}

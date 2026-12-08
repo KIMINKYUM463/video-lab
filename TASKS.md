@@ -24,6 +24,10 @@
 | T0041 | 3 | todo | 실사 컷 vs 자막·요소 교체 구분 (인터뷰) | frame-analyst |  |  |
 | T0046 | 3 | todo | VFR 원본 측정 프레임 번호 재확인: vlab passthrough 수정(T0022) 전 측정본 중 frames_decoded != frames_expected 인 영상 찾아 재측정 | frame-analyst |  |  |
 | T0053 | 3 | todo | subs.py 정지 노란 글씨 오검출 억제 + 다른 색(빨강·하늘) 자막 | typography |  |  |
+| T0058 | 2 | in_progress | 7편 전체에 효과 14개 적용 (W3) | engine-developer | 렌더 중 |  |
+| T0059 | 2 | in_progress | 효과 3차 묶음 (W4) | broll-visualizer | 제작 중 |  |
+| T0060 | 2 | in_progress | 효과 4차 묶음 (W5) | typography | 제작 중 |  |
+| T0061 | 2 | in_progress | 매일 분석 3편 | reference-researcher | 측정 중 |  |
 | T0028 | 1 | blocked | 편집 Claude 연결: 연구 결과를 편집 스킬로 배포 | engine-developer | AI윙스랩·AI롱폼연구소는 같은 편집 방식(사용자 2026-12-04). 편집 프로젝트 위치·렌더 도구는 아직 미확인 | 막힘: 사용자 확인 필요: 다른 PC에서 인터뷰 편집에 쓰는 프로젝트 폴더/스킬 이름과 렌더 방식. .claude/skills 작성은 대화 세션에서 |
 | T0032 | 1 | blocked | AI 인터뷰어 질문 카드 정지 줄이기: 질문 음성 1문장(≤4s)+카드 ≤5s | viewer-psychology | 이 PC 확인: ~/Downloads/윙스님_4주차_업로드/2026-12-02/V17~V19 폴더엔 최종 mp4·썸네일·제목txt 만 있음. s | 막힘: 사용자 확인 필요: V 계열(인터뷰짬뽕 질문 카드) 편집 파이프라인 소스(plan·질문 음성 대본 생성 코드·소재)가 어느 PC/경로에 있는지. 받으면 대본 규칙 수정+재렌더 가능 |
 | T0055 | 1 | blocked | AI윙스 프로그램: 질문 카드 컴포넌트 누락·마지막 flow 시각 버그 (사용자 승인 후 원본 반영) | engine-developer | 원본 읽기 확인: v2 Wings.tsx EVENT·ORDER 에 question 없음(v1 866·893행엔 있음, themes.tsx 도 v | 막힘: 사용자 승인 필요: v2 원본 Wings.tsx 에 question 카드 반영(안 A v1 모양 / 안 B 종이 카드 선택) |
