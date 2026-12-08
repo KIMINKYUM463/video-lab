@@ -1,9 +1,11 @@
 """화면 효과 자동 배치 제안 (docs/PLAN_EFFECTS.md). 렌더·Whisper 안 씀: 이미 있는 자막(subs)·단어 시각만 읽는다.
 
-python scripts/plan_effects.py <props.json> [--words words.json --offset -8.933] [--questions q.txt] [--hook] [-o out.json]
+python scripts/plan_effects.py <props.json> [--words words.json --offset -8.933] [--questions q.txt] [--hook] [--audio 소리.wav --audio-offset 0] [-o out.json]
+python scripts/plan_effects.py <props.json> --fix-cuts -o fixed_props.json   (0.4초 안 되는 샷 없애기, 카드 끝 컷은 카드 뒤로 숨김)
   props.json : 편집 build 의 구간 props (subs·cams·clips). subs 는 [{"t0","t1","text"}].
   words.json : vlab words 결과(선택). offset = props 시각 - words 시각 (예: D.mp4 words → 서론 시각이면 -8.933).
   q.txt      : 질문지(한 줄에 질문 하나, 선택). 자막이 비는 구간(진행자 목소리)에 순서대로 질문 카드.
+  --audio    : 구간 소리(선택, --words 필요). 체크·단계 시각을 STT 앞 무음 뒤 실제 말소리 시작으로 옮긴다.
   --hook     : 후킹 구간이면 가장 큰 금액 하나로 거대 글씨, 범퍼 안 넣음.
 출력: events(확신 높은 것만, build 에 그대로 붙여 넣기) + auto(이유·확신도) + review(사람·Claude 가 판단할 후보).
 원칙: 화면 글은 자막 글자를 잘라 쓰기만 한다(바꿔 쓰기·새 숫자 금지). 시각은 그 단어가 처음 나온 시각.
@@ -246,19 +248,135 @@ def plan(props, words=None, offset=0.0, questions=None, hook=False):
             reason = "겹침" if clash else "밀도 초과" if dense else "이름 카드와 동시" if name_clash else "확신 낮음"
             review.append({"event": ev, "why": why, "conf": conf, "skip": reason})
     auto.sort(key=lambda a: a["event"]["t0"]); review.sort(key=lambda a: a["event"]["t0"])
-    return {"events": [a["event"] for a in auto], "auto": auto, "review": review,
+    return {"events": [a["event"] for a in auto], "auto": auto, "review": review, "props": plan_props(props, [a["event"] for a in auto]),
             "not_planned": ["canvas·marker(이미지·좌표 필요)", "진행자 자막 색(출연자가 말하지 않는 화면인지 눈으로 확인 필요)"]}
+
+
+def plan_props(props, planned):
+    """구간 전체에 거는 효과(batch4): 질문 바·성과 고지·로고 밑 태그. build props 에 그대로 넣는다."""
+    evs = props.get("events", []) + planned
+    shown = lambda e: json.dumps({k: v for k, v in e.items() if k not in ("type", "t0", "t1", "t", "tw")}, ensure_ascii=False)
+    out = []
+    qn = sum(1 for e in evs if e["type"] == "question")
+    if qn >= 2:
+        out.append({"key": "qbar", "value": True, "why": f"질문 카드 {qn}개 → 답변 동안 지금 질문을 하단 바에", "conf": 0.8})
+    money = [e for e in evs if MONEY.search(shown(e))]
+    if money:
+        out.append({"key": "disclaimer", "value": True, "conf": 0.9,
+                    "why": f"화면에 금액이 나오는 효과 {len(money)}개 ({', '.join(sorted({e['type'] for e in money}))}) 동안 성과 고지"})
+    name = next((e["name"] for e in evs if e["type"] == "namecard" and e.get("name")), None)
+    if name:  # 한 줄 소개는 편집 쪽이 정한다(제목·발화에서 잘라 씀) → 빈 칸으로 남김
+        out.append({"key": "logoSub", "value": f" · {name}", "why": "로고 밑 이번 편 한 줄 태그 — 앞부분(편 소개)을 제목·발화에서 그대로 잘라 채워야 함 (\"3년 차\" 같은 바꿔 쓰기 금지)", "conf": 0.5, "fill": ["logoSub"]})
+    return out
+
+
+MIN_SHOT_S = 0.4  # scripts/check_video.py 와 같은 기준 (100만+ 인터뷰 최단 샷 0.5s)
+CARD_FADE = {"question": (0.3, 0.25), "canvas": (0.3, 0.25)}  # 화면 전체를 덮는 카드: Wings.tsx useInOut(t0, t1, 들어옴, 걷힘)
+
+
+def fix_cuts(props, min_s=MIN_SHOT_S):
+    """0.4초 안 되는 샷 없애기 (T0072). 고친 props 사본과 고친 내용 목록을 돌려준다.
+    7편: 카드가 t1-0.25~t1 에 걷히자마자 t1 에 카메라 복귀 컷, 0.12초 뒤 첫 문장 컷 → 걷힘 7프레임 + 4프레임 샷.
+    카드: 카드 앞 샷은 카드가 다 덮일 때까지 그대로 두고, 카드가 덮인 동안(들어옴 끝+min_s) 한 번에 원본·카메라를
+    카드 뒤 첫 샷으로 바꾼다 → 걷히면 바로 그 샷, 다음 컷은 걷힘 중간+min_s 이후.
+    나머지: 하드 컷 두 개가 min_s 안이면 뒤 프리셋을 앞 시각으로 당겨 한 컷으로 합친다.
+    shortcut: 원본이 끊기는 클립 경계(점프 컷)끼리의 간격은 보지 않음, 클립 점프 컷이 카메라 컷 근처에서 튀면 그때 넣는다."""
+    import copy
+    p = copy.deepcopy(props)
+    cams, clips, notes = sorted(p.get("cams", []), key=lambda c: c["t"]), p.get("clips", []), []
+    for e in sorted((e for e in p.get("events", []) if e["type"] in CARD_FADE), key=lambda e: e["t0"]):
+        fi, fo = CARD_FADE[e["type"]]
+        h = round(e["t0"] + fi + min_s, 3) if e["t0"] > 0.01 else e["t0"]  # 첫 카드(0초)는 앞 샷이 없다
+        z = e["t1"] - fo / 2 + min_s  # 걷힘 중간에서 min_s 안에는 컷 금지
+        if h > e["t1"] - fo - min_s:
+            notes.append(f"{e['type']} {e['t0']}~{e['t1']}: 카드가 짧아 숨길 자리 없음 → 그대로")
+            continue
+        zone = [c for c in cams if e["t0"] - 0.05 <= c["t"] < z]
+        if not zone or any(c.get("d", 0) > 0 for c in zone):
+            continue
+        cams = [c for c in cams if c not in zone] + [dict(zone[-1], t=h)]
+        cams.sort(key=lambda c: c["t"])
+        k = next((i for i, c in enumerate(clips) if i and abs(c["start"] - e["t0"]) < 0.02), None)
+        if k is not None and h > e["t0"] and clips[k]["dur"] > h - e["t0"] + min_s:
+            s = round(h - clips[k]["start"], 3)  # 카드 뒤에서 원본이 바뀌게: 앞 클립을 늘리고 카드 클립은 늦게 시작(원본 시각은 그대로 맞물림)
+            clips[k - 1]["dur"] = round(clips[k - 1]["dur"] + s, 3)
+            clips[k].update(start=h, srcStart=round(clips[k]["srcStart"] + s, 3), dur=round(clips[k]["dur"] - s, 3))
+        notes.append(f"{e['type']} {e['t0']}~{e['t1']}: 컷 {[c['t'] for c in zone]} → 카드 뒤 {h} 한 번 (s={zone[-1]['s']})")
+    i = 0
+    while i < len(cams) - 1:
+        a, b = cams[i], cams[i + 1]
+        if a.get("d", 0) == 0 and b.get("d", 0) == 0 and b["t"] - a["t"] < min_s:
+            notes.append(f"컷 {a['t']}·{b['t']} {b['t'] - a['t']:.2f}초 → {a['t']} 하나 (s={b['s']})")
+            cams[i:i + 2] = [dict(b, t=a["t"])]
+        else:
+            i += 1
+    p["cams"] = cams
+    return p, notes
+
+
+def refine_onsets(events, audio, sr, offset=0.0, words=None, words_offset=0.0):
+    """STT 단어 시작에는 앞 무음이 붙기도 한다(7편 "편집까지" 104.98 → 실제 105.58, T0065).
+    체크·단계 시각 t 가 STT 단어의 시작이고, 그 단어 구간(t0~t1) 안에서 0.15초 넘는 무음이 시작되면 무음 뒤 첫 말소리로 옮긴다.
+    단어 끝(t1)을 모르면 짧은 단어 뒤 쉼과 구분할 수 없어 옮기지 않는다.
+    audio: 모노 float 배열(시각 = props 시각 + offset). words: vlab words(시각 = props 시각 - words_offset 이 아니라 words 시각 + words_offset = props 시각)."""
+    import numpy as np
+    hop = int(sr * 0.01)
+    span = {round(w["t0"] + words_offset, 2): w["t1"] + words_offset
+            for seg in (words or {}).get("segments", []) for w in seg["words"] if "t1" in w}
+    for e in events:
+        its = e.get("items") if e["type"] == "checklist" else e.get("steps") if e["type"] == "stepbar" else None
+        for k, it in enumerate(its or []):
+            end = span.get(round(it["t"], 2))
+            if end is None:
+                continue
+            stop = min(end + 0.5, its[k + 1]["t"] if k + 1 < len(its) else end + 0.5)
+            seg = audio[max(int((it["t"] + offset) * sr), 0):max(int((stop + offset) * sr), 0)]
+            if len(seg) < hop * 20:
+                continue
+            db = 20 * np.log10(np.sqrt((seg[:len(seg) // hop * hop].reshape(-1, hop) ** 2).mean(1)) + 1e-9)
+            loud = db >= db.max() - 15  # 창 안 가장 큰 소리보다 15 dB 아래는 무음(배경음 포함)
+            quiet = 0
+            for i, on in enumerate(loud):
+                if not on:
+                    quiet += 1
+                elif quiet >= 15 and (i - quiet) * 0.01 < end - it["t"]:  # 단어 구간 안에서 시작한 0.15초 무음 뒤 첫 말소리
+                    it["t"] = round(it["t"] + i * 0.01, 2)
+                    break
+                else:
+                    quiet = 0
+    return events
+
+
+def load_audio(path, sr=16000):
+    import subprocess, numpy as np
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(path), "-f", "f32le", "-ac", "1", "-ar", str(sr), "-"], capture_output=True, check=True).stdout
+    return np.frombuffer(raw, np.float32), sr
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("props"); ap.add_argument("--words"); ap.add_argument("--offset", type=float, default=0.0)
     ap.add_argument("--questions"); ap.add_argument("--hook", action="store_true"); ap.add_argument("-o")
+    ap.add_argument("--audio", help="구간 소리(wav·mp4). --words 와 함께 주면 체크·단계 시각을 실제 말소리 시작으로 옮긴다")
+    ap.add_argument("--audio-offset", type=float, default=0.0, help="소리 시각 = props 시각 + 이 값")
+    ap.add_argument("--fix-cuts", action="store_true", help="배치 대신 0.4초 안 되는 샷을 없앤 props 를 낸다 (cams·clips 만 바뀜)")
     a = ap.parse_args()
     props = json.loads(Path(a.props).read_text(encoding="utf-8"))
+    if a.fix_cuts:
+        fixed, notes = fix_cuts(props)
+        sys.stderr.reconfigure(encoding="utf-8"); print("\n".join(notes) or "고칠 곳 없음", file=sys.stderr)
+        out = json.dumps(fixed, ensure_ascii=False, indent=1)
+        if a.o:
+            Path(a.o).write_text(out, encoding="utf-8")
+        else:
+            sys.stdout.reconfigure(encoding="utf-8"); print(out)
+        return
     words = json.loads(Path(a.words).read_text(encoding="utf-8")) if a.words else None
     qs = [l.strip() for l in Path(a.questions).read_text(encoding="utf-8").splitlines() if l.strip()] if a.questions else None
-    out = json.dumps(plan(props, words, a.offset, qs, a.hook), ensure_ascii=False, indent=1)
+    r = plan(props, words, a.offset, qs, a.hook)
+    if a.audio:
+        refine_onsets([x["event"] for x in r["auto"] + r["review"]], *load_audio(a.audio), a.audio_offset, words, a.offset)
+    out = json.dumps(r, ensure_ascii=False, indent=1)
     if a.o:
         Path(a.o).write_text(out, encoding="utf-8")
     else:

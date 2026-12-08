@@ -3,7 +3,7 @@ import json, re, sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from plan_effects import plan, money_value, MONEY, PANELS
+from plan_effects import plan, money_value, MONEY, PANELS, refine_onsets
 
 S = lambda t0, t1, text: {"t0": t0, "t1": t1, "text": text}
 all_text = lambda subs: " ".join(s["text"] for s in subs)
@@ -47,4 +47,44 @@ subs = [S(0, 3, "한 달 두 달 하는 게 아니라 저는 3년을 했습니�
 r = plan({"subs": subs})
 st = [x["event"] for x in r["auto"] + r["review"] if x["event"]["type"] == "stack"]
 assert st and [i["text"] for i in st[0]["items"]] == ["저는 3년을 했습니다", "돈이 압도적으로 크더라고요"], st
+# 5) batch4 구간 효과: 질문 2개 이상 → qbar, 금액 효과 → disclaimer, 이름 카드 → logoSub(빈 칸 채우기)
+subs = [S(0, 2, "안녕하세요 저는 김철수라고 합니다"), S(10, 13, "처음에는 100만원,"), S(13, 15, "200만원 벌었다가"), S(15, 18, "월 천만원 정도 수익을 내고 있습니다")]
+r = plan({"subs": subs, "events": [{"type": "question", "t0": 3, "t1": 5, "n": 1, "text": "a"}, {"type": "question", "t0": 6, "t1": 9, "n": 2, "text": "b"}]})
+pp = {x["key"]: x for x in r["props"]}
+assert pp["qbar"]["value"] is True and pp["disclaimer"]["value"] is True, pp
+assert pp["logoSub"]["fill"] == ["logoSub"] and "김철수" in pp["logoSub"]["value"], pp
+r = plan({"subs": [S(0, 3, "사과, 배, 감, 귤")]})  # 질문·금액·이름 없음 → 아무것도 안 켠다
+assert r["props"] == [], r["props"]
+# 6) 말소리 시작 보정: STT 단어 "나"(1.0~2.4)에 앞 무음이 붙어 실제 말은 1.6초부터 → 1.6으로.
+#    "가"(0.2~1.2)는 짧은 단어 뒤 쉼이라 단어 구간 밖 무음 → 그대로. "다"는 무음 없음 → 그대로. 단어 끝을 모르면(stepbar 2.5) 그대로
+import numpy as np
+sr = 16000
+tt = np.arange(int(sr * 4)) / sr
+voice = 0.3 * np.sin(2 * np.pi * 220 * tt)
+audio = np.where(((tt >= 0.2) & (tt < 1.2)) | ((tt >= 1.6) & (tt < 2.4)) | (tt >= 2.5), voice, 0.003 * np.sin(2 * np.pi * 50 * tt)).astype(np.float32)
+ev = [{"type": "checklist", "t0": 0.2, "t1": 3.5, "items": [{"text": "가", "t": 0.2}, {"text": "나", "t": 1.0}, {"text": "다", "t": 2.5}]},
+      {"type": "stepbar", "t0": 0, "t1": 3.5, "steps": [{"text": "a", "t": 1.0}]}]
+ev[1]["steps"].append({"text": "b", "t": 2.5})
+wd = {"segments": [{"words": [{"w": "가", "t0": 0.2, "t1": 1.2}, {"w": "나", "t0": 1.0, "t1": 2.4}, {"w": "다", "t0": 2.5, "t1": 3.5}]}]}
+refine_onsets(ev, audio, sr, words=wd)
+assert [i["t"] for i in ev[0]["items"]] == [0.2, 1.6, 2.5], ev[0]["items"]
+assert abs(ev[1]["steps"][0]["t"] - 1.6) <= 0.01 and ev[1]["steps"][1]["t"] == 2.5, ev[1]
+ev = [{"type": "checklist", "items": [{"text": "나", "t": 1.0}]}]
+assert refine_onsets(ev, audio, sr)[0]["items"][0]["t"] == 1.0, "단어 끝을 모르면 옮기지 않는다"
+# 7) 짧은 샷 없애기 (T0072, 7편 Q2 실제 값): 카드 끝 10.92 복귀 컷 + 0.12초 뒤 첫 문장 컷 → 카드가 덮인 8.72 에 한 번.
+#    카드 클립은 늦게 시작하고 앞 클립이 늘어난다(원본 시각 맞물림 유지). 카드 밖 0.2초 간격 컷 두 개는 하나로.
+from plan_effects import fix_cuts
+cm = lambda t, s, d=0: {"t": t, "s": s, "x": 990, "y": 230, "d": d}
+pr = {"events": [{"type": "question", "t0": 8.02, "t1": 10.92}],
+      "clips": [{"src": "a", "srcStart": 0.0, "start": 4.18, "dur": 3.84}, {"src": "a", "srcStart": 0.94, "start": 8.02, "dur": 2.9},
+                {"src": "a", "srcStart": 3.84, "start": 10.92, "dur": 26.34}],
+      "cams": [cm(4.18, 1.2), cm(8.02, 1.0), cm(10.92, 1.42), cm(11.04, 1.2), cm(14.66, 1.42), cm(31.42, 1.42, 0.45), cm(71.34, 1.2), cm(71.54, 1.0)]}
+fx, notes = fix_cuts(pr)
+assert [(c["t"], c["s"]) for c in fx["cams"]] == [(4.18, 1.2), (8.72, 1.2), (14.66, 1.42), (31.42, 1.42), (71.34, 1.0)], fx["cams"]
+cl = fx["clips"]
+assert (cl[0]["dur"], cl[1]["start"], cl[1]["srcStart"], cl[1]["dur"]) == (4.54, 8.72, 1.64, 2.2), cl
+assert all(abs(c["srcStart"] - c["start"] - (o["srcStart"] - o["start"])) < 1e-6 for c, o in zip(cl, pr["clips"])), "원본 시각 어긋남"
+assert pr["cams"][2]["t"] == 10.92, "원본 props 는 그대로"
+ts = [c["t"] for c in fx["cams"] if c["d"] == 0]
+assert all(b - a >= 0.4 for a, b in zip(ts, ts[1:])), ts
 print("plan_effects ok")
