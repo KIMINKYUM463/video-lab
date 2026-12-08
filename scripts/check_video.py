@@ -29,6 +29,22 @@ def short_shots(cuts, fps, min_s=MIN_SHOT_S):
     return [(a["t"], b["frame"] - a["frame"]) for a, b in zip(c, c[1:]) if b["frame"] - a["frame"] < n]
 
 
+JUMP_AREA = 0.08  # 7편 QC(T0076): 같은 구도 안 원본 점프 컷은 면적 0.10~0.17, 자막 교체는 0.05 안팎
+
+
+def zoom_jumps(cuts, fps, min_s=MIN_SHOT_S):
+    """전면 컷 뒤 min_s 안에 같은 구도 점프 컷(면적 JUMP_AREA~FULL_CUT_AREA)이 오면 [(전면 컷 t, 프레임 수)].
+    shortcut: 완성 영상만 보므로 카드가 걷히는 순간도 걸린다(확인 권장으로만 냄), 원본 클립을 알면 원본 프레임 차이로 바꾼다."""
+    out = []
+    for i, a in enumerate(cuts):
+        if a["area"] < FULL_CUT_AREA:
+            continue
+        nxt = next((b for b in cuts[i + 1:] if b["frame"] > a["frame"]), None)
+        if nxt and JUMP_AREA <= nxt["area"] < FULL_CUT_AREA and nxt["frame"] - a["frame"] < round(min_s * fps):
+            out.append((a["t"], nxt["frame"] - a["frame"]))
+    return out
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser()
@@ -51,7 +67,8 @@ def main():
     d = vlab.out_dir(src)
     csv = np.loadtxt(d / "frame_diff.csv", delimiter=",", skiprows=1)
     stills = [(s, e) for s, e in still_runs(csv[:, 1], csv[:, 2]) if e - s >= STILL_MAX_S]
-    shorts = short_shots(vlab.load(d, "frames.json")["cuts"], meta["fps"])
+    cuts = vlab.load(d, "frames.json")["cuts"]
+    shorts, jumps = short_shots(cuts, meta["fps"]), zoom_jumps(cuts, meta["fps"])
 
     print("3/4 음량 판정…")
     lufs, tp = au["integrated_lufs"], au["true_peak_dbtp"]
@@ -65,7 +82,7 @@ def main():
         print("4/4 음량은 목표 안 — 보정 사본 만들지 않음"); r = None
 
     high = [i for i in issues if i["severity"] == "high"]
-    verdict = "수정 필요" if high or stills or shorts else ("확인 권장" if issues else "통과")
+    verdict = "수정 필요" if high or stills or shorts else ("확인 권장" if issues or jumps else "통과")
     L = [f"# 검수 — {src.name}", "",
          f"- 판정: **{verdict}**  (자동 측정 결과. 지적된 곳은 해당 시각을 직접 보고 듣고 확정할 것)",
          f"- 길이 {mmss(meta['duration_s'])} · {meta['width']}x{meta['height']} · {meta['fps']}fps",
@@ -76,9 +93,11 @@ def main():
     rows = [(i["t"], i["type"], i["severity"], i["evidence"], i.get("words", "")) for i in issues]
     rows += [(s, "long_still_screen", "high", f"화면이 {e - s:.1f}초 동안 멈춤 (기준 {STILL_MAX_S:.0f}초)", "") for s, e in stills[:15]]
     rows += [(t0, "short_shot", "high", f"샷이 {n}프레임({n / meta['fps']:.2f}초)뿐 (기준 {MIN_SHOT_S}초)", "") for t0, n in shorts]
+    rows += [(t0, "zoom_then_jump", "medium", f"확대 컷 {n}프레임({n / meta['fps']:.2f}초) 뒤 같은 구도 점프 컷 (사실상 짧은 샷, 카드 걷힘이면 무시)", "") for t0, n in jumps]
     names = {"abrupt_end": "소리 급단절(말끝 잘림 후보)", "abrupt_start": "소리 급시작(편집점 툭 튐)", "long_silence": "긴 무음",
              "clipping": "클리핑(소리 찢어짐)", "true_peak_over_-1dBTP": "피크 과다", "black_frames": "검은 화면",
-             "long_still_screen": "긴 정지 화면", "short_shot": "너무 짧은 샷(화면 튐)"}
+             "long_still_screen": "긴 정지 화면", "short_shot": "너무 짧은 샷(화면 튐)",
+             "zoom_then_jump": "확대 컷 뒤 점프 컷"}
     if rows:
         L += ["| 시각 | 문제 | 심각도 | 근거 | 그때 말 |", "|---|---|---|---|---|"]
         L += [f"| {mmss(tt)} | {names.get(ty, ty)} | {sev} | {ev} | {w} |" for tt, ty, sev, ev, w in sorted(rows)]
@@ -88,6 +107,7 @@ def main():
           "- 소리 급시작·급단절: 그 편집점 앞뒤 소리에 10~30ms 페이드 또는 크로스페이드를 넣고, 말끝이 잘렸으면 컷을 뒤로 0.1~0.3초 늦춘다.",
           f"- 긴 정지 화면: {STILL_MAX_S:.0f}초 안에 말에 맞춘 변화(자료 화면 교체, 강조, 천천히 확대)를 넣는다. 일정 간격 기계적 확대는 금지.",
           f"- 너무 짧은 샷: 그 샷을 빼고 앞이나 뒤 샷을 늘려 한 샷으로 합치거나, 컷 지점을 옮겨 {MIN_SHOT_S}초 이상으로 늘린다.",
+          f"- 확대 컷 뒤 점프 컷: 확대 컷을 원본 점프 컷 프레임으로 옮겨 한 번에 바뀌게 하거나, 둘 사이를 {MIN_SHOT_S}초 이상 뗀다.",
           "- 긴 무음: 문장 중간이면 0.3초 이하로 줄인다. 의도한 여운이면 그대로 둔다.",
           "- 음량·피크: 위 보정 사본을 쓰거나, 편집 프로그램 마스터에 리미터를 건다.",
           "", f"측정 원자료: `{d}`  ·  도구: video-lab {(LAB / 'VERSION').read_text().strip()}"]
