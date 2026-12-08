@@ -13,7 +13,7 @@ if not wings.exists():
 before = wings.read_bytes()  # 실패하면 이 상태로 되돌린다
 now = before.decode("utf-8")
 bak = wings.with_suffix(".tsx.bak")
-DONE = "canvas: Canvas"  # 이번 버전(v0.5.0)에만 있는 줄
+DONE = "srcStart - k.start"  # 이번 버전(v0.5.1: 원본 프레임 위치 수정 T0064)에만 있는 줄. v0.5.0 이하는 아래에서 .bak 으로 되돌린 뒤 다시 넣는다
 if DONE in now:
     sys.exit("이미 설치되어 있습니다.")
 if "bigtype: BigType" in now:  # v0.3.0·v0.4.0 효과가 깔린 상태 → 원본(.bak)으로 되돌린 뒤 새 패치를 넣는다

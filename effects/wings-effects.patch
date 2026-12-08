@@ -1,5 +1,5 @@
 diff --git a/editor/src/wings/Wings.tsx b/editor/src/wings/Wings.tsx
-index 7f4fe6d..f538407 100644
+index 7f4fe6d..ec321fa 100644
 --- a/editor/src/wings/Wings.tsx
 +++ b/editor/src/wings/Wings.tsx
 @@ -1,14 +1,14 @@
@@ -20,7 +20,26 @@ index 7f4fe6d..f538407 100644
  export type Ev = {type: string; t0: number; t1: number; [k: string]: any};
  export type WProps = {
    fps: number; width: number; height: number; durationInFrames: number; dur: number;
-@@ -148,12 +148,12 @@ const FaceLayer: React.FC<{p: WProps}> = ({p}) => {
+@@ -111,7 +111,8 @@ const VideoLayer: React.FC<{p: WProps}> = ({p}) => {
+         if (to <= from) return null;
+         return (
+           <Sequence key={i} from={from} durationInFrames={to - from}>
+-            <OffthreadVideo src={staticFile(k.src)} startFrom={Math.round(k.srcStart * fps)} muted
++            {/* 원본 위치 = 타임라인 프레임 + 반올림한 (srcStart−start): from·startFrom 을 따로 반올림하면 원본이 최대 1프레임 밀려 카메라 전환과 어긋난다 (T0064) */}
++            <OffthreadVideo src={staticFile(k.src)} startFrom={from + Math.round((k.srcStart - k.start) * fps)} muted
+               style={{width: 1920, height: 1080}} />
+           </Sequence>
+         );
+@@ -136,7 +137,7 @@ const FaceLayer: React.FC<{p: WProps}> = ({p}) => {
+         return (
+           <Sequence key={i} from={from} durationInFrames={to - from}>
+             <div style={{position: 'absolute', left: L, top: T, width: S, height: S, filter: 'drop-shadow(0 10px 24px rgba(0,0,0,.35))'}}>
+-              <OffthreadVideo src={staticFile(k.face)} startFrom={Math.round(k.srcStart * fps)} muted
++              <OffthreadVideo src={staticFile(k.face)} startFrom={from + Math.round((k.srcStart - k.start) * fps)} muted
+                 style={{width: S, height: S, clipPath: clip}} />
+               <div style={{position: 'absolute', inset: 0, borderRadius: '50%', boxShadow: `inset 0 0 0 6px ${YEL}`, clipPath: clip}} />
+             </div>
+@@ -148,12 +149,12 @@ const FaceLayer: React.FC<{p: WProps}> = ({p}) => {
  };
  
  // ───────── 로고 (좌측 상단) ─────────
@@ -35,7 +54,7 @@ index 7f4fe6d..f538407 100644
      </div>
    </div>
  );
-@@ -166,13 +166,20 @@ const Subs: React.FC<{p: WProps}> = ({p}) => {
+@@ -166,13 +167,20 @@ const Subs: React.FC<{p: WProps}> = ({p}) => {
    const s = p.subs.find((x) => t >= x.t0 && t < x.t1);
    if (!s) return null;
    const k = (t - s.t0) * fps; // 등장 후 프레임
@@ -59,7 +78,7 @@ index 7f4fe6d..f538407 100644
          </span>
        </div>
      );
-@@ -180,9 +187,9 @@ const Subs: React.FC<{p: WProps}> = ({p}) => {
+@@ -180,9 +188,9 @@ const Subs: React.FC<{p: WProps}> = ({p}) => {
    if (p.style === 'intro') {
      return (
        <div style={{position: 'absolute', left: 0, right: 0, bottom: 74, textAlign: 'center'}}>
@@ -71,7 +90,7 @@ index 7f4fe6d..f538407 100644
          </span>
        </div>
      );
-@@ -190,7 +197,7 @@ const Subs: React.FC<{p: WProps}> = ({p}) => {
+@@ -190,7 +198,7 @@ const Subs: React.FC<{p: WProps}> = ({p}) => {
    if (p.style === 'body') {
      return (
        <div style={{position: 'absolute', left: 0, right: 0, bottom: 56, textAlign: 'center'}}>
@@ -80,7 +99,7 @@ index 7f4fe6d..f538407 100644
            padding: '12px 30px 14px', borderRadius: 18, boxShadow: '0 8px 26px rgba(0,0,0,.28)', letterSpacing: -1,
            borderBottom: `6px solid ${BLUE}`}}>
            <Hi text={s.text} hi={s.hi} color={BLUE} />
-@@ -203,9 +210,9 @@ const Subs: React.FC<{p: WProps}> = ({p}) => {
+@@ -203,9 +211,9 @@ const Subs: React.FC<{p: WProps}> = ({p}) => {
    return (
      <div style={{position: 'absolute', left: 120, bottom: 86, display: 'flex', alignItems: 'stretch', transform: `translateX(${x}px)`}}>
        <div style={{width: 10, background: YEL, borderRadius: 6, marginRight: 22}} />
@@ -92,7 +111,16 @@ index 7f4fe6d..f538407 100644
        </span>
      </div>
    );
-@@ -659,28 +666,312 @@ const Emoji: React.FC<{e: Ev}> = ({e}) => {
+@@ -601,7 +609,7 @@ const Subscribe: React.FC<{e: Ev}> = ({e}) => {
+         <div style={{display: 'flex', alignItems: 'center', gap: 16, background: '#fff', borderRadius: 60, padding: '14px 30px 14px 16px',
+           boxShadow: '0 14px 30px rgba(0,0,0,.4)'}}>
+           <Img src={staticFile('emblem.png')} style={{height: 64}} />
+-          <div style={{fontWeight: 900, fontSize: 40, color: NAVY}}>AI윙스스쿨</div>
++          <div style={{fontWeight: 900, fontSize: 40, color: NAVY}}>{(e as any).name ?? 'AI윙스스쿨'}</div>
+         </div>
+         <div style={{background: clicked ? '#E5E5E5' : RED, color: clicked ? '#333' : '#fff', fontWeight: 900, fontSize: 44, borderRadius: 60,
+           padding: '22px 46px', boxShadow: '0 14px 30px rgba(0,0,0,.4)', transform: `scale(${clicked && t < e.t0 + 1.05 ? 0.92 : 1})`}}>
+@@ -659,28 +667,312 @@ const Emoji: React.FC<{e: Ev}> = ({e}) => {
    );
  };
  
@@ -410,7 +438,7 @@ index 7f4fe6d..f538407 100644
        {brolls.filter(live).map((e, i) => <Broll key={`b${i}`} e={e} />)}
        {p.style === 'outro' || p.style === 'intro' ? (
          <AbsoluteFill style={{background: 'radial-gradient(ellipse at center, rgba(0,0,0,0) 60%, rgba(0,0,0,.35) 100%)'}} />
-@@ -693,7 +984,7 @@ export const Wings: React.FC<WProps> = (p) => {
+@@ -693,7 +985,7 @@ export const Wings: React.FC<WProps> = (p) => {
          return C ? <C key={`${e.type}${e.t0}${i}`} e={e} cams={p.cams} /> : null;
        })}
        <Subs p={p} />
