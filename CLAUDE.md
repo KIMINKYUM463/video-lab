@@ -65,7 +65,7 @@ AI윙스랩과 AI롱폼연구소는 **같은 편집 방식**으로 만든다 (�
 - 같은 영상을 반복 호출하지 않는다 (lab-work/<ID>/gemini.json 있으면 재사용).
 
 ## 기본 운영 = 매일 저비용 분석 (사용자 결정 2026-12-05, 크레딧 절약)
-`python automation/daily.py`: 받기·측정은 PC, 화면 설명은 Gemini 2분, Claude(Opus)는 회마다 1번 읽기만(실측 1편 $0.11, 회당 상한 $1). 1시간마다 회당 10편, 실행 잠금으로 겹치면 건너뜀 = 사실상 연속 실행. 대기열 20편 밑이면 automation/queries.txt 검색어로 30편 자동 보충 (사용자 결정 2026-12-09). 결과 research/daily/, 대기열 automation/queue.txt.
+`python automation/daily.py`: 받기·측정은 PC, 화면 설명은 Gemini 2분, Claude(Opus)는 회마다 1번 읽기만(실측 1편 $0.11, 회당 상한 $1). 작업자 2명(VideoLabResearch, VideoLabResearch2 --worker 2)이 각자 1시간마다 회당 10편, 대기열 선점으로 영상 중복 없음, 같은 작업자는 잠금으로 겹치면 건너뜀. 대기열 20편 밑이면 automation/queries.txt 검색어로 30편 자동 보충 (사용자 결정 2026-12-09). 결과 research/daily/, 대기열 automation/queue.txt.
 `lab.py run`(비싼 연구 루프)은 사용자가 직접 켜라고 할 때만 쓴다.
 분석량을 늘릴 때는 `daily.py --n N`(실행 잠금 있음). 토큰 규칙(research/findings/2026-12-09_token_efficiency.md): 편집 수정은 fork 대신 짧은 지시의 새 에이전트, 작은 값은 직접. 직원 모델: 코드·구현은 sonnet, 정리·분류는 haiku, 검수(qc)와 판단이 어려운 일만 기본 모델. QC는 자동 검사 → 걸린·바뀐 구간만 에이전트, 전체 QC는 최종본 1회.
 

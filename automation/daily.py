@@ -155,23 +155,28 @@ def daily(n):
     lines = fill_queue(QUEUE.read_text(encoding="utf-8").splitlines())
     done, notes = [], []
     tried = 0
-    for line in [l for l in lines if video_id(l)]:
-        if tried >= n:  # 실패도 1편으로 센다: 실패가 이어져도 하루 n편 넘게 받지 않는다
+    while tried < n:  # 실패도 1편으로 센다: 실패가 이어져도 n편 넘게 받지 않는다
+        # 매번 파일에서 맨 앞 영상을 꺼내 바로 뺀다(선점): 동시에 도는 다른 작업자와 같은 영상을 받지 않게
+        line = next((l for l in QUEUE.read_text(encoding="utf-8").splitlines() if video_id(l)), None)
+        if not line:
             break
         tried += 1
         vid = video_id(line)
+        drop(vid)
         try:
             measure(vid, 720)
         except Stop as e:
+            with open(QUEUE, "a", encoding="utf-8") as f:
+                f.write(line + "\n")  # 차단·디스크 부족은 영상 탓이 아니니 대기열에 되돌린다
             notes.append(f"중단: {e}"); break
         except Exception as e:
             notes.append(f"{vid} 건너뜀: {e}"); lab.log("daily.jsonl", {"video": vid, "ok": False, "note": str(e)[:300]})
-            drop(vid); continue
+            continue
         try:
             describe(vid)
         except (Exception, SystemExit) as e:  # gemini_video 는 오류 때 sys.exit 한다
             notes.append(f"{vid} Gemini 실패: {str(e)[:150]}")
-        done.append(vid); drop(vid)  # 중간에 끊겨도 같은 영상을 다시 받지 않게
+        done.append(vid)
         lab.STATE.mkdir(parents=True, exist_ok=True)
         PENDING.write_text(" ".join((PENDING.read_text(encoding="utf-8").split() if PENDING.exists() else []) + [vid]), encoding="utf-8")
     lines = QUEUE.read_text(encoding="utf-8").splitlines()  # 아래 "남은 대기" 수를 실제 파일 기준으로
@@ -212,12 +217,18 @@ if __name__ == "__main__":
             except Exception as e:
                 print(f"FAIL {v}: {e}")
     else:
-        # 두 실행이 겹치면 대기열 앞 영상을 같이 받는다: 6시간 안의 잠금이 있으면(끊긴 실행의 잠금은 6시간 뒤 무시) 이번 실행은 건너뛴다
-        lock = lab.STATE / "daily.lock"
+        # --worker K: 작업자마다 잠금·요약 대기 파일을 따로 둔다(영상은 대기열 선점으로 나눔). 같은 작업자 번호가 겹치면 건너뛴다
+        # (끊긴 실행의 잠금은 6시간 뒤 무시)
+        a = sys.argv[1:]
+        n = int(a[a.index("--n") + 1]) if "--n" in a else 3
+        k = a[a.index("--worker") + 1] if "--worker" in a else ""
+        lock = lab.STATE / f"daily{k}.lock"
+        if k:
+            PENDING = lab.STATE / f"pending_summary{k}.txt"
         if lock.exists() and time.time() - lock.stat().st_mtime < 6 * 3600:
             sys.exit(f"SKIP 다른 분석이 실행 중 ({lock.read_text()})")
         lock.write_text(lab.now())
         try:
-            daily(int(sys.argv[2]) if sys.argv[1:2] == ["--n"] else 3)
+            daily(n)
         finally:
             lock.unlink(missing_ok=True)
