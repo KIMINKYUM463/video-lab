@@ -1,0 +1,63 @@
+{
+  "id": "RC-24",
+  "name": "그 자리에서 검색해 근거 보여주기",
+  "category": "shooting",
+  "status": "분석 완료",
+  "version": "0.1.0",
+  "analyzed_at": "2026-12-09",
+  "agent": "knowledge-manager(daily 정리 세션)",
+  "references": [
+    {
+      "channel": "_a_s53i1q9k",
+      "video_url": "research/daily/2026-12-08.md",
+      "range": {
+        "t0": null,
+        "t1": null,
+        "f0": null,
+        "f1": null
+      }
+    }
+  ],
+  "observed": "모니터를 비스듬히 찍은 화면에서 구글에 '쿠팡 파트너스 수익'을 입력하고, 검색 결과의 AI 개요와 수수료 3% 문단을 클로즈업.",
+  "measured": {
+    "evidence": "약 100~115초, 화면 확인"
+  },
+  "estimated": {
+    "values": {},
+    "confidence": "가설(시청 효과 미검증)"
+  },
+  "unknown": [
+    "검색 결과 재현성 미확인"
+  ],
+  "purpose": "수수료·정책처럼 사실 확인이 필요한 말에 화면 녹화 대신 실제 검색 과정을 카메라로 보여 근거를 세운다.",
+  "apply_when": [
+    "수수료·정책 등 사실 확인이 필요한 말이 나올 때"
+  ],
+  "avoid_when": [
+    "검색 결과가 실시간으로 바뀌어 재현되지 않는 경우"
+  ],
+  "genres": {},
+  "tools": [],
+  "license": "",
+  "implementation": {
+    "method": "모니터를 카메라로 찍으며 검색창 입력 후 결과 문단까지 카메라 이동",
+    "code": "",
+    "preset": ""
+  },
+  "tests": [],
+  "qc": {
+    "report": "",
+    "result": ""
+  },
+  "comparison": "RC-16(새로고침 실시간 증명)과 같은 '그 자리에서' 계열, 이쪽은 검색 근거 문단.",
+  "failures": [],
+  "stable_version": "",
+  "applied_in": [],
+  "performance": "",
+  "history": [
+    {
+      "at": "2026-12-09",
+      "change": "후보 등록(구현 없음, status '분석 완료' = 연구만 됨): daily 12-08 _a_s53i1q9k (약 100~115초, 화면 확인)"
+    }
+  ]
+}

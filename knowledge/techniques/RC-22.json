@@ -1,0 +1,63 @@
+{
+  "id": "RC-22",
+  "name": "집 안 동선 따라 장소 바꾸는 인터뷰",
+  "category": "shooting",
+  "status": "분석 완료",
+  "version": "0.1.0",
+  "analyzed_at": "2026-12-09",
+  "agent": "knowledge-manager(daily 정리 세션)",
+  "references": [
+    {
+      "channel": "tbUoTgtJGac",
+      "video_url": "research/daily/2026-12-08.md",
+      "range": {
+        "t0": null,
+        "t1": null,
+        "f0": null,
+        "f1": null
+      }
+    }
+  ],
+  "observed": "도어락이 있는 현관문 컷 다음 거실에 서 있는 출연자, 창가, 주방에서 컵을 드는 장면으로 장소를 옮기며 이야기.",
+  "measured": {
+    "evidence": "약 35~80초, 화면 확인"
+  },
+  "estimated": {
+    "values": {},
+    "confidence": "가설(시청 효과 미검증)"
+  },
+  "unknown": [
+    "배경 교체의 시청 효과 미확인"
+  ],
+  "purpose": "질문 묶음마다 장소를 바꿔 컷마다 배경이 달라지게 해 단조로움을 줄인다.",
+  "apply_when": [
+    "재택 부업 출연자 인터뷰에서 질문 묶음마다"
+  ],
+  "avoid_when": [
+    "출연자 집 촬영 동의가 없는 경우"
+  ],
+  "genres": {},
+  "tools": [],
+  "license": "",
+  "implementation": {
+    "method": "질문 묶음마다 거실·작업 책상·주방 등 위치를 바꿔 촬영",
+    "code": "",
+    "preset": ""
+  },
+  "tests": [],
+  "qc": {
+    "report": "",
+    "result": ""
+  },
+  "comparison": "RC-23(1회 장소 전환으로 생활 방식 증명)과 달리 질문 묶음 단위 배경 교체.",
+  "failures": [],
+  "stable_version": "",
+  "applied_in": [],
+  "performance": "",
+  "history": [
+    {
+      "at": "2026-12-09",
+      "change": "후보 등록(구현 없음, status '분석 완료' = 연구만 됨): daily 12-08 tbUoTgtJGac (약 35~80초, 화면 확인)"
+    }
+  ]
+}

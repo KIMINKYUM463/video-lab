@@ -1,0 +1,63 @@
+{
+  "id": "RC-25",
+  "name": "가면 쓴 진행자",
+  "category": "overlay",
+  "status": "분석 완료",
+  "version": "0.1.0",
+  "analyzed_at": "2026-12-09",
+  "agent": "knowledge-manager(daily 정리 세션)",
+  "references": [
+    {
+      "channel": "HcmWo88rwPQ",
+      "video_url": "research/daily/2026-12-08.md",
+      "range": {
+        "t0": null,
+        "t1": null,
+        "f0": null,
+        "f1": null
+      }
+    }
+  ],
+  "observed": "헤드폰을 쓴 3D 개구리 가면으로 얼굴을 가린 채 정면 바스트 샷으로 진행. 왼쪽 위 채널 로고도 같은 캐릭터.",
+  "measured": {
+    "evidence": "약 0초~, 화면 확인 (N2nF0bBLfiU 약 0초~ 동일 캐릭터)"
+  },
+  "estimated": {
+    "values": {},
+    "confidence": "가설(시청 효과 미검증)"
+  },
+  "unknown": [
+    "시청자 신뢰·이탈 영향 미측정"
+  ],
+  "purpose": "얼굴 공개를 원하지 않는 출연자를 블러 대신 캐릭터 가면으로 가리고, 같은 캐릭터를 로고·자막 장식에 이어 쓴다.",
+  "apply_when": [
+    "얼굴 공개를 원하지 않는 부업 출연자 인터뷰"
+  ],
+  "avoid_when": [
+    "출연자 얼굴 식별이 핵심 근거인 경우"
+  ],
+  "genres": {},
+  "tools": [],
+  "license": "",
+  "implementation": {
+    "method": "출연자 얼굴 위에 캐릭터 가면 씌우기, 같은 캐릭터를 로고에 사용",
+    "code": "",
+    "preset": ""
+  },
+  "tests": [],
+  "qc": {
+    "report": "",
+    "result": ""
+  },
+  "comparison": "VJ-19(블러 등 얼굴 처리 증거 장면)와 달리 얼굴을 캐릭터로 대체.",
+  "failures": [],
+  "stable_version": "",
+  "applied_in": [],
+  "performance": "",
+  "history": [
+    {
+      "at": "2026-12-09",
+      "change": "후보 등록(구현 없음, status '분석 완료' = 연구만 됨): daily 12-08 HcmWo88rwPQ (약 0초~, 화면 확인 (N2nF0bBLfiU 약 0초~ 동일 캐릭터))"
+    }
+  ]
+}

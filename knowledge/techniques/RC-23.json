@@ -1,0 +1,63 @@
+{
+  "id": "RC-23",
+  "name": "해외 랜드마크 배경 인터뷰",
+  "category": "shooting",
+  "status": "분석 완료",
+  "version": "0.1.0",
+  "analyzed_at": "2026-12-09",
+  "agent": "knowledge-manager(daily 정리 세션)",
+  "references": [
+    {
+      "channel": "nA28TER2LDs",
+      "video_url": "research/daily/2026-12-08.md",
+      "range": {
+        "t0": null,
+        "t1": null,
+        "f0": null,
+        "f1": null
+      }
+    }
+  ],
+  "observed": "앞부분 실내 책상에서 증거 화면을 보여 주고, 타이틀 후 마리나베이샌즈가 보이는 물가에서 음료·태블릿을 든 출연자가 인사하며 인터뷰.",
+  "measured": {
+    "evidence": "약 40~115초, 화면 확인"
+  },
+  "estimated": {
+    "values": {},
+    "confidence": "가설(시청 효과 미검증)"
+  },
+  "unknown": [
+    "장소 효과의 시청 지속률 미측정"
+  ],
+  "purpose": "'어디서든 일한다'는 생활 방식을 배경 장소로 증명한다. 증거는 실내, 본 인터뷰는 생활 장소에서 찍어 훅 뒤에 장소를 바꾼다.",
+  "apply_when": [
+    "출연자가 생활 방식(어디서든 일함)을 내세울 때"
+  ],
+  "avoid_when": [
+    "해당 장소 촬영 허가·비용 문제가 있는 경우"
+  ],
+  "genres": {},
+  "tools": [],
+  "license": "",
+  "implementation": {
+    "method": "증거 설명은 실내에서 찍고, 훅 뒤 생활 장소(랜드마크 배경)로 전환해 본 인터뷰 진행",
+    "code": "",
+    "preset": ""
+  },
+  "tests": [],
+  "qc": {
+    "report": "",
+    "result": ""
+  },
+  "comparison": "RC-22(질문 묶음마다 장소 교체)와 달리 증거와 본 인터뷰 장소를 한 번 나눈다.",
+  "failures": [],
+  "stable_version": "",
+  "applied_in": [],
+  "performance": "",
+  "history": [
+    {
+      "at": "2026-12-09",
+      "change": "후보 등록(구현 없음, status '분석 완료' = 연구만 됨): daily 12-08 nA28TER2LDs (약 40~115초, 화면 확인)"
+    }
+  ]
+}

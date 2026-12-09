@@ -1,0 +1,63 @@
+{
+  "id": "RC-18",
+  "name": "규칙 비교 아이콘 도식 (출연자 화면 위)",
+  "category": "layout",
+  "status": "분석 완료",
+  "version": "0.1.0",
+  "analyzed_at": "2026-12-09",
+  "agent": "knowledge-manager(daily 정리 세션)",
+  "references": [
+    {
+      "channel": "HPgOYYT2tLM",
+      "video_url": "research/daily/2026-12-09.md",
+      "range": {
+        "t0": null,
+        "t1": null,
+        "f0": null,
+        "f1": null
+      }
+    }
+  ],
+  "observed": "출연자 상반신 위쪽에 제목 '“아이”는 혼자 말고 같이', 아래 사람 아이콘 1번/2번 비교 도식이 작게 붙음. 출연자 화면은 그대로.",
+  "measured": {
+    "evidence": "약 110~115초, 화면 확인"
+  },
+  "estimated": {
+    "values": {},
+    "confidence": "가설(시청 효과 미검증)"
+  },
+  "unknown": [
+    "시청 효과 미확인"
+  ],
+  "purpose": "해도 되는 것과 안 되는 것을 두 칸 아이콘 비교로 한눈에 나눈다.",
+  "apply_when": [
+    "계정 정지 같은 해도 되는 것/안 되는 것 설명"
+  ],
+  "avoid_when": [
+    "비교 항목이 세 개 이상"
+  ],
+  "genres": {},
+  "tools": [],
+  "license": "",
+  "implementation": {
+    "method": "출연자 화면 위쪽에 두 칸짜리 아이콘 비교 도식 오버레이",
+    "code": "",
+    "preset": ""
+  },
+  "tests": [],
+  "qc": {
+    "report": "",
+    "result": ""
+  },
+  "comparison": "VJ-14(아이콘+빨간 X 단일 부정)와 계열. 이쪽은 두 칸 비교.",
+  "failures": [],
+  "stable_version": "",
+  "applied_in": [],
+  "performance": "",
+  "history": [
+    {
+      "at": "2026-12-09",
+      "change": "후보 등록(구현 없음, status '분석 완료' = 연구만 됨): daily 12-09 HPgOYYT2tLM (약 110~115초, 화면 확인)"
+    }
+  ]
+}
