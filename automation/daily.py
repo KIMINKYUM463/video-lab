@@ -52,10 +52,15 @@ def measure(vid, height=1080):
     if not mp4.exists():
         raise RuntimeError("받기 실패: " + (r.stderr.strip().splitlines() or ["이유 없음"])[-1][:200])
     try:
-        for cmd in (["analyze/vlab.py", "all", str(mp4), "--sheets", "20"], ["analyze/subs.py", str(mp4)]):
-            p = subprocess.run([sys.executable, *cmd], cwd=LAB, capture_output=True, text=True, encoding="utf-8", errors="replace")
-            if p.returncode:
-                raise RuntimeError(f"{cmd[0]} 실패: {p.stderr.strip()[-200:]}")
+        # vlab(Whisper=GPU)과 subs(픽셀 측정=CPU)는 서로 안 기다려도 된다: 동시에 돌려 편당 약 6분 줄인다
+        cmds = (["analyze/vlab.py", "all", str(mp4), "--sheets", "20"], ["analyze/subs.py", str(mp4)])
+        logs = [open(REFS / f"{vid}.{i}.err", "w+", encoding="utf-8", errors="replace") for i in range(len(cmds))]  # PIPE 두 개를 차례로 읽으면 막힐 수 있어 파일로 받는다
+        procs = [subprocess.Popen([sys.executable, *c], cwd=LAB, stdout=subprocess.DEVNULL, stderr=f) for c, f in zip(cmds, logs)]
+        rcs = [p.wait() for p in procs]
+        for c, f, rc in zip(cmds, logs, rcs):
+            f.seek(0); err = f.read(); f.close(); Path(f.name).unlink(missing_ok=True)
+            if rc:
+                raise RuntimeError(f"{c[0]} 실패: {err.strip()[-200:]}")
         # 첫 2분을 5초 간격 24칸(6x4)으로: Claude 가 Gemini 설명을 이 한 장으로 확인한다
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-t", "120", "-i", str(mp4), "-vf",
                         r"select='isnan(prev_selected_t)+gte(t-prev_selected_t\,5)',scale=320:-2,tile=6x4",
