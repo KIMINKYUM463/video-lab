@@ -3,7 +3,7 @@ import json, re, sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from plan_effects import plan, money_value, MONEY, PANELS, refine_onsets
+from plan_effects import short_gaps, fix_gaps, crest_from, sfx_gain, plan, money_value, MONEY, PANELS, refine_onsets
 
 S = lambda t0, t1, text: {"t0": t0, "t1": t1, "text": text}
 all_text = lambda subs: " ".join(s["text"] for s in subs)
@@ -87,4 +87,27 @@ assert all(abs(c["srcStart"] - c["start"] - (o["srcStart"] - o["start"])) < 1e-6
 assert pr["cams"][2]["t"] == 10.92, "원본 props 는 그대로"
 ts = [c["t"] for c in fx["cams"] if c["d"] == 0]
 assert all(b - a >= 0.4 for a, b in zip(ts, ts[1:])), ts
+# 8) 카드 사이 1.5초 (T0073, W3 QC v3 실제 값): 맞닿은 카드(간격 0)도 잡는다. 앞 카드 끝 당기기 / 질문 카드 뒤로 옮기기 / 뺌
+Q = lambda t0, t1: {"type": "question", "t0": t0, "t1": t1}
+assert short_gaps([Q(0, 4.18), {"type": "namecard", "t0": 4.18, "t1": 8.02}]) == [(4.18, 0.0)], "맞닿은 카드(간격 0) 못 잡음"
+ev = [Q(0, 4.18), {"type": "namecard", "t0": 4.18, "t1": 8.02}, Q(8.02, 10.92), {"type": "compare", "t0": 31.62, "t1": 37.26, "tw": 33.82}, Q(37.26, 42.48)]
+fix_gaps(ev)
+nc, cp = ev[1], ev[3]
+assert (nc["t0"], round(nc["t1"] - nc["t0"], 2)) == (12.46, 3.84) and cp["t1"] == 35.72, (nc, cp)
+assert short_gaps(ev) == [], short_gaps(ev)
+assert [(e["t0"], e["t1"]) for e in ev if e["type"] == "question"] == [(0, 4.18), (8.02, 10.92), (37.26, 42.48)], "질문 카드는 고정"
+ev = [{"type": "bigtype", "t0": 2.73, "t1": 6.41}, {"type": "title", "t0": 6.61, "t1": 9}]
+fix_gaps(ev); assert [e["type"] for e in ev] == ["bigtype"], "덜 값진 title 을 뺀다"
+# 9) 효과음 크기: 같은 -10 dB 목표라도 crest 가 낮은 소리(단계 바)는 가정 9dB 식보다 작게 → 실제 100ms RMS 가 목표에 닿는다
+sr, tt = 48000, np.arange(48000) / 48000
+sine = np.stack([0.5 * np.sin(2 * np.pi * 440 * tt)] * 2, 1)  # 정현파 crest = 3.01 dB
+spike = np.zeros((sr, 2)); spike[:2400] = 0.5 * np.random.default_rng(0).standard_normal((2400, 1)).clip(-1, 1); spike[100] = 1.0  # 짧은 소리 crest 큼
+cs, cx = crest_from(sine), crest_from(spike)
+assert abs(cs - 3.01) < 0.05 and cx > cs + 3, (cs, cx)
+assert sfx_gain(-10, 9.0) == round(10 ** (-13 / 20) / 0.75, 3), "crest=9 면 level-k 환산(기존 W3 식)"
+assert sfx_gain(-10, cs) < sfx_gain(-10, cx)
+for lv in (-8, -10, -12):  # 식 역산: 20log(v*0.75) = level + crest - 9 - k
+    for c in (cs, cx, 11.8, 4.2):
+        v = sfx_gain(lv, c)
+        assert abs(20 * np.log10(v * 0.75) - (lv + c - 9 - 3.0)) < 0.05, (lv, c, v)
 print("plan_effects ok")

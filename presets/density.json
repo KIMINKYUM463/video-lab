@@ -13,6 +13,7 @@
  "hook_s": 30,
  "target_body_coverage": 0.35,
  "min_gap_between_graphics_s": 1.5,
+ "gap_fix": {"min_keep_s": 2.5, "frame_margin_s": 0.04, "drop_order": ["brand", "gift", "chips", "checklist", "title", "stamp", "compare", "stack", "stepbar", "table", "canvas", "bigtype", "namecard", "subscribe", "question"], "note": "맞닿은 카드(간격 0)도 간격 위반으로 잰다(카드마다 비교, 합치지 않음). 질문 카드는 질문 소리에 고정이라 시각을 안 바꾼다. 앞 카드 끝 당기기(남는 길이 min_keep_s 이상) → 안쪽 시각 없는 카드는 다음 질문 카드 뒤로 → 뺌(drop_order 앞쪽부터). T0073"},
  "gap_exempt": "같은 카드 안의 단계 진행·같은 자리 연속 교체(이름 카드 갈아끼우기)는 한 그래픽으로 본다",
  "min_graphic_free_run_s": 15,
  "min_graphic_free_run_per_s": 60,

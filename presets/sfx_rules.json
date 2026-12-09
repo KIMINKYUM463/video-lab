@@ -8,6 +8,7 @@
     "level_db_vs_voice": "효과음 최대 100ms RMS - 목소리 RMS (dB). mix.py 식으로 v 환산: v = 10^((level + crest - 9)/20) / 0.75, earshot crest ≈ 9dB → v ≈ 1.33*10^(level/20)",
     "basis": "O=OZ 측정, C=정답 렌더 보정, E=기존 엔진 값(측정 아님), D=설계 판단(근거 없음)"
   },
+  "gain": {"assumed_crest_db": 9, "k_db": 3.0, "mix_norm": 0.75, "emphasis_level_db": [-12, -8], "basis": "v = 10^((level + 파일별 crest - assumed_crest - k)/20) / mix_norm. crest = mix.py 가 맞추는 피크와 최대 100ms RMS 의 차(파일마다 다름: step 4.2, panel 11.8). k: QC v3 실측(돈 -9.9dB, 단계 바 -6.0dB) 보정, 2점 근거 → 더 재면 갱신. 9dB 가정은 단계 바에서 실패(T0073)"},
   "global": {
     "min_gap_s": 0.9,
     "priority": ["xmark", "bigtype", "titlecard", "bumper", "question", "namecard", "table", "brand", "canvas", "split", "blurfill", "checklist", "stack", "stepbar", "timecall"],

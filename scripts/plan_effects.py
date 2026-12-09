@@ -8,10 +8,14 @@ python scripts/plan_effects.py <props.json> --fix-cuts -o fixed_props.json   (0.
   --audio    : 구간 소리(선택, --words 필요). 체크·단계 시각을 STT 앞 무음 뒤 실제 말소리 시작으로 옮긴다.
   --hook     : 후킹 구간이면 가장 큰 금액 하나로 거대 글씨, 범퍼 안 넣음.
 출력: events(확신 높은 것만, build 에 그대로 붙여 넣기) + auto(이유·확신도) + review(사람·Claude 가 판단할 후보).
+밀도·음량(T0073): short_gaps(events)·fix_gaps(events) = 카드 사이 1.5초(presets/density.json), crest_db(wav)·sfx_gain(level, crest) = 효과음 크기(presets/sfx_rules.json). 규칙 폴더는 환경 변수 VLAB_PRESETS 로 덮어쓴다.
 원칙: 화면 글은 자막 글자를 잘라 쓰기만 한다(바꿔 쓰기·새 숫자 금지). 시각은 그 단어가 처음 나온 시각.
 """
-import argparse, json, re, sys
+import argparse, json, os, re, sys
 from pathlib import Path
+
+PRESETS = Path(os.environ.get("VLAB_PRESETS") or Path(__file__).resolve().parents[1] / "presets")  # 규칙은 presets/*.json (환경 변수로 덮어쓰기)
+rules = lambda name: json.loads((PRESETS / name).read_text(encoding="utf-8"))
 
 FPS = 30
 PANELS = {"checklist", "stack", "stepbar", "table", "chips", "compare"}  # 같은 시간에 하나만
@@ -312,6 +316,76 @@ def fix_cuts(props, min_s=MIN_SHOT_S):
             i += 1
     p["cams"] = cams
     return p, notes
+
+
+def short_gaps(events, R=None):
+    """카드 사이 간격이 min_gap_between_graphics_s 미만인 곳 [(앞 카드 끝, 간격)]. 카드마다 비교한다: 맞닿은 카드(간격 0)를 하나로 합치면 못 잡는다(QC v3).
+    R = presets/density.json 내용. 입력 events: {type,t0,t1}."""
+    R = R or rules("density.json")
+    out, end = [], None
+    for a, b in sorted((e["t0"], e["t1"]) for e in events if e["type"] in R["counts_as_graphic"]):
+        if end is not None and a - end < R["min_gap_between_graphics_s"] - 1e-6:
+            out.append((round(end, 2), round(max(0.0, a - end), 2)))
+        end = b if end is None else max(end, b)
+    return out
+
+
+def inner_times(e):
+    """카드 안 단계·항목 시각 (끝을 이보다 앞으로 당길 수 없다)."""
+    return [i["t"] for k in ("items", "steps", "rows") for i in e.get(k, []) if "t" in i] + ([e["tw"]] if "tw" in e else [])
+
+
+def fix_gaps(events, R=None):
+    """카드 사이 사람만 보이는 min_gap 초 확보 (presets/density.json gap_fix). events 를 제자리에서 고치고 바꾼 내용 목록을 돌려준다.
+    질문 카드는 질문 소리에 고정 → 안 바꾼다. 앞 카드 끝 당기기(남는 길이 min_keep_s 이상, 안쪽 시각 안 자름)
+    → 안쪽 시각 없는 카드는 다음 질문 카드 뒤로 → 안 되면 drop_order 앞쪽(덜 값진) 카드를 뺀다.
+    shortcut: 안쪽 시각(items·steps)이 있는 카드는 옮기지 않는다, 필요하면 시각도 같이 옮기게."""
+    R = R or rules("density.json")
+    F = R["gap_fix"]; G, ORDER, notes = set(R["counts_as_graphic"]), F["drop_order"], []
+    GAP = R["min_gap_between_graphics_s"] + F["frame_margin_s"]  # 프레임 반올림 여유
+    while True:
+        cards = sorted((e for e in events if e["type"] in G), key=lambda e: e["t0"])
+        bad = next(((a, b) for a, b in zip(cards, cards[1:]) if b["t0"] - a["t1"] < GAP - F["frame_margin_s"] - 1e-6), None)
+        if not bad:
+            return notes
+        a, b = bad
+        if a["type"] != "question" and b["t0"] - GAP - a["t0"] >= F["min_keep_s"] and not any(t > b["t0"] - GAP for t in inner_times(a)):
+            notes.append(f"{a['type']} {a['t0']}: 끝 {a['t1']} → {round(b['t0'] - GAP, 2)} (다음 {b['type']} 와 간격)")
+            a["t1"] = round(b["t0"] - GAP, 2); continue
+        x = b if a["type"] == "question" else a
+        q = next((c for c in cards if c["t0"] > x["t0"] and c["type"] == "question"), None)
+        if x["type"] != "question" and q and not inner_times(x):
+            t0, dur = round(q["t1"] + GAP, 2), x["t1"] - x["t0"]
+            nxt = next((c for c in cards if c["t0"] > q["t0"] and c is not x), None)
+            if not nxt or nxt["t0"] - (t0 + dur) >= GAP:
+                notes.append(f"{x['type']} {x['t0']}: 다음 질문 카드 뒤 {t0} 로 옮김")
+                x["t0"], x["t1"] = t0, round(t0 + dur, 2); continue
+        x = min((c for c in (a, b) if c["type"] != "question"), key=lambda c: ORDER.index(c["type"]) if c["type"] in ORDER else 99, default=None)
+        if x is None:  # 질문 카드끼리 맞닿음: 고정이라 못 고친다
+            notes.append(f"질문 카드 {a['t0']}·{b['t0']} 간격 부족: 고정이라 그대로")
+            return notes
+        notes.append(f"{x['type']} {x['t0']}: 뺌 (간격을 만들 수 없음)")
+        events.remove(x)
+
+
+def crest_db(path):
+    """효과음 파일의 crest = 스테레오 피크 - 최대 100ms RMS (dB). 파일마다 다르다(step 4.2, panel 11.8)."""
+    import subprocess, numpy as np
+    a = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", str(path), "-f", "f32le", "-ac", "2", "-ar", "48000", "-"],
+                                     capture_output=True, check=True).stdout, np.float32).reshape(-1, 2)
+    return crest_from(a)
+
+
+def crest_from(a, sr=48000):
+    import numpy as np
+    w = sr // 10
+    return float(20 * np.log10(np.abs(a).max() / np.sqrt(np.convolve(a.mean(1) ** 2, np.ones(w) / w, "valid")).max()))
+
+
+def sfx_gain(level_db, crest, R=None):
+    """효과음 mix 크기 v: 목소리 대비 level_db(예 -10)가 되도록, 가정 9dB 대신 파일의 실제 crest 로 환산 (presets/sfx_rules.json gain).  강조음 목표는 gain.emphasis_level_db(-12~-8)."""
+    g = (R or rules("sfx_rules.json"))["gain"]
+    return round(10 ** ((level_db + crest - g["assumed_crest_db"] - g["k_db"]) / 20) / g["mix_norm"], 3)
 
 
 def refine_onsets(events, audio, sr, offset=0.0, words=None, words_offset=0.0):
