@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## 0.7.1 (초안, 미배포 — 문서만, 코드 변경 없음)
+- docs/THUMBNAIL.md: 사용자의 썸네일·제목 후킹 분석(약 830채널·13만 영상) 요약. 원본 보고서·스킬은 research/thumbnail/, 원자료는 Google Drive.
+- 편집 지침: 편집할 때마다 GitHub(update.ps1)와 Google Drive 폴더를 확인하고 업데이트를 반영한 뒤 진행한다 (docs/OTHER_PC.md, CLAUDE.md, README).
+
 > 이 문서는: 버전마다 무엇이 바뀌었는지 기록. 다른 PC가 받는 안정 버전(v* 태그)의 변경 내용을 확인할 때 본다.
 
 ## 0.7.0 — 2026-12-09
