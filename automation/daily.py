@@ -124,6 +124,11 @@ def digest_of(vid):
             f"Gemini: {json.dumps(seen, ensure_ascii=False)}")
 
 
+def drop(vid):
+    """대기열에서 vid 줄만 뺀다. 파일을 매번 다시 읽는다: 실행 중 다른 사람·직원이 추가한 줄을 지우지 않게 (2026-12-09 25편 유실)"""
+    QUEUE.write_text("".join(l + "\n" for l in QUEUE.read_text(encoding="utf-8").splitlines() if video_id(l) != vid), encoding="utf-8")
+
+
 def fill_queue(lines, low=20, add=30):
     """대기열이 low편 밑이면 automation/queries.txt 검색어로 유튜브 검색(목록만, 다운로드 없음)해 조회수 순으로 add편 채운다."""
     if sum(bool(video_id(l)) for l in lines) >= low or not QUERIES.exists():
@@ -140,9 +145,10 @@ def fill_queue(lines, low=20, add=30):
             if vid not in seen and dur.replace(".", "").isdigit() and float(dur) >= 180:
                 found[vid] = (int(views) if views.isdigit() else 0, title)
     new = sorted(found.items(), key=lambda kv: -kv[1][0])[:add]
-    lines = lines + [f"{v}  {t[:60]} (자동 검색, 조회 {c})" for v, (c, t) in new]
-    QUEUE.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    return lines
+    add_lines = [f"{v}  {t[:60]} (자동 검색, 조회 {c})" for v, (c, t) in new]
+    with open(QUEUE, "a", encoding="utf-8") as f:
+        f.write("".join(l + "\n" for l in add_lines))
+    return lines + add_lines
 
 
 def daily(n):
@@ -160,16 +166,15 @@ def daily(n):
             notes.append(f"중단: {e}"); break
         except Exception as e:
             notes.append(f"{vid} 건너뜀: {e}"); lab.log("daily.jsonl", {"video": vid, "ok": False, "note": str(e)[:300]})
-            lines.remove(line); QUEUE.write_text("\n".join(lines) + "\n", encoding="utf-8"); continue
+            drop(vid); continue
         try:
             describe(vid)
         except (Exception, SystemExit) as e:  # gemini_video 는 오류 때 sys.exit 한다
             notes.append(f"{vid} Gemini 실패: {str(e)[:150]}")
-        done.append(vid); lines.remove(line)
-        QUEUE.write_text("\n".join(lines) + "\n", encoding="utf-8")  # 중간에 끊겨도 같은 영상을 다시 받지 않게
+        done.append(vid); drop(vid)  # 중간에 끊겨도 같은 영상을 다시 받지 않게
         lab.STATE.mkdir(parents=True, exist_ok=True)
         PENDING.write_text(" ".join((PENDING.read_text(encoding="utf-8").split() if PENDING.exists() else []) + [vid]), encoding="utf-8")
-    QUEUE.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    lines = QUEUE.read_text(encoding="utf-8").splitlines()  # 아래 "남은 대기" 수를 실제 파일 기준으로
     # Claude 가 못 읽은 영상(사용 한도 등)은 쌓아 두고 다음 실행 때 함께 읽는다
     todo = list(dict.fromkeys(PENDING.read_text(encoding="utf-8").split())) if PENDING.exists() else []  # 오늘 것 포함
     old = [v for v in todo if v not in done]
