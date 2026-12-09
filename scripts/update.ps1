@@ -25,7 +25,21 @@ else {
   Get-Content CHANGELOG.md -TotalCount 30
 }
 
-python -m pip install --quiet -r requirements.txt
+# pip 실패(다른 python 이 라이브러리 파일을 쓰는 중이면 "액세스 거부")는 멈추지 않는다: 이미 깔린 라이브러리로 자기검사가 판정한다
+$ErrorActionPreference = "Continue"
+python -m pip install --quiet -r requirements.txt 2>&1 | Out-Null
+if ($LASTEXITCODE -ne 0) { Write-Log "pip 설치 실패(파일 사용 중일 수 있음) → 이미 설치된 라이브러리로 계속" }
+$ErrorActionPreference = "Stop"
+
+# 썸네일·제목 스킬(youtube-hook-formula)을 Claude Code 스킬 폴더에 설치·갱신
+$skill = Join-Path $lab "research/thumbnail/skill/youtube-hook-formula"
+if (Test-Path $skill) {
+  $dst = Join-Path $HOME ".claude/skills"
+  New-Item -ItemType Directory -Force $dst | Out-Null
+  Copy-Item $skill $dst -Recurse -Force
+  Write-Log "썸네일 스킬 설치: $dst\youtube-hook-formula"
+}
+
 python automation/lab.py env | Out-Null
 python tests/test_vlab.py
 if ($LASTEXITCODE -ne 0) { Write-Log "자기검증 실패 → 이전 버전으로 돌아가려면 -Version 에 이전 태그 지정"; exit 1 }

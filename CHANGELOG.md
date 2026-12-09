@@ -1,6 +1,8 @@
 # CHANGELOG
 
-## 0.7.1 (초안, 미배포 — 문서만, 코드 변경 없음)
+## 0.7.1 — 2026-12-09
+- update.ps1: pip 가 "액세스 거부"(다른 python 이 파일 사용 중)로 실패해도 멈추지 않고 자기검사로 넘어간다. 썸네일·제목 스킬(youtube-hook-formula)을 ~/.claude/skills 에 자동 설치·갱신한다. (다른 PC 첫 설치에서 실제 발생)
+- docs/OTHER_PC.md: 편집 CLAUDE.md 에는 짧은 블록만 한 번 붙여 넣고, 규칙 본문은 "4. 편집 규칙"(git 으로 갱신)에서 읽게 바꿨다.
 - docs/THUMBNAIL.md: 사용자의 썸네일·제목 후킹 분석(약 830채널·13만 영상) 요약. 원본 보고서·스킬은 research/thumbnail/, 원자료는 Google Drive.
 - 편집 지침: 편집할 때마다 GitHub(update.ps1)와 Google Drive 폴더를 확인하고 업데이트를 반영한 뒤 진행한다 (docs/OTHER_PC.md, CLAUDE.md, README).
 
