@@ -26,9 +26,17 @@ powershell -ExecutionPolicy Bypass -File scripts/update.ps1
    → 영상 옆에 `완성영상_검수.md`(문제 시각·근거·고치는 법), 필요하면 `완성영상_mastered.mp4`(음량·피크 보정 사본).
    원본은 바뀌지 않는다. 한 편(10~20분)에 1~3분.
 
-## 3. 편집 Claude 에게 줄 지시 (편집 프로젝트의 CLAUDE.md 에 붙여 넣기)
+## 3. 편집 Claude 에게 줄 지시 (편집 프로젝트의 CLAUDE.md 에 **한 번만** 붙여 넣기)
+붙여 넣는 건 아래 짧은 블록 하나뿐이다. 실제 규칙은 4번(이 파일)에 있고, update.ps1 이 이 파일을 새 버전으로 바꿔 주므로
+규칙이 바뀌어도 다시 붙여 넣을 필요가 없다.
 ```
-## 편집 검수 (video-lab)
+## 편집 지침 (video-lab)
+편집·썸네일·제목 작업을 시작할 때마다:
+1. powershell -ExecutionPolicy Bypass -File "$HOME\Desktop\video-lab\scripts\update.ps1" 를 실행해 최신 안정 버전을 받는다.
+2. "$HOME\Desktop\video-lab\docs\OTHER_PC.md" 의 "4. 편집 규칙" 을 읽고 그대로 따른다. (규칙은 그 파일이 최신이다. 이 블록과 다르면 그 파일을 따른다)
+```
+
+## 4. 편집 규칙 (update.ps1 로 자동 갱신)
 - 편집할 때마다 시작 전에 반드시 두 곳을 확인하고, 업데이트된 게 있으면 반영한 뒤 진행한다:
   1. GitHub: powershell -ExecutionPolicy Bypass -File "$HOME\Desktop\video-lab\scripts\update.ps1" (새 안정 버전이 있으면 받는다. 바뀐 내용은 video-lab\CHANGELOG.md 맨 위)
   2. Google Drive: https://drive.google.com/drive/folders/153ghKzMyx8Xzaec5aw1cNdaUdXmpk3Fn?usp=sharing 를 열어, 파일 수정 시각이 video-lab\docs\THUMBNAIL.md 의 "사본 기준일"보다 새 것이 있는지 본다. 있으면 받아서 그 내용(특히 스킬 youtube-hook-formula)을 이번 작업에 쓴다.
@@ -41,10 +49,8 @@ powershell -ExecutionPolicy Bypass -File scripts/update.ps1
 - AI윙스 인터뷰 편집이면 video-lab\docs\EFFECTS.md 를 읽고 화면 효과를 설치해 내용에 맞는 곳에만 쓴다.
 - 효과 배치는 video-lab\docs\PLAN_EFFECTS.md 규칙을 따른다: 그래픽 카드는 적게(30초마다 화면의 50% 이하), 카드 사이 사람만 나오는 구간 1.5초 이상, 효과음은 강조 그래픽에만 목소리보다 8~12dB 작게.
 - 그래픽으로 설명하기보다 실제 증거 화면(수익 화면, 폰 클로즈업, 손 실연)을 우선한다. 촬영 목록: video-lab\research\findings\2026-12-09_proof_footage.md
-esearchindings6-12-09_proof_footage.md
 - 업로드용 파일은 <완성영상>_mastered.mp4 가 있으면 그것을 쓴다 (음량 -14 LUFS, 피크 -1.5 dBTP 이하로 맞춘 사본).
 - 검수 결과에서 자주 반복되는 문제는 연구 PC 과제로 넘길 수 있게 _검수.md 를 남겨 둔다.
-```
 
 ## 지금 버전으로 되는 것 / 안 되는 것
 - 된다: 완성 영상 자동 검수(말끝 잘림 후보, 소리 튐, 긴 무음, 긴 정지 화면, 클리핑, 피크, 검은 화면), 음량·피크 보정 사본.
