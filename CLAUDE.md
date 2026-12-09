@@ -67,6 +67,7 @@ AI윙스랩과 AI롱폼연구소는 **같은 편집 방식**으로 만든다 (�
 ## 기본 운영 = 매일 저비용 분석 (사용자 결정 2026-12-05, 크레딧 절약)
 `python automation/daily.py`: 받기·측정은 PC, 화면 설명은 Gemini 2분, Claude(Opus)는 회마다 1번 읽기만(실측 1편 $0.11, 회당 상한 $1). 하루 3회(05·13·21시) × 3편 = 9편 (사용자 결정 2026-12-08). 결과 research/daily/, 대기열 automation/queue.txt.
 `lab.py run`(비싼 연구 루프)은 사용자가 직접 켜라고 할 때만 쓴다.
+분석량을 늘릴 때는 `daily.py --n N`(실행 잠금 있음). 토큰 규칙(research/findings/2026-12-09_token_efficiency.md): 편집 수정은 fork 대신 짧은 지시의 새 에이전트, 작은 값은 직접. QC는 자동 검사 → 걸린·바뀐 구간만 에이전트, 전체 QC는 최종본 1회.
 
 ## 유튜브 차단 풀기 (매 실행 시작 때 확인)
 automation/state/YT_BLOCKED 파일의 시각에서 6시간이 지났으면: 그 파일을 지우고, blocked_reason 에 "YouTube"/"봇"/"YT_BLOCKED" 가 들어간 과제를
