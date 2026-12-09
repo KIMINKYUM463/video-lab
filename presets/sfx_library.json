@@ -1,0 +1,320 @@
+{
+ "boing.wav": {
+  "duration_s": 0.3,
+  "peak_dbfs": -6.11,
+  "rms_dbfs": -17.68,
+  "crest_db": 7.18
+ },
+ "click.wav": {
+  "duration_s": 0.06,
+  "peak_dbfs": -4.95,
+  "rms_dbfs": -25.5,
+  "crest_db": 22.77
+ },
+ "ding.wav": {
+  "duration_s": 0.48,
+  "peak_dbfs": -21.43,
+  "rms_dbfs": -34.22,
+  "crest_db": 6.54
+ },
+ "earshot/bell.wav": {
+  "duration_s": 0.26,
+  "peak_dbfs": -1.0,
+  "rms_dbfs": -15.33,
+  "crest_db": 10.3
+ },
+ "earshot/box.wav": {
+  "duration_s": 0.044,
+  "peak_dbfs": -1.0,
+  "rms_dbfs": -26.46,
+  "crest_db": 33.03
+ },
+ "earshot/broll.wav": {
+  "duration_s": 1.09,
+  "peak_dbfs": -1.0,
+  "rms_dbfs": -25.58,
+  "crest_db": 14.52
+ },
+ "earshot/chapter.wav": {
+  "duration_s": 0.806,
+  "peak_dbfs": -1.0,
+  "rms_dbfs": -16.94,
+  "crest_db": 8.41
+ },
+ "earshot/chapter_hit.wav": {
+  "duration_s": 0.848,
+  "peak_dbfs": -1.0,
+  "rms_dbfs": -13.87,
+  "crest_db": 9.22
+ },
+ "earshot/chip.wav": {
+  "duration_s": 0.093,
+  "peak_dbfs": -1.0,
+  "rms_dbfs": -17.67,
+  "crest_db": 16.98
+ },
+ "earshot/click.wav": {
+  "duration_s": 0.054,
+  "peak_dbfs": -1.0,
+  "rms_dbfs": -17.21,
+  "crest_db": 18.91
+ },
+ "earshot/cut.wav": {
+  "duration_s": 0.536,
+  "peak_dbfs": -1.0,
+  "rms_dbfs": -20.74,
+  "crest_db": 12.59
+ },
+ "earshot/drop.wav": {
+  "duration_s": 1.0,
+  "peak_dbfs": -1.0,
+  "rms_dbfs": -11.15,
+  "crest_db": 3.3
+ },
+ "earshot/flash.wav": {
+  "duration_s": 1.482,
+  "peak_dbfs": -1.0,
+  "rms_dbfs": -9.99,
+  "crest_db": 2.84
+ },
+ "earshot/gift.wav": {
+  "duration_s": 1.65,
+  "peak_dbfs": -1.0,
+  "rms_dbfs": -18.64,
+  "crest_db": 12.31
+ },
+ "earshot/item.wav": {
+  "duration_s": 0.172,
+  "peak_dbfs": -1.0,
+  "rms_dbfs": -16.4,
+  "crest_db": 13.9
+ },
+ "earshot/logo.wav": {
+  "duration_s": 1.3,
+  "peak_dbfs": -1.0,
+  "rms_dbfs": -18.37,
+  "crest_db": 9.4
+ },
+ "earshot/money.wav": {
+  "duration_s": 0.36,
+  "peak_dbfs": -1.0,
+  "rms_dbfs": -16.15,
+  "crest_db": 9.67
+ },
+ "earshot/money_up.wav": {
+  "duration_s": 0.749,
+  "peak_dbfs": -1.0,
+  "rms_dbfs": -14.02,
+  "crest_db": 11.55
+ },
+ "earshot/name.wav": {
+  "duration_s": 0.736,
+  "peak_dbfs": -1.0,
+  "rms_dbfs": -20.12,
+  "crest_db": 12.64
+ },
+ "earshot/panel.wav": {
+  "duration_s": 1.15,
+  "peak_dbfs": -1.0,
+  "rms_dbfs": -20.84,
+  "crest_db": 11.8
+ },
+ "earshot/proof.wav": {
+  "duration_s": 1.07,
+  "peak_dbfs": -1.0,
+  "rms_dbfs": -19.25,
+  "crest_db": 9.55
+ },
+ "earshot/riser.wav": {
+  "duration_s": 1.2,
+  "peak_dbfs": -1.0,
+  "rms_dbfs": -18.38,
+  "crest_db": 9.47
+ },
+ "earshot/stamp.wav": {
+  "duration_s": 0.282,
+  "peak_dbfs": -1.0,
+  "rms_dbfs": -15.4,
+  "crest_db": 10.01
+ },
+ "earshot/step.wav": {
+  "duration_s": 0.35,
+  "peak_dbfs": -1.0,
+  "rms_dbfs": -8.77,
+  "crest_db": 4.24
+ },
+ "earshot/strike.wav": {
+  "duration_s": 0.369,
+  "peak_dbfs": -1.0,
+  "rms_dbfs": -18.54,
+  "crest_db": 11.99
+ },
+ "earshot/tick.wav": {
+  "duration_s": 0.098,
+  "peak_dbfs": -1.0,
+  "rms_dbfs": -14.89,
+  "crest_db": 15.78
+ },
+ "earshot/title.wav": {
+  "duration_s": 0.18,
+  "peak_dbfs": -1.0,
+  "rms_dbfs": -14.35,
+  "crest_db": 10.84
+ },
+ "earshot/typing.wav": {
+  "duration_s": 1.755,
+  "peak_dbfs": -1.0,
+  "rms_dbfs": -25.39,
+  "crest_db": 19.53
+ },
+ "earshot/winner.wav": {
+  "duration_s": 0.504,
+  "peak_dbfs": -1.0,
+  "rms_dbfs": -16.78,
+  "crest_db": 9.5
+ },
+ "hon2_card.wav": {
+  "duration_s": 0.45,
+  "peak_dbfs": -9.03,
+  "rms_dbfs": -22.81,
+  "crest_db": 8.44
+ },
+ "hon2_whoosh.wav": {
+  "duration_s": 0.45,
+  "peak_dbfs": -9.0,
+  "rms_dbfs": -24.53,
+  "crest_db": 10.08
+ },
+ "hon_swish.wav": {
+  "duration_s": 0.35,
+  "peak_dbfs": -9.94,
+  "rms_dbfs": -30.58,
+  "crest_db": 15.37
+ },
+ "hon_tick.wav": {
+  "duration_s": 0.32,
+  "peak_dbfs": -9.65,
+  "rms_dbfs": -33.51,
+  "crest_db": 21.72
+ },
+ "hon_whoosh.wav": {
+  "duration_s": 0.245,
+  "peak_dbfs": -9.14,
+  "rms_dbfs": -26.35,
+  "crest_db": 13.4
+ },
+ "key.wav": {
+  "duration_s": 0.05,
+  "peak_dbfs": -7.45,
+  "rms_dbfs": -25.64,
+  "crest_db": 21.2
+ },
+ "menu.wav": {
+  "duration_s": 0.18,
+  "peak_dbfs": -7.45,
+  "rms_dbfs": -18.75,
+  "crest_db": 8.96
+ },
+ "paper.wav": {
+  "duration_s": 0.24,
+  "peak_dbfs": -21.43,
+  "rms_dbfs": -37.95,
+  "crest_db": 13.28
+ },
+ "pop.wav": {
+  "duration_s": 0.17,
+  "peak_dbfs": -21.43,
+  "rms_dbfs": -33.52,
+  "crest_db": 9.79
+ },
+ "pop_a.wav": {
+  "duration_s": 0.16,
+  "peak_dbfs": -4.95,
+  "rms_dbfs": -17.8,
+  "crest_db": 10.84
+ },
+ "pop_b.wav": {
+  "duration_s": 0.16,
+  "peak_dbfs": -4.95,
+  "rms_dbfs": -19.56,
+  "crest_db": 12.6
+ },
+ "pop_c.wav": {
+  "duration_s": 0.16,
+  "peak_dbfs": -4.95,
+  "rms_dbfs": -19.18,
+  "crest_db": 12.22
+ },
+ "pop_rep.wav": {
+  "duration_s": 0.32,
+  "peak_dbfs": -10.99,
+  "rms_dbfs": -22.01,
+  "crest_db": 8.56
+ },
+ "rep_add.wav": {
+  "duration_s": 0.324,
+  "peak_dbfs": -14.01,
+  "rms_dbfs": -30.54,
+  "crest_db": 11.53
+ },
+ "rep_screen.wav": {
+  "duration_s": 0.32,
+  "peak_dbfs": -14.01,
+  "rms_dbfs": -26.32,
+  "crest_db": 7.58
+ },
+ "rep_tick.wav": {
+  "duration_s": 0.094,
+  "peak_dbfs": -14.01,
+  "rms_dbfs": -47.88,
+  "crest_db": 34.14
+ },
+ "riser.wav": {
+  "duration_s": 0.5,
+  "peak_dbfs": -7.45,
+  "rms_dbfs": -24.34,
+  "crest_db": 11.06
+ },
+ "sparkle.wav": {
+  "duration_s": 0.7,
+  "peak_dbfs": -7.45,
+  "rms_dbfs": -20.35,
+  "crest_db": 8.55
+ },
+ "swish.wav": {
+  "duration_s": 0.28,
+  "peak_dbfs": -6.11,
+  "rms_dbfs": -20.91,
+  "crest_db": 11.67
+ },
+ "tap.wav": {
+  "duration_s": 0.08,
+  "peak_dbfs": -21.43,
+  "rms_dbfs": -37.86,
+  "crest_db": 17.4
+ },
+ "thud.wav": {
+  "duration_s": 0.5,
+  "peak_dbfs": -3.93,
+  "rms_dbfs": -15.08,
+  "crest_db": 5.65
+ },
+ "tick.wav": {
+  "duration_s": 0.04,
+  "peak_dbfs": -7.45,
+  "rms_dbfs": -21.38,
+  "crest_db": 17.91
+ },
+ "whoosh.wav": {
+  "duration_s": 0.33,
+  "peak_dbfs": -21.43,
+  "rms_dbfs": -35.47,
+  "crest_db": 10.11
+ },
+ "whoosh_big.wav": {
+  "duration_s": 0.55,
+  "peak_dbfs": -4.95,
+  "rms_dbfs": -24.03,
+  "crest_db": 14.45
+ }
+}

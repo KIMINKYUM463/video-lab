@@ -17,7 +17,7 @@ python scripts/plan_effects.py <build 구간 props.json> --words <words.json> --
 - 패널(체크리스트·칩·단계 바·표·비교·카드 쌓기)은 같은 시간에 하나, 1분에 3개까지. 로고는 이름 카드와 동시에 안 넣는다.
 - 만들지 않는 것: 종이 캔버스·화면 형광펜(이미지·좌표 필요), 진행자 자막 색(출연자가 말하지 않는 화면인지 눈으로 봐야 함), 로고(사용 권한 확인 필요 → 항상 review).
 - 카드 간격(T0073): `short_gaps`·`fix_gaps` — 맞닿은 카드(간격 0)도 위반으로 잰다. 사람만 1.5초 확보: 앞 카드 끝 당기기 → 안쪽 시각 없는 카드는 다음 질문 카드 뒤로 → 덜 값진 카드 뺌. 질문 카드는 고정. 규칙 presets/density.json `gap_fix`.
-- 효과음 크기(T0073): `crest_db`·`sfx_gain(level, crest)` — 가정 9dB 대신 파일의 실제 crest(step 4.2, panel 11.8)로 환산해 강조음을 목소리 대비 -8~-12 dB 에 둔다. 규칙 presets/sfx_rules.json `gain`(k=3.0 은 QC 2점 보정).
+- 효과음 크기(T0073): `crest_db`·`sfx_gain(level, crest)` — 가정 9dB 대신 파일의 실제 crest(step 4.2, panel 11.8)로 환산해 강조음을 목소리 대비 -8~-12 dB 에 둔다. 규칙 presets/sfx_rules.json `gain`(k=3.0 은 QC 2점 보정). 실측 53개(길이·peak·RMS·crest) = presets/sfx_library.json (효과음 원본 폴더 `editor/sfx`, 상대 경로 키).
 
 ## 7편 서론 시험 (lab-work/W1/plan_effects_7.json, 2026-12-09)
 사람·에이전트가 고른 D 버전 events 중 이 도구가 다루는 17개: **자동 일치 14**, review 에 있음 2(단계 바·카드 쌓기), 놓침 1(글자 숫자 없는 비교 '조회수 vs 구매'). D 에 없는 자동 제안은 0.
