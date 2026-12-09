@@ -26,7 +26,7 @@
 - 첫 30초 훅 (38편): 조회수와의 상관만 확인했다. 인과가 아니며, 첫 말 시점은 전부 0.0초라 변별력이 없다 (research/findings/2026-12-09_hook_structure.md).
 - 그래픽 밀도: 7편 QC 에서 150~240초 구간이 30초 창마다 79~86% 그래픽으로 덮였다. 기준을 잡았다 (research/findings/2026-12-09_graphic_density.md).
 - 효과음: 섞인 오디오에서는 음정형 효과음만 확인된다. 휙·딸깍 등은 음원 분리 없이는 확인 불가 (research/findings/2026-12-09_sfx_for_graphics.md).
-- 7편 최종본(v2) 독립 검수: **재편집 필요**. 패널 없이 남은 구도 전환, 카드 밑 숨긴 컷 등 (quality-control/2026-12-09_ep7_final_qc.md).
+- 7편: v2 검수 재편집 필요 → v3·v4·v5 수정, **v5 독립 검수 통과** (quality-control/2026-12-09_ep7_v5_qc.md).
 - 토큰: 매일 분석 1편은 약 $0.09~0.11. 편집 fork 한 번은 169~195k 토큰이었다 (research/findings/2026-12-09_token_efficiency.md).
 - 레퍼런스 화면 기술 발굴: 측정만 하고 기술로 안 뽑았던 25편에서 새 후보를 찾았다 (research/findings/2026-12-09_backlog_mining.md).
 
