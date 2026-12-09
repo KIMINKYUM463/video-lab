@@ -1,5 +1,7 @@
 # 화면 효과 자동 배치 제안 (scripts/plan_effects.py)
 
+> 이 문서는: 효과 자동 배치 도구(scripts/plan_effects.py) 사용법과 규칙(카드 밀도·간격·효과음 크기). 영상에 효과를 자동으로 배치할 때 본다.
+
 편집 Claude 가 v0.5.0 효과(docs/EFFECTS.md)를 **어느 영상이든 같은 기준으로** 넣도록, 자막·단어 시각만 보고 events 를 제안한다. 렌더·Whisper 를 쓰지 않아 몇 초면 끝난다.
 
 ```powershell
