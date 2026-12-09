@@ -1,11 +1,4 @@
 # 매일 분석 대기열. 보고 싶은 영상은 이 줄 바로 아래에 유튜브 주소를 한 줄에 하나씩 추가
-cNH9IWcWwPA  온도스토리 해외 사진 번역 수익 인터뷰, 조회 16만
-6jJaMGwER6c  온도스토리 인스타툰 수익 인터뷰, cNH9IWcWwPA와 같은 채널 짝
-DBGfHRzI33M  성장하는 사람들 챗GPT 그림 부업 주부 하루 밀착
-LogUF_bwUZs  휴먼인사이드 동물 AI 쇼츠 30대 퇴사 인터뷰, 조회 33만
-cz80v5NbZsM  휴먼인사이드 정치 롱폼 30대 여성, LogUF_bwUZs와 같은 채널 하위 짝
-dsbiiO9Eg0E  머니멘터리 AI 아바타 부업 25살 인터뷰, 조회 8만
-QiSUzQCPvmc  휴먼인사이드 AI 플레이리스트 9일 수익화 튜토리얼, 조회 6.5만
 Tx7B_x8LG74  테라아이 제미나이 AI 영상 10분 제작 튜토리얼, 조회 10만
 fSOAGpjcvZk  투트랙 촬영·녹음 없는 AI 쇼츠 하루 10분 튜토리얼, 조회 22만
 Sgof2CqjSRk  이웃집사장 쇼츠 부업 1달 직접 실험 공개, 조회 52만
@@ -20,3 +13,33 @@ qEVZ7AgB7zI  혼잡스 AI 부업 5가지 3700달러 실제 테스트 리뷰, 조
 YxQKcSHfz24  세바시 최장순 AI 수익화 강연, 조회 28만 (강연형 대조군)
 WrZqgMaQjLE  "지금 하셔야돼요 진짜. 지금이 기회에요" 해외판 쿠팡에 흔히 보이는 한국 제품들 올리면 
 zUsnBFzvTDM  "진짜 초등학생도 가능한 부업이에요" 노트북 하나로 과일 팔아 17억 버는 25살
+e7DQeoDpYWQ  수백만 원을 호가하는 AI 자동화 쇼츠 강의, 고수익의 환상을 심어주던 강사들을 찾아가 봤다 | 추적60분  (자동 검색, 조회 1629933)
+v4q3fuOlJRA  시청자는 뷰봇, 수익은 조작, 인터뷰 프로그램까지 출연... 돈으로 '성공'을 조작하는 일부 고액 강의들 | (자동 검색, 조회 1255401)
+6mv1praTpYQ  A Day of a 2.55M YouTuber Who Earned $5.9M from Views While  (자동 검색, 조회 1036108)
+rpBCW9nAN7Q  "이 방법 지금도 가능합니다." 직장 그만두고 쇼츠 올인해서 실버버튼 7개 받은 방법 (자동 검색, 조회 952380)
+WVe21W9arZk  전화·예약 대신해 50일 만에 70만 유저. 대기업 차단과 비번 보안 논란에 직접 답했다 (피클 박채근 대표 (자동 검색, 조회 859485)
+Osvb2GDLEdw  AI 노트북이 자동으로 달러 채굴해주고 놀면서 한 달 4000만원 버는 부부 (자동 검색, 조회 642198)
+sZNS1Psz8Rk  "AI쇼츠랑 비교불가" 얼굴 안 나오고 유튜브로 매일 70만원 버는 비법! (자동 검색, 조회 558088)
+n-PsDYaTwvs  All AI Side Hustle Tier List | A One-Page Summary of What I’ (자동 검색, 조회 515919)
+mkNsxeoR3jQ  Can You Really Make $10k a Month with One 'Click'? The Hidde (자동 검색, 조회 365228)
+h1QZJWqPFiQ  무자본 쇼핑쇼츠로 한달에 1000만원 벌 수 있을까? (자동 검색, 조회 353211)
+uTcTrFGiJ_g  What Happens When You Fully Automate Video Editing with Clau (자동 검색, 조회 302090)
+Sed9O2Mn3uE  혼자 AI로 만든 SaaS, 월 2,000만 원 찍었습니다 (자동 검색, 조회 270469)
+0kiDUZ3Q7Wk  "AI쇼츠? 이제 끝물입니다" 유튜브 영상에 링크만 달아서 돈 버는 미친 방법 (자동 검색, 조회 220341)
+0JwsXhzRBVY  Don't fall for "easy money" YouTube Shorts tutorials. #YouTu (자동 검색, 조회 196093)
+fO6WfLp6Q64  YouTube Policy 08/03 Edited Version v7 (자동 검색, 조회 142314)
+W9FE8UEKbnw  "The AI Era is a Death Sentence for Professionals": The Real (자동 검색, 조회 138412)
+Kky7uh2yvt4  26-Year-Old Makes $18,000 a Month and Hits #1 on Naver by Wr (자동 검색, 조회 118761)
+2-szlpczvtk  Recommendation for an epic blue ocean side hustle that requi (자동 검색, 조회 117376)
+wen-eh8Loe0  8 Ways to Make Money with the Hottest New Tool, Higgsfield - (자동 검색, 조회 103932)
+hKF8dBOqDWc  클로드 영상편집, 아무것도 몰라도 되니까 클릭하세요. (자동 검색, 조회 101165)
+Ee5ucYLAUT4  떡상하는 AI 드라마 쇼츠 10분만에 무료로 만드는 법, 이 영상 하나면 다 끝납니다 (+자동화 스킬 무료  (자동 검색, 조회 97529)
+MfXLBQEfHmE  회사 다니며 하루 3시간, AI로 뮤직비디오 만들어서 1억 벌게 된 30대 (자동 검색, 조회 93759)
+4IDGOKXL6h4  "100억 부자들은 이렇게 사요" 상위 1% 부업으로 1억씩 쓸어담는 돈버는법 (자동 검색, 조회 88867)
+UVCH5O9Tt_s  If you don’t want to ruin your life, don’t even go near thos (자동 검색, 조회 88663)
+zbVPgm1hVmA  "작곡 하나도 몰라도 가능해요" AI로 3초만에 유명 작곡가 뺨 치는 노래 만들고 한달 3천 버는 역대급 부 (자동 검색, 조회 81755)
+-WpY0sbZHhA  AI 에이전트, 9분 총정리 영상 (자동화 실전) (자동 검색, 조회 77997)
+knEmknNDCgE  Stop Editing with Vrew & CapCut | How to 100% Automate YouTu (자동 검색, 조회 71489)
+wjdMe2nimCM  하루 10분 비밀쇼츠 만들어서 월 8000만원 버는법 폭로합니다 (자동 검색, 조회 71350)
+MhQE1fkPs80  (7분완성)클로드 Opus 5.5로 영상 편집 자동화 하는 방법 (자동 검색, 조회 69488)
+bZczBtiCoJA  1개월 만에, 편집 노가다에서 해방됐습니다(AI 편집 자동화) (자동 검색, 조회 67015)
