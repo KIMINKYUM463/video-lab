@@ -4,7 +4,7 @@ python automation/daily.py [--n 3]          queue.txt 위에서부터 n편 → r
 python automation/daily.py measure <ID>...  받기+측정만 (Claude·Gemini 안 씀, scripts/measure_refs.sh 가 부름)
 분석할 영상 추가: automation/queue.txt 맨 위에 유튜브 주소를 한 줄에 하나씩.
 """
-import datetime as dt, json, re, shutil, subprocess, sys, time
+import datetime as dt, json, os, re, shutil, subprocess, sys, time
 from pathlib import Path
 
 sys.path[:0] = [str(Path(__file__).parent), str(Path(__file__).resolve().parents[1] / "analyze")]
@@ -15,6 +15,7 @@ WORK = LAB.parent / "lab-work"
 # 원본 영상은 여유가 큰 D: 에 받는다 (C: 는 92% 참, 2026-12-09). D: 가 없는 PC 는 lab-work/refs
 REFS = Path("D:/video-lab-work/refs") if Path("D:/video-lab-work").exists() else WORK / "refs"
 QUEUE = LAB / "automation" / "queue.txt"
+QUERIES = LAB / "automation" / "queries.txt"
 MAX_USD = "1"
 PENDING = lab.STATE / "pending_summary.txt"
 
@@ -118,8 +119,29 @@ def digest_of(vid):
             f"Gemini: {json.dumps(seen, ensure_ascii=False)}")
 
 
+def fill_queue(lines, low=20, add=30):
+    """대기열이 low편 밑이면 automation/queries.txt 검색어로 유튜브 검색(목록만, 다운로드 없음)해 조회수 순으로 add편 채운다."""
+    if sum(bool(video_id(l)) for l in lines) >= low or not QUERIES.exists():
+        return lines
+    seen = {video_id(l) for l in lines} | {p.name for p in WORK.iterdir()} | {p.name.split(".")[0] for p in REFS.glob("*.info.json")}
+    found = {}
+    for q in [l.strip() for l in QUERIES.read_text(encoding="utf-8").splitlines() if l.strip() and not l.startswith("#")]:
+        r = subprocess.run([sys.executable, "-m", "yt_dlp", "--flat-playlist", "--sleep-requests", "2",
+                            "--print", "%(id)s\t%(view_count)s\t%(duration)s\t%(title)s", f"ytsearch20:{q}"],
+                           capture_output=True, text=True, encoding="utf-8", errors="replace",
+                           env={**os.environ, "PYTHONIOENCODING": "utf-8"})  # 없으면 Windows 에서 제목이 cp949 로 나와 깨진다
+        for row in r.stdout.splitlines():
+            vid, views, dur, title = (row.split("\t", 3) + ["", "", ""])[:4]
+            if vid not in seen and dur.replace(".", "").isdigit() and float(dur) >= 180:
+                found[vid] = (int(views) if views.isdigit() else 0, title)
+    new = sorted(found.items(), key=lambda kv: -kv[1][0])[:add]
+    lines = lines + [f"{v}  {t[:60]} (자동 검색, 조회 {c})" for v, (c, t) in new]
+    QUEUE.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return lines
+
+
 def daily(n):
-    lines = QUEUE.read_text(encoding="utf-8").splitlines()
+    lines = fill_queue(QUEUE.read_text(encoding="utf-8").splitlines())
     done, notes = [], []
     tried = 0
     for line in [l for l in lines if video_id(l)]:
@@ -180,9 +202,9 @@ if __name__ == "__main__":
             except Exception as e:
                 print(f"FAIL {v}: {e}")
     else:
-        # 두 실행이 겹치면 대기열 앞 영상을 같이 받는다: 12시간 안의 잠금이 있으면 이번 실행은 건너뛴다
+        # 두 실행이 겹치면 대기열 앞 영상을 같이 받는다: 6시간 안의 잠금이 있으면(끊긴 실행의 잠금은 6시간 뒤 무시) 이번 실행은 건너뛴다
         lock = lab.STATE / "daily.lock"
-        if lock.exists() and time.time() - lock.stat().st_mtime < 12 * 3600:
+        if lock.exists() and time.time() - lock.stat().st_mtime < 6 * 3600:
             sys.exit(f"SKIP 다른 분석이 실행 중 ({lock.read_text()})")
         lock.write_text(lab.now())
         try:
