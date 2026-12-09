@@ -122,5 +122,8 @@ def test_light_synthetic():
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     test_light_synthetic()
+    if not (EXP / "plans" / "sample.json").exists():  # 다른 PC 새 clone 에는 explainer 프로젝트가 없다: 합성 테스트만 돌린다
+        print("captions ok (synthetic only; explainer 없음 → 렌더 비교 건너뜀)")
+        sys.exit(0)
     r = test_explainer()
     print("captions ok", json.dumps(r, ensure_ascii=False))
