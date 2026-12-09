@@ -34,10 +34,10 @@ $ErrorActionPreference = "Stop"
 # 썸네일·제목 스킬(youtube-hook-formula)을 Claude Code 스킬 폴더에 설치·갱신
 $skill = Join-Path $lab "research/thumbnail/skill/youtube-hook-formula"
 if (Test-Path $skill) {
-  $dst = Join-Path $HOME ".claude/skills"
+  $dst = Join-Path $HOME ".claude/skills/youtube-hook-formula"
   New-Item -ItemType Directory -Force $dst | Out-Null
-  Copy-Item $skill $dst -Recurse -Force
-  Write-Log "썸네일 스킬 설치: $dst\youtube-hook-formula"
+  Copy-Item "$skill\*" $dst -Recurse -Force  # 폴더째 복사하면 두 번째 실행부터 안에 같은 폴더가 하나 더 생긴다
+  Write-Log "썸네일 스킬 설치: $dst"
 }
 
 python automation/lab.py env | Out-Null
