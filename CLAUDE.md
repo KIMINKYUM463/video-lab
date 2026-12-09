@@ -3,6 +3,11 @@
 이 폴더는 "최상급 전문 편집자 수준의 편집 기술을 측정·구현·검증해 쌓아 가는" 연구개발 저장소다.
 전체 지침 원문: `docs/MASTER_RESEARCH_GUIDELINES.md` (최상위 규칙. 충돌하면 그쪽이 이긴다).
 
+## 편집·썸네일 작업 전 업데이트 확인 (사용자 지시 2026-12-09)
+편집(또는 썸네일·제목) 작업을 시작할 때마다 GitHub(git fetch / update.ps1)와 Google Drive 폴더
+https://drive.google.com/drive/folders/153ghKzMyx8Xzaec5aw1cNdaUdXmpk3Fn?usp=sharing 를 한 번 확인하고, 업데이트된 게 있으면 반영한 뒤 진행한다.
+Drive 는 사용자의 썸네일·제목 분석 원본이다. 사본: research/thumbnail/, 요약: docs/THUMBNAIL.md(사본 기준일 적혀 있음).
+
 ## 사용자 프로젝트 직접 수정 금지 (2026-12-04 사고 후 추가 — 최우선)
 lab/ 와 ../lab-work/ 밖의 파일은 **읽기만** 한다. 사용자의 편집 프로젝트(예: ~/Downloads/코딩하는 과일장수/edit, AI윙스랩 폴더들, ../explainer, ../studio)의
 코드·plan·렌더 결과를 고치거나 덮어쓰지 않는다. 개선을 시험하려면 프로젝트를 ../lab-work/<과제ID>/ 로 **복사**해서 그 안에서 고치고 렌더한다.

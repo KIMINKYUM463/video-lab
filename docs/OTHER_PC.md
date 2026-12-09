@@ -29,7 +29,10 @@ powershell -ExecutionPolicy Bypass -File scripts/update.ps1
 ## 3. 편집 Claude 에게 줄 지시 (편집 프로젝트의 CLAUDE.md 에 붙여 넣기)
 ```
 ## 편집 검수 (video-lab)
-- 편집을 시작하기 전에: powershell -ExecutionPolicy Bypass -File "$HOME\Desktop\video-lab\scripts\update.ps1"
+- 편집할 때마다 시작 전에 반드시 두 곳을 확인하고, 업데이트된 게 있으면 반영한 뒤 진행한다:
+  1. GitHub: powershell -ExecutionPolicy Bypass -File "$HOME\Desktop\video-lab\scripts\update.ps1" (새 안정 버전이 있으면 받는다. 바뀐 내용은 video-lab\CHANGELOG.md 맨 위)
+  2. Google Drive: https://drive.google.com/drive/folders/153ghKzMyx8Xzaec5aw1cNdaUdXmpk3Fn?usp=sharing 를 열어, 파일 수정 시각이 video-lab\docs\THUMBNAIL.md 의 "사본 기준일"보다 새 것이 있는지 본다. 있으면 받아서 그 내용(특히 스킬 youtube-hook-formula)을 이번 작업에 쓴다.
+- 썸네일·제목을 만들 때는 video-lab\docs\THUMBNAIL.md 규칙을 따른다(썸네일: 숫자·금액, "공개" 프레임과 실제 화면, 궁금증 남기기, 큰 글자 / 제목: 기간·구체성·명확성).
 - 렌더가 끝나면 반드시: python "$HOME\Desktop\video-lab\scripts\check_video.py" "<완성영상>"
 - 만들어진 <완성영상>_검수.md 를 읽고:
   - '긴 정지 화면'(8초 넘게 멈춤): 그 시각에 말과 맞는 화면 변화를 넣고 다시 렌더한다.

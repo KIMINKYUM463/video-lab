@@ -48,6 +48,7 @@ python scripts/check_video.py "완성영상.mp4"   # → 완성영상_검수.md,
 python analyze/vlab.py all "영상.mp4"         # → ../lab-work/<이름>/ 에 측정 결과
 ```
 
+**편집할 때마다** GitHub(`update.ps1`)와 [Google Drive 폴더](https://drive.google.com/drive/folders/153ghKzMyx8Xzaec5aw1cNdaUdXmpk3Fn?usp=sharing)에 업데이트가 있는지 먼저 확인하고, 있으면 반영한 뒤 진행합니다.
 편집 PC에서 Claude Code에게 줄 지침은 [docs/OTHER_PC.md](docs/OTHER_PC.md)에 있습니다.
 Gemini 화면 분석을 쓰려면 `.env` 파일에 `GEMINI_API_KEY=...`를 넣으세요(저장소에는 올라가지 않음).
 
@@ -57,6 +58,7 @@ Gemini 화면 분석을 쓰려면 `.env` 파일에 `GEMINI_API_KEY=...`를 넣�
 | [docs/OTHER_PC.md](docs/OTHER_PC.md) | 설치·업데이트 방법과 편집 Claude 에 붙일 지침 | 처음 설정할 때 |
 | [docs/EFFECTS.md](docs/EFFECTS.md) | 화면 효과 목록과 사용 규칙 | 효과 넣을 때 |
 | [docs/PLAN_EFFECTS.md](docs/PLAN_EFFECTS.md) | 효과 자동 배치 도구와 밀도·간격·효과음 규칙 | 자동 배치할 때 |
+| [docs/THUMBNAIL.md](docs/THUMBNAIL.md) | 썸네일·제목 후킹 공식(약 830채널·13만 영상 분석) 요약과 원본·Drive 위치 | 썸네일·제목 만들 때 |
 | [docs/REFERENCE_POLICY.md](docs/REFERENCE_POLICY.md) | 레퍼런스 영상 다운로드·분석 정책 | 영상 받기 전 |
 | [docs/MASTER_RESEARCH_GUIDELINES.md](docs/MASTER_RESEARCH_GUIDELINES.md) | 이 연구소를 만든 원본 지침 | 방향이 헷갈릴 때 |
 | [CHANGELOG.md](CHANGELOG.md) | 버전별 변경 기록 | 새 버전 받을 때 |
