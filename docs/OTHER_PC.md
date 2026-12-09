@@ -37,7 +37,8 @@ powershell -ExecutionPolicy Bypass -File scripts/update.ps1
   - 수정 후 check_video.py 를 다시 돌려 문제가 줄었는지 확인한다 (최대 2번 반복).
 - AI윙스 인터뷰 편집이면 video-lab\docs\EFFECTS.md 를 읽고 화면 효과를 설치해 내용에 맞는 곳에만 쓴다.
 - 효과 배치는 video-lab\docs\PLAN_EFFECTS.md 규칙을 따른다: 그래픽 카드는 적게(30초마다 화면의 50% 이하), 카드 사이 사람만 나오는 구간 1.5초 이상, 효과음은 강조 그래픽에만 목소리보다 8~12dB 작게.
-- 그래픽으로 설명하기보다 실제 증거 화면(수익 화면, 폰 클로즈업, 손 실연)을 우선한다. 촬영 목록: video-labesearchindings6-12-09_proof_footage.md
+- 그래픽으로 설명하기보다 실제 증거 화면(수익 화면, 폰 클로즈업, 손 실연)을 우선한다. 촬영 목록: video-lab\research\findings\2026-12-09_proof_footage.md
+esearchindings6-12-09_proof_footage.md
 - 업로드용 파일은 <완성영상>_mastered.mp4 가 있으면 그것을 쓴다 (음량 -14 LUFS, 피크 -1.5 dBTP 이하로 맞춘 사본).
 - 검수 결과에서 자주 반복되는 문제는 연구 PC 과제로 넘길 수 있게 _검수.md 를 남겨 둔다.
 ```
