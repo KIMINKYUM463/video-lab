@@ -180,4 +180,12 @@ if __name__ == "__main__":
             except Exception as e:
                 print(f"FAIL {v}: {e}")
     else:
-        daily(int(sys.argv[2]) if sys.argv[1:2] == ["--n"] else 3)
+        # 두 실행이 겹치면 대기열 앞 영상을 같이 받는다: 12시간 안의 잠금이 있으면 이번 실행은 건너뛴다
+        lock = lab.STATE / "daily.lock"
+        if lock.exists() and time.time() - lock.stat().st_mtime < 12 * 3600:
+            sys.exit(f"SKIP 다른 분석이 실행 중 ({lock.read_text()})")
+        lock.write_text(lab.now())
+        try:
+            daily(int(sys.argv[2]) if sys.argv[1:2] == ["--n"] else 3)
+        finally:
+            lock.unlink(missing_ok=True)
