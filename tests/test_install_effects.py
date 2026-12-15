@@ -1,0 +1,81 @@
+"""설치기 시험. python tests/test_install_effects.py <효과를 넣은 적 없는 v2 ai-wings-interview-edit 폴더> [예전 설치본 폴더...]
+받은 폴더는 읽기만 하고 임시 폴더에서 시험한다."""
+import importlib.util, subprocess, sys, tempfile
+from pathlib import Path
+HERE = Path(__file__).resolve().parents[1]
+S = HERE / "scripts/install_effects.py"
+spec = importlib.util.spec_from_file_location("ins", S); ins = importlib.util.module_from_spec(spec); spec.loader.exec_module(ins)
+sys.stdout.reconfigure(encoding="utf-8")
+
+
+def run(root, *a):
+    r = subprocess.run([sys.executable, str(S), str(root), *a], capture_output=True, text=True, encoding="utf-8")
+    return r.returncode, r.stdout + r.stderr
+
+
+snap = lambda root: {str(f.relative_to(root)): f.read_bytes() for f in Path(root).rglob("*") if f.is_file()}
+
+
+def clone(src, dst):
+    for r in (ins.WINGS, ins.RENDER, ins.WINGS + ".bak", ins.RENDER + ".bak"):
+        if (Path(src) / r).exists():
+            (dst / r).parent.mkdir(parents=True, exist_ok=True); (dst / r).write_bytes((Path(src) / r).read_bytes())
+    return dst
+
+
+orig, olds = Path(sys.argv[1]), sys.argv[2:]
+with tempfile.TemporaryDirectory() as T:
+    T = Path(T)
+    c = clone(orig, T / "c"); o0 = snap(c)
+    assert run(c)[0] == 0; done = snap(c)
+    code, out = run(c); assert code and "이미 설치" in out and snap(c) == done          # 두 번째 실행
+    assert run(c, "--uninstall")[0] == 0 and snap(c) == o0                               # 되돌리기 = 처음과 바이트까지 같음
+    for i, old in enumerate(olds):                                                       # 예전 설치본 → 같은 결과
+        d = clone(old, T / f"o{i}"); code, out = run(d); assert code == 0, (old, out)
+        assert snap(d) == done, old
+        assert run(d, "--uninstall")[0] == 0 and snap(d) == o0, old
+    d = clone(olds[-1], T / "edit"); w = d / ins.WINGS                                   # 예전 설치본을 사용자가 고침 → 멈춤
+    w.write_bytes(w.read_bytes() + "\n// 내 수정\n".encode()); b = snap(d); code, out = run(d); assert code and snap(d) == b, out
+    d = clone(orig, T / "e2"); run(d); w = d / ins.WINGS                                 # 설치 뒤 고침 → 되돌리기 멈춤
+    w.write_bytes(w.read_bytes() + "\n// 내 수정\n".encode()); b = snap(d); code, out = run(d, "--uninstall"); assert code and snap(d) == b
+    d = clone(orig, T / "name"); (d / "editor/src/wings/DT.tsx").write_text("x"); b = snap(d); assert run(d)[0] and snap(d) == b  # 같은 이름의 다른 파일
+    d = clone(orig, T / "bad"); w = d / ins.WINGS; w.write_bytes(w.read_bytes().replace(b"const EVENT", b"const EVENTS")); b = snap(d)
+    code, out = run(d); assert code and "버전이 달라" in out and snap(d) == b             # 패치가 안 맞음
+    d = clone(olds[-1], T / "rend"); w = d / ins.RENDER                                  # 예전 설치 뒤 렌더 스크립트를 고침 → 직접 합치기 안내
+    w.write_bytes(w.read_bytes() + "\n// 내 수정\n".encode()); b = snap(d); code, out = run(d)
+    assert code and "직접 고친 render_wings.mjs" in out and "직접 고친 프로그램에 넣기" in out and snap(d) == b, out
+    n = len(ins.NEW) + 5                                                                 # 파일을 쓰는 도중 실패: 몇 번째에서 실패하든 처음 상태로
+    real = ins.os.replace
+    for k in range(n):
+        for start, undo in ((orig, False), (olds[-1], False), (orig, True)):
+            d = clone(start, T / f"f{k}{undo}{start == orig}")
+            if undo: assert run(d)[0] == 0
+            b = snap(d); calls = [0]
+            def flaky(a, z):
+                calls[0] += 1
+                if calls[0] == k + 1: raise OSError("시험용 실패")
+                return real(a, z)
+            ins.os.replace = flaky
+            try:
+                (ins.uninstall if undo else ins.install)(d); failed = False
+            except SystemExit: failed = True
+            finally: ins.os.replace = real
+            assert not failed or snap(d) == b, (k, start, undo)
+            assert failed or calls[0] <= k
+    # 강제 종료(되돌리기 코드도 못 돎): k 번째 쓰기·지우기 직전에 죽어도 다시 설치하면 같은 결과이고 되돌리기도 된다
+    KILL = ("import os,sys,pathlib; sys.path.insert(0,sys.argv[1]); import install_effects as m; n=[int(sys.argv[2])]\n"
+            "def k(g):\n def w(*a,**q):\n  n[0]-=1\n  if n[0]<0: os._exit(9)\n  return g(*a,**q)\n return w\n"
+            "os.replace=k(os.replace)\nif '--uninstall' in sys.argv: pathlib.Path.unlink=k(pathlib.Path.unlink)\nm.main(sys.argv[3:])")
+    kills = 0
+    for start, undo in ((orig, []), (olds[-1], []), (orig, ["--uninstall"])):
+        for k in range(99):
+            d = clone(start, T / f"k{k}{len(undo)}{start == orig}")
+            if undo: assert run(d)[0] == 0
+            rc = subprocess.run([sys.executable, "-B", "-c", KILL, str(S.parent), str(k), str(d), *undo], capture_output=True).returncode
+            if rc == 0: break
+            assert rc == 9, rc
+            kills += 1; code, out = run(d); assert code == 0 or "이미 설치" in out, (k, undo, out)
+            for f in d.rglob("*.tmp-install"): f.unlink()
+            assert snap(d) == done, (k, undo); assert run(d, "--uninstall")[0] == 0 and snap(d) == o0, (k, undo)
+    assert kills > 15
+print("통과: 강제 종료", kills, "지점,", len(olds), "개 예전 설치본")

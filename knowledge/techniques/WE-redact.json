@@ -56,7 +56,7 @@
  "comparison": "",
  "failures": [
   "batch4_effects_qc R1(FAIL): 같은 대상이 가림 직전 58프레임 노출 → 대상이 보이는 모든 프레임을 덮는다",
-  "R2: blur 부족 → 기본 blur 40 + 회색 막"
+  "R2: blur 부족 → 불투명 회색 막 rgb(110,110,110) (v0.8.0. 그 전 판은 반투명이라 글자가 읽혔음)"
  ],
  "stable_version": "",
  "applied_in": [],

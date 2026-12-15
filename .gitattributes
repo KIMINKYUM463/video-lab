@@ -1,1 +1,2 @@
 *.patch -text
+effects/wings/* -text

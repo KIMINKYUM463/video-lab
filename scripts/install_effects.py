@@ -1,40 +1,133 @@
-"""AI윙스 편집 프로그램에 화면 효과 24개를 넣는다 (사용법: docs/EFFECTS.md). 원본은 Wings.tsx.bak·render_wings.mjs.bak 으로 남긴다.
+"""AI윙스 편집 프로그램에 화면 효과를 넣는다 (사용법: docs/EFFECTS.md). 원본은 Wings.tsx.bak·render_wings.mjs.bak 으로 남긴다.
 
-python scripts/install_effects.py "<ai-wings-interview-edit 폴더>"
+python scripts/install_effects.py "<ai-wings-interview-edit 폴더>"              설치 (v0.3.0~v0.7.1 설치본도 같은 명령으로 올라간다)
+python scripts/install_effects.py "<ai-wings-interview-edit 폴더>" --uninstall  효과를 넣기 전 원본으로 되돌리기
+
+사용자가 직접 고친 파일은 덮어쓰지 않는다: 우리가 설치한 그대로(아래 해시)일 때만 되돌리거나 올리고, 아니면 아무것도 바꾸지 않고 멈춘다.
 """
-import os, shutil, subprocess, sys
+import hashlib, json, os, subprocess, sys, tempfile
 from pathlib import Path
 
-sys.stdout.reconfigure(encoding="utf-8"); sys.stderr.reconfigure(encoding="utf-8")
-root = Path(sys.argv[1]).resolve()
-wings = root / "editor/src/wings/Wings.tsx"
-render = root / "editor/render_wings.mjs"  # v0.6.0 부터 패치에 포함: 렌더마다 전용 Temp (다른 렌더의 영상 캐시를 지우던 문제)
-FILES = [wings, render]
-if not all(f.exists() for f in FILES):
-    sys.exit(f"편집 프로그램 폴더가 아닙니다 (editor/src/wings/Wings.tsx·editor/render_wings.mjs 없음): {root}")
-before = {f: f.read_bytes() for f in FILES}  # 실패하면 이 상태로 되돌린다
-now = before[wings].decode("utf-8")
-bak = lambda f: f.with_name(f.name + ".bak")
-DONE = "{sp ? null : redacts}"  # 이번 버전(v0.6.0, T0074 가림 층 수정 포함)에만 있는 줄. 그 이전 설치본은 아래에서 .bak 으로 되돌린 뒤 다시 넣는다
-if DONE in now:
-    sys.exit("이미 설치되어 있습니다.")
-if "bigtype: BigType" in now:  # 예전(v0.3.0~v0.5.1) 효과가 깔린 상태 → 원본(.bak)으로 되돌린 뒤 새 패치를 넣는다
-    if not bak(wings).exists():
-        sys.exit(f"예전 효과가 설치돼 있는데 원본 백업({bak(wings).name})이 없어 올릴 수 없습니다. 편집 Claude 에게 패치를 직접 합치게 하세요.")
-    for f in FILES:
-        if bak(f).exists():  # v0.5.1 이하는 render_wings.mjs 를 안 건드렸으므로 그 .bak 은 없다 (지금 파일이 원본)
-            shutil.copy2(bak(f), f)
-patch = Path(__file__).resolve().parents[1] / "effects/wings-effects.patch"
-# 상위 폴더가 git 저장소면 git apply 가 파일을 조용히 건너뛴다 → 저장소 탐색을 막는다
-env = {**os.environ, "GIT_CEILING_DIRECTORIES": str(root.parent)}
-made = [f for f in FILES if not bak(f).exists()]  # 실패하면 지울 새 백업
-for f in made:
-    shutil.copy2(f, bak(f))
-r = subprocess.run(["git", "apply", "--ignore-whitespace", str(patch)], cwd=root, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")
-if r.returncode or DONE not in wings.read_text(encoding="utf-8"):
-    for f, b in before.items():
-        f.write_bytes(b)
-    for f in made:
-        bak(f).unlink()
-    sys.exit(f"이 프로그램은 버전이 달라 자동으로 넣지 못했습니다 (파일은 원래대로 둠). 편집 Claude 에게 {patch} 를 보고 직접 합치게 하세요.\n{r.stderr[:300]}")
-print("설치 완료: 거대 글씨, 로고 범퍼, 종이 질문 카드, 수익 표, 체크리스트, 카드 쌓기, 이름 카드, 단계 바, 진행자 자막 색, 종이 캔버스, 형광펜, 배경 따라 자막 색, 로고 팝업, 컷 전환, 제목 카드, 빨간 X, 흐림 채움, 화면 분할, 시간 콜아웃, 지금 질문 바, 괄호 코멘트, 로고 밑 태그, 개인정보 가림, 성과 고지")
+WINGS, RENDER = "editor/src/wings/Wings.tsx", "editor/render_wings.mjs"
+EFFECTS = Path(__file__).resolve().parents[1] / "effects"
+NEW = {f"editor/src/wings/{n}": EFFECTS / "wings" / n for n in ("DT.tsx", "Evidence.tsx", "fit.ts")}
+MARK = "editor/.wings-effects.json"  # 설치한 파일의 해시. 되돌릴 때 그 뒤에 사용자가 고쳤는지 안다
+DONE = ["sumtype: SumType", "numswap: NumSwap", "capture: Capture"]
+# 예전 배포판이 설치한 결과 (줄바꿈을 LF 로 맞춘 sha256). 이 목록에 없으면 사용자가 고친 것으로 보고 멈춘다
+OLD = {
+    WINGS: {"cb37064e051587350a784b5444cd1b441b7434c68e7a98462b0d12b807d7fdec",   # v0.3.0
+            "073c7916fef1cdd30c7f40146d4336419c3f4635c8c47b6fef1d5724f3ff364c",   # v0.4.0
+            "2ba68e1873b8ec9cfbe9003d8f3901d2c17f4ba51087e53b6be297de62243f96",   # v0.5.0
+            "bcc39fad5019d43c8078b7220f91dad6354be5c1883d2ec9f28fb9834c8f7153",   # v0.5.1
+            "d8e4570fc6186bc3be6dd5b38614342281a559c007647d313d2077a9f690e71f"},  # v0.6.0~v0.7.1
+    RENDER: {"649696a0dd8194e63363ef71fe5e8abcde11e0b62829c2997ff627dcdd4d50f2"},  # v0.6.0~v0.7.1
+}
+sha = lambda b: hashlib.sha256(b.replace(b"\r\n", b"\n")).hexdigest()
+
+
+def stop(msg):
+    sys.exit(f"{msg}\n아무 파일도 바꾸지 않았습니다.")
+
+
+def commit(root, want):
+    """want = {상대 경로: 새 내용 또는 None(지움)}. 중간에 실패하면 전부 처음 상태로."""
+    old = {r: (root / r).read_bytes() if (root / r).exists() else None for r in want}
+
+    def put(r, data):
+        f = root / r
+        if data is None:
+            f.unlink(missing_ok=True)
+        elif not f.exists() or f.read_bytes() != data:
+            tmp = f.with_name(f.name + ".tmp-install")
+            try:
+                tmp.write_bytes(data)
+                os.replace(tmp, f)
+            finally:
+                tmp.unlink(missing_ok=True)
+    try:
+        for r, data in want.items():
+            put(r, data)
+    except BaseException as e:
+        bad = []
+        for r, data in old.items():
+            try:
+                put(r, data)
+            except OSError:
+                bad.append(r)
+        sys.exit(f"파일을 쓰다가 실패했습니다: {e}\n" + (f"되돌리지 못한 파일: {bad} — .bak 을 보고 직접 확인하세요." if bad else "모두 처음 상태로 되돌렸습니다."))
+
+
+def uninstall(root):
+    mark = root / MARK
+    if not mark.exists():
+        stop("설치 기록(editor/.wings-effects.json)이 없어 자동으로 되돌릴 수 없습니다. 예전 배포판이면 .bak 파일을 원래 이름으로 덮어쓰세요.")
+    rec = json.loads(mark.read_text(encoding="utf-8"))
+    edited = [r for r, h in rec.items() if not (root / r).exists() or sha((root / r).read_bytes()) != h]
+    nobak = [r for r in (WINGS, RENDER) if not (root / (r + ".bak")).exists()]
+    if edited or nobak:
+        stop(f"설치한 뒤 고친 파일이 있거나 원본 백업이 없습니다: {edited + nobak}. 되돌리면 그 수정이 사라지므로 멈춥니다.")
+    want = {r: (root / (r + ".bak")).read_bytes() for r in (WINGS, RENDER)}
+    commit(root, {**want, **{r: None for r in rec if r not in want}, WINGS + ".bak": None, RENDER + ".bak": None, MARK: None})
+    print("되돌렸습니다: 효과를 넣기 전 원본")
+
+
+def install(root):
+    now = {r: (root / r).read_bytes() for r in (WINGS, RENDER)}
+    text = now[WINGS].decode("utf-8")
+    if all(d in text for d in DONE):
+        lost = [r for r in NEW if not (root / r).exists()]
+        if lost:
+            stop(f"효과가 설치돼 있는데 파일이 없습니다: {lost}. {EFFECTS / 'wings'} 에서 복사하세요.")
+        sys.exit("이미 설치되어 있습니다.")
+    old_install = "bigtype: BigType" in text
+    base = {}
+    for r, b in now.items():
+        bak = root / (r + ".bak")
+        ours = sha(b) in OLD[r]
+        # 렌더 스크립트도 예전 설치 뒤 고쳤으면(.bak 과 다름) .bak 이름을 바꿔도 패치가 안 맞는다 → 처음부터 직접 합치게 한다
+        if old_install and not ours and (r == WINGS or (bak.exists() and bak.read_bytes() != b)):
+            stop(f"예전 효과가 들어 있는데 우리가 배포한 그대로가 아닙니다(직접 고친 {Path(r).name}). 자동으로 올리면 그 수정이 사라집니다. "
+                 "편집 Claude 에게 docs/EFFECTS.md 의 '직접 고친 프로그램에 넣기' 대로 하게 하세요.")
+        if ours:
+            if not bak.exists():
+                stop(f"예전 효과가 설치돼 있는데 원본 백업({bak.name})이 없어 올릴 수 없습니다.")
+            base[r] = bak.read_bytes()
+        else:
+            if bak.exists() and bak.read_bytes() != b:
+                stop(f"{bak.name} 이 지금 파일과 다릅니다. 덮어쓰면 그 백업이 사라지므로, 필요 없는지 확인하고 이름을 바꾼 뒤 다시 실행하세요.")
+            base[r] = b
+    for r, src in NEW.items():
+        if (root / r).exists() and (root / r).read_bytes() != src.read_bytes():
+            stop(f"같은 이름의 다른 파일이 이미 있습니다: {r}")
+    # 임시 폴더에서 먼저 완성하고, 다 된 것만 옮긴다
+    with tempfile.TemporaryDirectory() as t:
+        t = Path(t)
+        for r, b in base.items():
+            (t / r).parent.mkdir(parents=True, exist_ok=True)
+            (t / r).write_bytes(b)
+        # 상위 폴더가 git 저장소면 git apply 가 파일을 조용히 건너뛴다 → 저장소 탐색을 막는다
+        p = subprocess.run(["git", "apply", "--ignore-whitespace", str(EFFECTS / "wings-effects.patch")], cwd=t,
+                           env={**os.environ, "GIT_CEILING_DIRECTORIES": str(t.parent)}, capture_output=True, text=True, encoding="utf-8", errors="replace")
+        made = {r: (t / r).read_bytes() for r in base}
+    if p.returncode or not all(d in made[WINGS].decode("utf-8") for d in DONE):
+        stop(f"이 프로그램은 버전이 달라 자동으로 넣지 못했습니다. 편집 Claude 에게 {EFFECTS / 'wings-effects.patch'} 를 보고 직접 합치게 하세요.\n{p.stderr[:300]}")
+    made |= {r: src.read_bytes() for r, src in NEW.items()}
+    rec = json.dumps({r: sha(b) for r, b in made.items()}, indent=1).encode()
+    # Wings.tsx 를 맨 나중에: 그 전에 강제 종료돼도 같은 명령을 다시 실행하면 이어서 된다
+    commit(root, {**{r + ".bak": b for r, b in base.items()}, **{r: b for r, b in made.items() if r != WINGS}, MARK: rec, WINGS: made[WINGS]})
+    print("설치 완료: 화면 효과 31개 (docs/EFFECTS.md)")
+
+
+def main(args):
+    sys.stdout.reconfigure(encoding="utf-8"); sys.stderr.reconfigure(encoding="utf-8")
+    paths = [a for a in args if a != "--uninstall"]
+    if len(paths) != 1 or paths[0].startswith("-"):
+        sys.exit(__doc__)
+    root = Path(paths[0]).resolve()
+    if not all((root / r).exists() for r in (WINGS, RENDER)):
+        sys.exit(f"편집 프로그램 폴더가 아닙니다 ({WINGS}·{RENDER} 없음): {root}")
+    uninstall(root) if "--uninstall" in args else install(root)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])
