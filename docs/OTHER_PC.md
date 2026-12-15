@@ -13,6 +13,8 @@ powershell -ExecutionPolicy Bypass -File scripts/update.ps1
 ```
 `update.ps1` 이 최신 안정 버전(v* 태그)으로 맞추고, 라이브러리를 설치하고, 측정 도구 자기검사를 돌린다.
 "자기검증 실패"가 나오면 화면 내용을 연구 PC Claude 에게 보여 줄 것.
+바탕화면이 OneDrive 로 옮겨진 PC 는 `$HOME\Desktop` 이 없을 수 있다. 그러면 실제 바탕화면 폴더에 받고, 아래 편집 지침의 경로도 그에 맞게 바꾼다.
+`update.ps1` 은 로컬 수정이 있거나 `automation/state/runner.lock`(진행 중 작업)이 있으면 일부러 멈춘다. 멈춘 이유가 화면에 나온다.
 
 ## 2. 편집할 때마다
 1. 편집 시작 전 최신 안정 버전 받기
@@ -27,6 +29,7 @@ powershell -ExecutionPolicy Bypass -File scripts/update.ps1
    원본은 바뀌지 않는다. 한 편(10~20분)에 1~3분.
 
 ## 3. 편집 Claude 에게 줄 지시 (편집 프로젝트의 CLAUDE.md 에 **한 번만** 붙여 넣기)
+(`1_설치.ps1` 으로 설치했다면 이 블록은 전역 `~/.claude/CLAUDE.md` 에 이미 들어 있으니 또 붙이지 않는다.)
 붙여 넣는 건 아래 짧은 블록 하나뿐이다. 실제 규칙은 4번(이 파일)에 있고, update.ps1 이 이 파일을 새 버전으로 바꿔 주므로
 규칙이 바뀌어도 다시 붙여 넣을 필요가 없다.
 ```

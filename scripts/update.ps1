@@ -14,7 +14,7 @@ $dirty = git status --porcelain --untracked-files=no
 if ($dirty) { Write-Log "중단: 로컬 수정이 있음. 덮어쓰지 않는다. 커밋하거나 git stash 후 다시 실행`n$dirty"; exit 1 }
 
 $before = (Get-Content VERSION -Raw).Trim()
-try { git fetch --tags --quiet origin; Write-Log "GitHub 연결 OK" }
+try { git fetch --tags --quiet origin; if ($LASTEXITCODE -ne 0) { throw "git fetch 종료코드 $LASTEXITCODE" }; Write-Log "GitHub 연결 OK" }  # git 은 실패해도 예외를 안 던지므로 종료코드를 직접 본다
 catch { Write-Log "GitHub 연결 실패 → 로컬 버전 $before 로 계속 (로컬 버전이 v* 태그면 편집 가능)"; }
 
 if (-not $Version) { $Version = git tag --list "v*" --sort=-v:refname | Select-Object -First 1 }
@@ -22,7 +22,7 @@ if (-not $Version) { Write-Log "안정 버전 태그가 아직 없음. 현재 �
 else {
   git -c advice.detachedHead=false checkout --quiet $Version
   Write-Log "엔진 $before → $((Get-Content VERSION -Raw).Trim()) ($Version)"
-  Get-Content CHANGELOG.md -TotalCount 30
+  Get-Content CHANGELOG.md -TotalCount 30 -Encoding UTF8  # BOM 없는 UTF-8 을 ANSI 로 읽어 한글이 깨지던 것
 }
 
 # pip 실패(다른 python 이 라이브러리 파일을 쓰는 중이면 "액세스 거부")는 멈추지 않는다: 이미 깔린 라이브러리로 자기검사가 판정한다
