@@ -34,11 +34,22 @@ sr = 16000
 t = np.arange(10 * sr) / sr
 x = np.sin(2 * np.pi * 200 * t) * 0.3 * (((t >= 3.0) & (t < 4.8)) | ((t >= 5.5) & (t < 6.2)))
 ws = [{"w": "링크", "t0": 3.0, "t1": 3.5}, {"w": "신청하시고", "t0": 5.0, "t1": 6.2}]
-off, unsure, n, total = late_effects(b, ws, x.astype(np.float32), sr)
-assert (n, total) == (2, 3) and [(o[1], round(o[2], 2)) for o in off] == [("신청", -0.5)] and not unsure, (off, unsure, n, total)
-# 앞말 꼬리(5.0~5.1)가 붙으면 확정 못 하니 들어 볼 곳으로, 단어를 말하고 쉰 것(5.0~5.5, 쉼, 5.9~)이면 조용히 넘긴다
+off, n, total = late_effects(b, ws, x.astype(np.float32), sr)
+assert (n, total) == (2, 3) and [(o[1], round(o[2], 2)) for o in off] == [("신청", -0.5)], (off, n, total)
+# 단어를 0.5초 말하고 쉰 것은 그대로 맞다 (쉼 뒤로 옮기지 않는다)
 tone = lambda *on: (np.sin(2 * np.pi * 200 * t) * 0.3 * sum((t >= a) & (t < c) for a, c in on)).astype(np.float32)
-off, unsure, *_ = late_effects(b, ws, tone((3.0, 4.8), (5.0, 5.1), (5.5, 6.2)), sr)
-assert not off and [o[1] for o in unsure] == ["신청"], (off, unsure)
-assert late_effects(b, ws, tone((3.0, 4.8), (5.0, 5.5), (5.9, 6.2)), sr)[:2] == ([], [])
+assert late_effects(b, ws, tone((3.0, 4.8), (5.0, 5.5), (5.9, 6.2)), sr)[0] == []
+
+# 4) 7편 v5 실제 시각: (효과 글, 효과 t, 첫 단어, 인식 t0, t1, 앞말 꼬리 끝, 쉼 뒤 말 시작). 앞 4개는 앞말 꼬리에 맞춰 이르다
+#    (원본 목소리를 쉼에서 잘라 따로 인식해 확인, findings 2026-12-16_sfx_placement.md). 뒤 3개는 맞던 효과다.
+for text, te, w, w0, w1, tail, on, early in (
+        ("월 1,000만 원", 2.73, "월", 2.72, 3.32, 2.92, 3.21, True), ("링크 클릭", 160.343, "링크에", 160.34, 161.32, 160.66, 160.93, True),
+        ("내 수수료", 164.305, "저한테", 164.3, 164.92, 164.5, 164.82, True), ("단 5분", 42.753, "요즘은", 42.7, 43.5, 42.84, 43.15, True),
+        ("구매", 163.905, "구매하면", 163.9, 164.3, None, None, False), ("아래 링크 클릭", 267.28, "아래", 266.72, 267.28, 266.94, 267.13, False),
+        ("신청", 268.62, "신청,", 268.08, 268.88, 268.3, 268.64, False)):
+    o = w0 - 1  # 소리는 단어 1초 앞부터 만든다
+    sound = tone((0, 4)) if on is None else tone((0, tail - o), (on - o, 4))
+    sec4 = [{"t0": 0.0, "dur": 9.0, "props": {"events": [step((text, te - o))]}}]
+    off, n, _ = late_effects(sec4, [{"w": w, "t0": 1.0, "t1": w1 - o}], sound, sr)
+    assert n == 1 and bool(off) == early and (not early or abs(off[0][2] - (te - on)) < 0.03), (text, off)
 print("check build ok")

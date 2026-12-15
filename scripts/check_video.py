@@ -21,7 +21,7 @@ import numpy as np
 import vlab, loudness
 from evidence import still_runs, mmss
 from check_flash import flashes
-from plan_effects import load_audio
+from plan_effects import load_audio, speech_start
 
 STILL_MAX_S = 8.0  # 레퍼런스 인터뷰 본문 정지 최장 3.1~5.5s (research/findings/2026-12-04_own-channel-diagnosis.md)
 # 100만+ 인터뷰 5채널(T0017) 전면 컷 사이 샷 최단 15프레임(0.5s, 흰 번쩍임 추정 2프레임 1건 제외) → 0.4s(30fps 12프레임) 미만은 튐.
@@ -52,7 +52,7 @@ def zoom_jumps(cuts, fps, min_s=MIN_SHOT_S):
 
 
 EDGE_S = 0.03       # 급시작이 클립 시작·끝에서 이 안이면 편집점 (T0054)
-SYNC_TOL_S = 0.25   # 효과 시각과 말 시작의 허용 차이. 0.15 면 맞는 효과 3곳이 걸림: 인식 시각 자체가 실제보다 0.2초쯤 늦기도 하다(7편 '신청'). 실제 결함은 0.6초 이상
+SYNC_TOL_S = 0.25   # 효과 시각과 말 시작의 허용 차이. 7편에서 맞는 효과는 0.15초 이하, 확인된 이른 효과는 0.40초 이상
 
 
 def load_build(dirs):
@@ -87,9 +87,10 @@ def norm(s):
 
 
 def timed_texts(e):
-    """말에 맞춰 켜지는 글 [(글, 시각)]: 체크·단계·칩·쌓기·시간 항목, 표의 줄, 거대 글씨, 빨간 X."""
+    """말에 맞춰 켜지는 글 [(글, 시각)]: 체크·단계·칩·쌓기·시간 항목, 표의 줄, 비교 승자, 거대 글씨."""
     out = [(i["text"], i["t"]) for k in ("items", "steps") for i in e.get(k, []) if "t" in i]
     out += [(" ".join(r["cells"]), r["t"]) for r in e.get("rows", []) if "t" in r]
+    out += [(e[e["winner"]]["value"], e["tw"])] if "tw" in e else []
     return out + ([(e["text"], e["t0"])] if e["type"] == "bigtype" else [])
 
 
@@ -115,28 +116,12 @@ def rephrased(build, words=()):
     return out
 
 
-def word_onsets(w, audio, sr):
-    """인식 단어 → (첫 소리 시작, 단어 안 0.15초 이상 쉼 뒤의 소리 시작 또는 None, 쉼 뒤가 앞보다 긴가).
-    인식은 앞 무음이나 앞말 꼬리를 단어에 붙이기도 한다(7편 '신청' 0.54초, T0065). 앞이 더 길면 그 단어를 말하고
-    쉰 것으로 본다(7편 '월 / 천만원'). 어느 쪽인지는 소리 크기만으로 확정할 수 없다."""
-    hop, n = sr // 100, round((w["t1"] - w["t0"]) * 100)
-    seg = audio[int(w["t0"] * sr):int((w["t1"] + 0.3) * sr)]
-    if len(seg) < hop:
-        return w["t0"], None, False
-    db = 20 * np.log10(np.sqrt((seg[:len(seg) // hop * hop].reshape(-1, hop) ** 2).mean(1)) + 1e-9)
-    on = np.flatnonzero(db >= db.max() - 15)  # 창 안 가장 큰 소리보다 15 dB 아래는 무음(배경음 포함, plan_effects 와 같은 기준)
-    first = w["t0"] + on[0] / 100
-    for x, y in zip(on, on[1:]):
-        if y - x > 15 and x < n:
-            return first, w["t0"] + y / 100, n - y > x - on[0]
-    return first, None, False
-
-
 def late_effects(build, words, audio, sr):
-    """효과 글의 첫 단어를 2초 안 인식 단어에서 찾아 말소리 시작과 비교
-    → (어긋난 [(영상 시각, 글, 차이)], 들어 볼 곳 [(영상 시각, 글, 차이)], 비교한 수, 전체 수).
-    shortcut: 첫 단어가 말과 다르면 비교하지 못한다(비교한 수로 드러냄), 그런 글이 많아지면 문구 정렬을 넣는다."""
-    bad, unsure, n, total = [], [], 0, 0
+    """효과 글의 첫 단어를 2초 안 인식 단어에서 찾아(없으면 효과 시각에 시작하는 단어) 실제 말 시작(plan_effects.speech_start)과 비교
+    → (어긋난 [(영상 시각, 글, 차이)], 비교한 수, 전체 수).
+    shortcut: 첫 단어가 말과 다르고 효과 시각이 단어 시작도 아니면 비교하지 못한다(비교한 수로 드러냄), 그런 글이 많아지면 문구 정렬을 넣는다."""
+    start = lambda w: speech_start(audio, sr, w["t0"], w["t1"], w["t1"] + 0.5)
+    bad, n, total = [], 0, 0
     for s in build:
         for e in s["props"]["events"]:
             for text, t in timed_texts(e):
@@ -145,19 +130,16 @@ def late_effects(build, words, audio, sr):
                 head = next((x for x in map(norm, text.split()) if x), "")
                 near = [(w, p) for p, w in zip([None, *words], words) if abs(w["t0"] - t) < 2 and (x := norm(w["w"])) and
                         (x == head or min(len(x), len(head)) >= 2 and x[:2] == head[:2])]
+                near = near or [(w, None) for w in words if abs(w["t0"] - t) <= 0.1]  # 같은 소리를 다시 인식해도 95% 는 0.1초 안
                 if not near:
                     continue
                 n += 1
                 w, prev = min(near, key=lambda c: abs(c[0]["t0"] - t))
-                on, after, after_longer = word_onsets(w, audio, sr)
-                ok = lambda o: abs(t - o) <= SYNC_TOL_S + 1e-6
-                if after and ok(after) or prev and norm(prev["w"]) in ("이", "그", "저") and ok(prev["t0"]):  # '이 영상을' 의 '이' 에 맞춰도 맞다
-                    continue
-                if not ok(on):
-                    bad.append((t, text, t - on))
-                elif after_longer:
-                    unsure.append((t, text, t - after))
-    return bad, unsure, n, total
+                ons = [start(w)] + ([start(prev)] if prev and norm(prev["w"]) in ("이", "그", "저") else [])  # '이 영상을' 의 '이' 에 맞춰도 맞다
+                dt = min((t - o for o in ons), key=abs)
+                if abs(dt) > SYNC_TOL_S + 1e-6:
+                    bad.append((t, text, dt))
+    return bad, n, total
 
 
 def main():
@@ -192,8 +174,7 @@ def main():
         ws = [w for s in vlab.load(d, "words.json")["segments"] for w in s["words"]] if wp.exists() and wp.stat().st_mtime > src.stat().st_mtime else []
         info += [{"t": tt, "type": "rephrased", "severity": "low", "evidence": f"'{x}': 자막·말에 그대로 없음"} for tt, x in rephrased(build, ws)]
         if ws:
-            off, unsure, n, total = late_effects(build, ws, *load_audio(src))
-            info += [{"t": tt, "type": "effect_unsure", "severity": "low", "evidence": f"'{x}': 켜진 뒤 말이 쉬었다가 {-dt:.2f}초 뒤 다시 시작. 뒤쪽이 그 말이면 t 를 늦춘다"} for tt, x, dt in unsure]
+            off, n, total = late_effects(build, ws, *load_audio(src))
             notes.append(f"- 효과 시각: 글 {total}개 중 {n}개를 말 시작과 비교, {len(off)}개가 {SYNC_TOL_S}초 넘게 어긋남 (나머지는 첫 단어를 말에서 못 찾음)")
         else:
             notes.append("- 효과 시각: 비교 안 함 (이 영상의 단어 시각 없음, --words 를 붙이면 비교)")
@@ -229,7 +210,7 @@ def main():
     rows += [(f / meta["fps"], "flash_frame", "medium", f"{f}프레임: 화면이 2프레임 연달아 크게 바뀜 (한 프레임만 다른 그림일 수 있음, 움직이는 자료 화면이면 무시)", "") for f in flash]
     rows += [(tt, "effect_off", "medium", f"'{x}': 말 시작보다 {abs(dt):.2f}초 {'늦게' if dt > 0 else '먼저'} 켜짐 (허용 {SYNC_TOL_S}초)", "") for tt, x, dt in off]
     names = {"abrupt_end": "소리 급단절(말끝 잘림 후보)", "abrupt_start": "소리 급시작(편집점 또는 말 시작, --build 로 구분)", "edit_start": "소리 급시작(편집점 툭 튐)", "source_start": "소재 안 소리 시작(편집점 아님)",
-             "flash_frame": "1프레임 튐(번쩍임)", "effect_off": "효과 시각 어긋남", "effect_unsure": "효과 시각 들어 볼 곳", "rephrased": "말을 그대로 잘라 쓰지 않은 문구", "long_silence": "긴 무음",
+             "flash_frame": "1프레임 튐(번쩍임)", "effect_off": "효과 시각 어긋남", "rephrased": "말을 그대로 잘라 쓰지 않은 문구", "long_silence": "긴 무음",
              "clipping": "클리핑(소리 찢어짐)", "true_peak_over_-1dBTP": "피크 과다", "black_frames": "검은 화면",
              "long_still_screen": "긴 정지 화면", "short_shot": "너무 짧은 샷(화면 튐)",
              "zoom_then_jump": "확대 컷 뒤 점프 컷"}
