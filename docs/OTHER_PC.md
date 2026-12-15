@@ -45,12 +45,17 @@ powershell -ExecutionPolicy Bypass -File scripts/update.ps1
   2. Google Drive: https://drive.google.com/drive/folders/153ghKzMyx8Xzaec5aw1cNdaUdXmpk3Fn?usp=sharing 를 열어, 파일 수정 시각이 video-lab\docs\THUMBNAIL.md 의 "사본 기준일"보다 새 것이 있는지 본다. 있으면 받아서 그 내용(특히 스킬 youtube-hook-formula)을 이번 작업에 쓴다.
 - 썸네일·제목을 만들 때는 video-lab\docs\THUMBNAIL.md 규칙을 따른다(썸네일: 숫자·금액, "공개" 프레임과 실제 화면, 궁금증 남기기, 큰 글자 / 제목: 기간·구체성·명확성).
 - 렌더가 끝나면 반드시: python "$HOME\Desktop\video-lab\scripts\check_video.py" "<완성영상>"
+  - AI윙스 편집처럼 work/build 폴더가 있으면 뒤에 `--build work/build/hook work/build/intro work/build/outro --words <단어시각 json>` 을 붙인다: 진짜 편집점 문제와 원래 말 시작을 구분하고 효과 시각도 검사한다. 없으면 빼고 돌린다.
 - 만들어진 <완성영상>_검수.md 를 읽고:
   - '긴 정지 화면'(8초 넘게 멈춤): 그 시각에 말과 맞는 화면 변화를 넣고 다시 렌더한다.
   - '소리 급시작/급단절': 그 편집점에 10~30ms 페이드를 넣고, 말끝이 잘렸으면 컷을 0.1~0.3초 늦춘다.
   - 수정 후 check_video.py 를 다시 돌려 문제가 줄었는지 확인한다 (최대 2번 반복).
 - AI윙스 인터뷰 편집이면 video-lab\docs\EFFECTS.md 를 읽고 화면 효과를 설치해 내용에 맞는 곳에만 쓴다.
 - 효과 배치는 video-lab\docs\PLAN_EFFECTS.md 규칙을 따른다: 그래픽 카드는 적게(30초마다 화면의 50% 이하), 카드 사이 사람만 나오는 구간 1.5초 이상, 효과음은 강조 그래픽에만 목소리보다 8~12dB 작게.
+- 강조 자막(70편 조사, 많이 쓰이는 방식이며 조회수 효과는 미확인): 한 화면에 한 곳, 강조색은 한 영상에 한 가지, 금액·숫자·기간 먼저, 2~9자. 2분에 3번 안팎, 인터뷰는 1번 정도. 인터뷰에서 노랑은 진행자 질문용으로 비워 둔다.
+- 훅: 돈 주제면 실제로 말한 금액을 첫 10초 안, 제목에 쓴 숫자를 첫 30초 안에 나오게 고른다(채널 간 상관, 인과는 미확인). 없는 금액을 만들지 않는다. 컷을 빠르게 하는 것 자체를 목표로 삼지 않는다(366편에서 조회수와 무관).
+- 얼굴이 어두운 촬영분만 video-lab\presets\color_face-lift-*.json 을 편집 전 원본에 쓴다(고르는 기준은 video-lab\research\findings\2026-12-16_color.md). 짙은 커튼 세트처럼 이미 밝은 촬영에는 쓰지 않는다.
+- 상황별로 쓸 만한 화면 기술은 video-lab\research\findings\2026-12-16_daily_rollup.md 맨 앞 색인에서 찾는다. "구현"만 바로 쓸 수 있고 "연구만"은 아직 코드가 없다.
 - 그래픽으로 설명하기보다 실제 증거 화면(수익 화면, 폰 클로즈업, 손 실연)을 우선한다. 촬영 목록: video-lab\research\findings\2026-12-09_proof_footage.md
 - 업로드용 파일은 <완성영상>_mastered.mp4 가 있으면 그것을 쓴다 (음량 -14 LUFS, 피크 -1.5 dBTP 이하로 맞춘 사본).
 - 검수 결과에서 자주 반복되는 문제는 연구 PC 과제로 넘길 수 있게 _검수.md 를 남겨 둔다.
