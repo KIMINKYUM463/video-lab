@@ -1,71 +1,77 @@
 {
-  "id": "DT-14",
-  "name": "출연자 화면 위 챕터 제목(전체 화면 카드 없이)",
-  "category": "overlay",
-  "status": "분석 완료",
-  "version": "0.1.0",
-  "analyzed_at": "2026-12-16",
-  "agent": "knowledge-keeper(daily 258항목 정리)",
-  "references": [
-    {
-      "channel": "vHX2TBPeGxA",
-      "video_url": "https://www.youtube.com/watch?v=vHX2TBPeGxA",
-      "range": {
-        "t0": null,
-        "t1": null,
-        "f0": null,
-        "f1": null
-      }
-    }
-  ],
-  "observed": "전체 화면 카드로 끊지 않습니다. 인터뷰 컷을 그대로 둔 채 화면 상단~중앙에 파란 글자·흰 외곽선의 큰 소제목을 올려 지금 어떤 주제인지 표시합니다.",
-  "measured": {
-    "evidence": "daily 기록: vHX2TBPeGxA, 약 45초 \"공구중개 시작계기\", 약 95~100초 \"<빠른 성과 노하우>\", \"상품 소싱 노하우\", 화면 확인",
-    "grid_check": "2026-12-16 lab-work/vHX2TBPeGxA/grid.jpg 를 직접 열어 확인: grid.jpg 2행 4열·4행 2~3열(약 45초, 95~100초): 인터뷰 컷 그대로 두고 화면 중앙에 '공구중개 시작계기', '<빠른 성과 노하우>'",
-    "source_entry": "research/daily/2026-12-10.md 항목 #52(rollup 원본 번호)"
+ "id": "DT-14",
+ "name": "출연자 화면 위 챕터 제목(전체 화면 카드 없이)",
+ "category": "overlay",
+ "status": "분석 완료",
+ "version": "0.1.0",
+ "analyzed_at": "2026-12-16",
+ "agent": "knowledge-keeper(daily 258항목 정리)",
+ "references": [
+  {
+   "channel": "vHX2TBPeGxA",
+   "video_url": "https://www.youtube.com/watch?v=vHX2TBPeGxA",
+   "range": {
+    "t0": null,
+    "t1": null,
+    "f0": null,
+    "f1": null
+   }
+  }
+ ],
+ "observed": "전체 화면 카드로 끊지 않습니다. 인터뷰 컷을 그대로 둔 채 화면 상단~중앙에 파란 글자·흰 외곽선의 큰 소제목을 올려 지금 어떤 주제인지 표시합니다.",
+ "measured": {
+  "evidence": "daily 기록: vHX2TBPeGxA, 약 45초 \"공구중개 시작계기\", 약 95~100초 \"<빠른 성과 노하우>\", \"상품 소싱 노하우\", 화면 확인",
+  "grid_check": "2026-12-16 lab-work/vHX2TBPeGxA/grid.jpg 를 직접 열어 확인: grid.jpg 2행 4열·4행 2~3열(약 45초, 95~100초): 인터뷰 컷 그대로 두고 화면 중앙에 '공구중개 시작계기', '<빠른 성과 노하우>'",
+  "source_entry": "research/daily/2026-12-10.md 항목 #52(rollup 원본 번호)"
+ },
+ "estimated": {
+  "values": {},
+  "confidence": "가설(시청 효과 미검증, 조회수와는 상관일 뿐)"
+ },
+ "unknown": [
+  "움직임·타이밍(grid.jpg 는 정지 프레임 24컷)",
+  "원본 해상도 글자·색 값",
+  "시청 효과"
+ ],
+ "purpose": "질문이 바뀌는 첫 컷에 \"시작 계기\", \"첫 수익까지\", \"사용 툴\"처럼 2~6글자 소제목을 2~3초 띄웁니다.",
+ "apply_when": [
+  "질문이 바뀌는 첫 컷에 \"시작 계기\", \"첫 수익까지\", \"사용 툴\"처럼 2~6글자 소제목을 2~3초 띄웁니다. 강의 영상에서는 섹션이 시작될 때마다 같은 위치에 둡니다."
+ ],
+ "avoid_when": [
+  "[가설, 원본 기록에 없음] 제목이 자막과 겹칠 때"
+ ],
+ "genres": {},
+ "tools": [],
+ "license": "",
+ "implementation": {
+  "method": "title 옵션 pos:\"left\" — 효과 묶음 검수 통과(quality-control/2026-12-16_effects-merged_qc.md), 아직 미배포(설치기·안정 버전에 미반영), 시청 효과 미확인",
+  "code": "effects/wings/DT.tsx (+ Wings.tsx 패치 effects/wings-effects.patch)",
+  "preset": ""
+ },
+ "tests": [
+  "tests/test_fit.mjs"
+ ],
+ "qc": {
+  "report": "",
+  "result": ""
+ },
+ "comparison": "관련 기술(병합 안 함): RC-02(챕터 전환 슬라이드)·DT-05. RC-02 는 전체 화면 카드, 이쪽은 인터뷰 컷을 끊지 않고 화면 위에 제목만 얹음",
+ "failures": [],
+ "stable_version": "",
+ "applied_in": [],
+ "performance": "",
+ "history": [
+  {
+   "at": "2026-12-16",
+   "change": "daily 정리 중 grid.jpg 직접 확인 후 등록(구현 없음, status '분석 완료' = 연구만 됨). 근거: vHX2TBPeGxA, 약 45초 \"공구중개 시작계기\", 약 95~100초 \"<빠른 성과 노하우>\", \"상품 소싱 노하우\", 화면 확인"
   },
-  "estimated": {
-    "values": {},
-    "confidence": "가설(시청 효과 미검증, 조회수와는 상관일 뿐)"
+  {
+   "at": "2026-12-16",
+   "change": "품질 마무리: purpose 를 daily 항목 '넣는 법'의 첫 완결 문장으로 교체, 원본에 없는 avoid_when 에 가설 표시(DT-01 은 원본 주의로 교체)"
   },
-  "unknown": [
-    "움직임·타이밍(grid.jpg 는 정지 프레임 24컷)",
-    "원본 해상도 글자·색 값",
-    "시청 효과"
-  ],
-  "purpose": "질문이 바뀌는 첫 컷에 \"시작 계기\", \"첫 수익까지\", \"사용 툴\"처럼 2~6글자 소제목을 2~3초 띄웁니다.",
-  "apply_when": [
-    "질문이 바뀌는 첫 컷에 \"시작 계기\", \"첫 수익까지\", \"사용 툴\"처럼 2~6글자 소제목을 2~3초 띄웁니다. 강의 영상에서는 섹션이 시작될 때마다 같은 위치에 둡니다."
-  ],
-  "avoid_when": [
-    "[가설, 원본 기록에 없음] 제목이 자막과 겹칠 때"
-  ],
-  "genres": {},
-  "tools": [],
-  "license": "",
-  "implementation": {
-    "method": "구현 없음(연구 기록만)",
-    "code": "",
-    "preset": ""
-  },
-  "tests": [],
-  "qc": {
-    "report": "",
-    "result": ""
-  },
-  "comparison": "관련 기술(병합 안 함): RC-02(챕터 전환 슬라이드)·DT-05. RC-02 는 전체 화면 카드, 이쪽은 인터뷰 컷을 끊지 않고 화면 위에 제목만 얹음",
-  "failures": [],
-  "stable_version": "",
-  "applied_in": [],
-  "performance": "",
-  "history": [
-    {
-      "at": "2026-12-16",
-      "change": "daily 정리 중 grid.jpg 직접 확인 후 등록(구현 없음, status '분석 완료' = 연구만 됨). 근거: vHX2TBPeGxA, 약 45초 \"공구중개 시작계기\", 약 95~100초 \"<빠른 성과 노하우>\", \"상품 소싱 노하우\", 화면 확인"
-    },
-    {
-      "at": "2026-12-16",
-      "change": "품질 마무리: purpose 를 daily 항목 '넣는 법'의 첫 완결 문장으로 교체, 원본에 없는 avoid_when 에 가설 표시(DT-01 은 원본 주의로 교체)"
-    }
-  ]
+  {
+   "at": "2026-12-16",
+   "change": "구현 위치 기록: title 옵션 pos:\"left\". 효과 묶음 검수 통과(quality-control/2026-12-16_effects-merged_qc.md), 아직 미배포(설치기·안정 버전에 미반영), 시청 효과 미확인. 상태는 올리지 않음(미배포, 시청 효과 미확인)"
+  }
+ ]
 }

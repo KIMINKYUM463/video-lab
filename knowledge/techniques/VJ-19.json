@@ -96,8 +96,8 @@
  ],
  "license": "",
  "implementation": {
-  "method": "편집 쪽: 실물 컷 위 빨간 사각을 대상 기울기에 맞춰 회전·skew(4점 지정). 촬영 쪽: 증거 실물 컷 요청 목록.",
-  "code": "",
+  "method": "ring(손그림 동그라미)·capture 의 빨간 상자 — 효과 묶음 검수 통과(quality-control/2026-12-16_effects-merged_qc.md), 아직 미배포(설치기·안정 버전에 미반영), 시청 효과 미확인. 이 기술과 같은 것이 아니라 가장 가까운 구현이다(증거 화면 강조 3종 capture·lift·ring, research/findings/2026-12-16_evidence_screens.md)",
+  "code": "effects/wings/Evidence.tsx (+ effects/wings-effects.patch)",
   "preset": ""
  },
  "tests": [],
@@ -114,6 +114,10 @@
   {
    "at": "2026-12-05",
    "change": "T0051 프레임 확인 후 등록"
+  },
+  {
+   "at": "2026-12-16",
+   "change": "구현 위치 기록: ring(손그림 동그라미)·capture 의 빨간 상자. 효과 묶음 검수 통과(quality-control/2026-12-16_effects-merged_qc.md), 아직 미배포(설치기·안정 버전에 미반영), 시청 효과 미확인. 이 기술과 같은 것이 아니라 가장 가까운 구현이다(증거 화면 강조 3종 capture·lift·ring, research/findings/2026-12-16_evidence_screens.md). 상태는 올리지 않음(미배포, 시청 효과 미확인)"
   }
  ]
 }

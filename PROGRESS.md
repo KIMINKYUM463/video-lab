@@ -1,5 +1,7 @@
 # PROGRESS
 
+> 이 문서는: 연구소가 지금까지 한 일과 현재 상태의 사람용 요약.
+
 > 수치는 `python automation/lab.py status` 에서 온다. 이 파일은 사람이 읽는 요약이다.
 
 ## 현재 단계 (지침 §62 기준)
@@ -20,6 +22,7 @@ Python 3.13 · ffmpeg 9.0.2 · Node 24 · git 2.56 · gh 없음 · Claude Code C
 기존 시스템: explainer(Remotion), shopping-shorts 엔진(venv에 torch·librosa), studio(웹 UI).
 
 ## 최근 기록
+- 2026-12-16 마무리 정리(status 기준: 과제 todo 19·in_progress 6·blocked 3·needs_review 24·done 39·dropped 3, 기술 DB 오류 0): T0013·T0054·T0056·T0071 done, T0040·T0053 needs_review(사람이 듣기/독립 검수 대기), T0041·T0052·T0064·T0065 in_progress(일부만 끝남). 새 과제 T0090~T0094(이른 효과 허용값 검증·speech_start 놓친 3줄·일반 컷 말끝 잘림 검사·효과 묶음 안 본 조합·쉼 줄이기 듣고 결정). 기술 DB: VJ-18 설명 정정(5프레임 상승), DT-04·05·06·07·08·14·DT-09·VJ-19 에 구현 위치 기록(효과 묶음 검수 통과, 미배포, 시청 효과 미확인).
 - 2026-12-05 T0055(blocked, 승인 대기): 원본 v2 Wings.tsx 에 question 이벤트 처리 없음(v1 에는 있음) → v2 인터뷰형 편 전부 질문 카드 미표시 확인. flow t1=TOTAL 버그는 lab-work build_ep7.py 에만 있음. 수정안 A(v1 모양)/B(종이 카드) + diff, 원본 미수정. research/findings/2026-12-05_T0055_wings-question-card-proposal.md
 - 2026-12-05 T0051(needs_review): 제이린식 후보 5편 첫 120s — Gemini + 1fps 시트 600프레임 눈 확인 → 새 기술 VJ-14~22(빨간 X 부정·지폐 쏟아짐·서류 배경·3분할·누적 타이포·실물 촬영 증거·이름 카드·단계 바·메모장 목록) 등록. 실물 촬영 증거 4/5편 공통, 성과 1위급 l5tZ 는 그래픽 거의 없음. Gemini 시각 오류 최대 40s. 구현 → T0056. research/findings/2026-12-05_T0051_jaelin-style-5.md
 - 2026-12-05 T0050(needs_review): AI윙스 7편 C 버전(복사본) — 종이 질문 카드(VJ-01)·수익 표(VJ-04)·로고 범퍼(VJ-07)·거대 금액 글씨(VJ-11), 시간·소리는 A 그대로. C 3:58.0 -14.1 LUFS/TP -3.4/클리핑 0, compare.html 에 C 추가. 발견: v2 스킬에 질문 카드 컴포넌트 없음(A 질문 카드 0개)·마지막 flow 시각 버그 → T0055. 사용자 시청 판단 대기. research/findings/2026-12-05_T0050_wings-C-jaelin.md
