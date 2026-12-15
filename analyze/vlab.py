@@ -130,25 +130,47 @@ def frames(video, sheets=12):
     gaps = np.diff([0] + [c["t"] for c in cuts] + [meta["duration_s"]])
     black = [i for i, l in enumerate(luma) if l < 8]
     kinds = [c["kind"] for c in cuts]
+    short = abs(len(diff) - meta["frames_est"]) > max(5, 0.005 * meta["frames_est"])
+    if short:  # ZH9R0-CP0Ms: AV1 디코딩이 45192/78930 에서 끊겼는데 아무 표시가 없었다
+        print(f"WARNING {Path(video).name}: 디코딩 {len(diff)}프레임 / 예상 {meta['frames_est']} - 중간에 끊겼거나 VFR. 뒤쪽 이벤트·shot_len 믿지 말 것", file=sys.stderr)
     ev["summary"] = {"frames_decoded": len(diff), "frames_expected": meta["frames_est"], "hard_change_count": len(cuts),
                      "scene_change_count": kinds.count("scene"), "motion_change_count": kinds.count("motion"),
                      "motion_run_count": len(ev["motion_runs"]),
                      "shot_len_s": {"mean": round(float(gaps.mean()), 3), "median": round(float(np.median(gaps)), 3),
                                     "p10": round(float(np.percentile(gaps, 10)), 3), "p90": round(float(np.percentile(gaps, 90)), 3)},
-                     "black_frames": len(black), "black_first": black[:10]}
+                     "black_frames": len(black), "black_first": black[:10],
+                     "decode_incomplete": short}
     save(d, "frames.json", ev)
     if sheets:
         pick = sorted(cuts, key=lambda c: -c["diff"])[:sheets]
+        times = frame_times(video)
         for c in pick:
-            contact_sheet(video, c["frame"] - 2, 6, fps, d / "sheets" / f"cut_{c['frame']:06d}.png")
+            contact_sheet(video, c["frame"] - 2, 6, fps, d / "sheets" / f"cut_{c['frame']:06d}.png", times=times)
     return ev
 
 
-def contact_sheet(video, start_frame, n, fps, path, w=480):
-    """start_frame부터 n장 연속 프레임을 가로로 붙인 PNG. 파일명의 프레임 = 왼쪽에서 3번째 칸 (start=cut-2)."""
+def frame_times(video):
+    """표시 순서 프레임 시각(초, 파일 시작 시각 기준). 패킷만 읽어 디코딩 없이 빠르다. 프레임 번호 = 이 목록의 위치 (passthrough 디코딩과 같음)."""
+    r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "packet=pts_time", "-of", "csv=p=0", str(video)],
+                       capture_output=True, text=True)
+    t = sorted(float(x) for x in r.stdout.split() if x.strip() not in ("", "N/A"))
+    st = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=start_time", "-of", "csv=p=0", str(video)],
+                        capture_output=True, text=True).stdout.strip()
+    st = float(st) if st not in ("", "N/A") else 0.0
+    return [x - st for x in t]
+
+
+def contact_sheet(video, start_frame, n, fps, path, w=480, times=None):
+    """start_frame부터 n장 연속 프레임을 가로로 붙인 PNG. 파일명의 프레임 = 왼쪽에서 3번째 칸 (start=cut-2).
+    탐색 시각 = 그 프레임의 실제 시각 - 반 프레임. (f/fps 로 찍으면 fps 가 29.97/23.976 처럼 반올림돼 있어 한 프레임 뒤로 밀린다 — T0041 발견)"""
     path.parent.mkdir(parents=True, exist_ok=True)
     start_frame = max(0, start_frame)
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{start_frame / fps:.4f}", "-i", str(video),
+    if times and start_frame < len(times):
+        gap = (times[start_frame + 1] - times[start_frame]) if start_frame + 1 < len(times) else 1 / fps
+        ss = max(0.0, times[start_frame] - gap / 2)
+    else:
+        ss = max(0.0, (start_frame - 0.5) / fps)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{ss:.4f}", "-i", str(video),
                     "-frames:v", "1", "-update", "1", "-vf", f"scale={w}:-2,pad=iw+4:ih+4:2:2:white,tile={n}x1",
                     str(path)], check=True)
 
