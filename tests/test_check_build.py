@@ -1,10 +1,10 @@
-"""check_video --build 검사: 급시작 구분(T0054), 효과 시각·잘라 쓰기(T0071). 실행: python tests/test_check_build.py"""
-import json, sys, tempfile
+"""check_video --build 검사: 급시작 구분(T0054), 효과 시각·잘라 쓰기(T0071), 카드에 갈린 말. 실행: python tests/test_check_build.py"""
+import json, sys, tempfile, wave
 from pathlib import Path
 import numpy as np
 
 sys.path[:0] = [str(Path(__file__).resolve().parents[1] / "scripts")]
-from check_video import late_effects, load_build, rephrased, split_starts
+from check_video import late_effects, load_build, rephrased, split_starts, split_words
 
 # 1) T0048 실측 시각: B2 5건은 클립 경계에서 멀고(q05 끝 136.415, q07 끝 204.095), A 1:36.83 은 서론 클립 시작 96.833 위
 sec = lambda edges: [{"t0": 0.0, "dur": 235.2, "props": {}, "audio": {"clips": [{"start": a, "dur": b - a} for a, b in edges]}}]
@@ -52,4 +52,26 @@ for text, te, w, w0, w1, tail, on, early in (
     sec4 = [{"t0": 0.0, "dur": 9.0, "props": {"events": [step((text, te - o))]}}]
     off, n, _ = late_effects(sec4, [{"w": w, "t0": 1.0, "t1": w1 - o}], sound, sr)
     assert n == 1 and bool(off) == early and (not early or abs(off[0][2] - (te - on)) < 0.03), (text, off)
+
+# 5) 카드에 갈린 말: 원본 말은 0~4초·4.5~9초, 카드는 2초. 3.6초에 자르면 말 중간(0.4초 남음), 4.2초는 쉼, 이어 붙인 컷은 카드가 아님
+root = Path(tempfile.mkdtemp())
+(root / "public").mkdir()
+talk = tone((0, 4), (4.5, 9))
+with wave.open(str(root / "public" / "talk.wav"), "wb") as f:
+    f.setnchannels(1), f.setsampwidth(2), f.setframerate(sr)
+    f.writeframes((talk * 32767).astype("<i2").tobytes())
+
+
+def card(cut, gap, src="talk.wav"):
+    clips = [{"src": src, "srcStart": 0.0, "start": 0.0, "dur": cut}, {"src": src, "srcStart": cut, "start": cut + gap, "dur": 9 - cut}]
+    i, j = int(cut * sr), int(gap * sr)
+    final = np.r_[talk[:i], np.zeros(j, np.float32), talk[i:9 * sr]]
+    return split_words([{"dir": root / "build" / "intro", "t0": 0.0, "audio": {"clips": clips}}], final, sr)
+
+
+for src, by_src in (("talk.wav", 1), ("없는파일.wav", 0)):  # 원본이 없으면 완성 영상 소리로 본다
+    bad, n, k = card(3.6, 2.0, src)
+    assert (n, k, len(bad)) == (1, by_src, 1) and bad[0][:2] == (3.6, 5.6) and abs(bad[0][2] - 0.4) < 0.05, (src, bad, n, k)
+    assert card(4.2, 2.0, src) == ([], 1, by_src), src
+assert card(3.6, 0.0) == ([], 0, 0)
 print("check build ok")

@@ -8,11 +8,13 @@ python scripts/check_video.py <완성영상.mp4> [--preset deliver-remotion-14|m
 --words : 음성 인식으로 문제 지점의 말을 같이 적는다 (첫 실행 때 모델 약 3GB 내려받음, GPU 없으면 느림)
 --build : 편집 build 구간 폴더(props.json·audio.json 이 든 곳)를 영상에 나오는 순서로. 예: --build work/build/hook work/build/intro work/build/outro
           주면 (1) 소리 급시작을 편집점과 소재 안 소리 시작으로 나누고 (2) 효과 문구가 말을 잘라 쓴 것인지 보고
-          (3) 단어 시각(--words, 또는 이 영상으로 이미 잰 words.json)이 있으면 효과 시각과 실제 말 시작을 비교한다.
+          (3) 단어 시각(--words, 또는 이 영상으로 이미 잰 words.json)이 있으면 효과 시각과 실제 말 시작을 비교하고
+          (4) 끼워 넣은 카드 때문에 한 말이 둘로 갈라진 곳을 찾는다. 원본 소리(build 옆 public/)가 있으면 그것으로, 없으면 완성 영상 소리로 본다.
+          --build 없이 완성 영상만으로는 (4)를 못 찾는다(7편 6곳 중 0~3곳, 다른 편은 후보가 분당 최대 8건).
 테스트: python tests/test_check_build.py · tests/test_flash.py · tests/test_short_shot.py · tests/test_zoom_jump.py
 검사 항목: 소리 급단절(말끝 잘림 후보) · 1프레임 튐 · 클리핑 · True Peak · 통합 음량 · 1.2초 넘는 무음 · 8초 넘게 멈춘 화면 · 검은 프레임 · 0.4초 안 되는 샷
 """
-import argparse, json, re, sys
+import argparse, json, re, subprocess, sys
 from pathlib import Path
 
 LAB = Path(__file__).resolve().parents[1]
@@ -61,7 +63,7 @@ def load_build(dirs):
     for d in map(Path, dirs):
         p, a = (json.loads((d / n).read_text(encoding="utf-8")) for n in ("props.json", "audio.json"))
         dur = p["durationInFrames"] / p["fps"]
-        out.append({"t0": t, "dur": dur, "props": p, "audio": a})
+        out.append({"dir": d, "t0": t, "dur": dur, "props": p, "audio": a})
         t += dur
     return out
 
@@ -142,6 +144,48 @@ def late_effects(build, words, audio, sr):
     return bad, n, total
 
 
+def level(x, sr):
+    """10ms 마다의 소리 크기(dB, 50ms 평균)와 큰 말소리 기준(10ms 크기의 상위 10%)."""
+    h = sr // 100
+    p = (x[:len(x) // h * h].reshape(-1, h) ** 2).mean(1) + 1e-12
+    return 10 * np.log10(np.convolve(p, np.ones(5) / 5, "same")), 10 * np.log10(np.percentile(p, 90))
+
+
+def split_words(build, mix, sr):
+    """끼워 넣은 카드에 갈린 말 → (문제 [(자른 영상 시각, 나머지가 나오는 시각, 조용해지기까지 초)], 본 곳 수, 원본 소리로 본 수).
+    원본은 이어지는데(0.05초 안) 출력에서 떨어진 두 클립 = 사이에 무언가를 넣은 컷. 자른 자리 가까이에 조용한 때가 없으면 말 중간이다.
+    단어 인식 시각으로 자르면 앞말 끝이 0.4초쯤 남는다(7편 6곳). 컷에 페이드가 있고 끝말이 작아 급단절 검사에는 안 걸린다.
+    shortcut: 문턱은 7편과 다른 편집 34곳으로 맞췄다, 배경 소음이 큰 원본에서 틀리면 말소리 검출(VAD)로 바꾼다."""
+    mlv, mtop = level(mix, sr)
+    cache, bad, n, by_src = {}, [], 0, 0
+    for s in build:
+        clips = sorted(s["audio"]["clips"], key=lambda c: c["start"])
+        for i, a in enumerate(clips):
+            end, x = a["start"] + a["dur"], a["srcStart"] + a["dur"]
+            b = next((b for b in clips[i + 1:] if b["src"] == a["src"] and abs(b["srcStart"] - x) <= 0.05), None)
+            if b is None or b["start"] - end <= 0.1:
+                continue
+            n += 1
+            cut, back = s["t0"] + end, s["t0"] + b["start"]
+            if a["src"] not in cache:
+                try:
+                    cache[a["src"]] = level(*load_audio(s["dir"].parents[1] / "public" / a["src"]))
+                except (subprocess.CalledProcessError, ValueError, IndexError):  # 파일이 없거나 소리 없는 화면용 사본
+                    cache[a["src"]] = None
+            if cache[a["src"]]:
+                lv, top = cache[a["src"]]
+                at, quiet, tol = round(x * 100), max(np.percentile(lv, 5) + 10, top - 28), 0.06
+                by_src += 1
+            else:  # 완성 영상: 자르기 전과 카드 뒤를 이어 붙이면 원본 소리가 된다. 배경음이 있어 문턱을 높인다
+                lv = np.r_[mlv[max(0, round(cut * 100) - 100):round(cut * 100)], mlv[round(back * 100):round(back * 100) + 100]]
+                at, quiet, tol = min(100, round(cut * 100)), mtop - 22, 0.05
+            q = np.flatnonzero(lv < quiet)
+            if not len(q) or abs(q - at).min() / 100 >= tol - 1e-6:
+                calm = next((i for i in range(at, min(at + 100, len(lv) - 5)) if (lv[i:i + 5] < quiet).all()), None)  # 받침 사이 짧은 틈(0.02초)은 건너뛴다
+                bad.append((cut, back, None if calm is None else (calm - at) / 100))
+    return bad, n, by_src
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser()
@@ -167,17 +211,23 @@ def main():
         print("   음성 인식…"); vlab.words(src)
     issues = vlab.cutqc(src)
     d = vlab.out_dir(src)
-    info, notes, off = [], [], []
+    info, notes, off, split, cut_off = [], [], [], [], []
     if build:
         issues, info = split_starts(issues, build)
         wp = d / "words.json"
         ws = [w for s in vlab.load(d, "words.json")["segments"] for w in s["words"]] if wp.exists() and wp.stat().st_mtime > src.stat().st_mtime else []
         info += [{"t": tt, "type": "rephrased", "severity": "low", "evidence": f"'{x}': 자막·말에 그대로 없음"} for tt, x in rephrased(build, ws)]
+        mix = load_audio(src)
+        split, n, by_src = split_words(build, *mix)
+        cut_off = [x for x in split if x[2] is None or x[2] >= 0.3]  # 확인된 6곳은 0.38초 이상 남았다. 그보다 짧으면 꼬리만 잘린 것이라 확인 권장
+        notes.append(f"- 카드에 갈린 말: 끼워 넣은 컷 {n}곳 중 {len(split)}곳 (원본 소리로 {by_src}곳, 완성 영상 소리로 {n - by_src}곳 확인)")
         if ws:
-            off, n, total = late_effects(build, ws, *load_audio(src))
+            off, n, total = late_effects(build, ws, *mix)
             notes.append(f"- 효과 시각: 글 {total}개 중 {n}개를 말 시작과 비교, {len(off)}개가 {SYNC_TOL_S}초 넘게 어긋남 (나머지는 첫 단어를 말에서 못 찾음)")
         else:
             notes.append("- 효과 시각: 비교 안 함 (이 영상의 단어 시각 없음, --words 를 붙이면 비교)")
+    else:
+        notes.append("- 카드에 갈린 말·효과 시각·문구: 확인 안 함 (--build 를 주면 확인)")
     csv = np.loadtxt(d / "frame_diff.csv", delimiter=",", skiprows=1)
     stills = [(s, e) for s, e in still_runs(csv[:, 1], csv[:, 2]) if e - s >= STILL_MAX_S]
     cuts = vlab.load(d, "frames.json")["cuts"]
@@ -195,7 +245,7 @@ def main():
         print("4/4 음량은 목표 안 — 보정 사본 만들지 않음"); r = None
 
     high = [i for i in issues if i["severity"] == "high"]
-    verdict = "수정 필요" if high or stills or shorts else ("확인 권장" if issues or jumps or flash or off else "통과")
+    verdict = "수정 필요" if high or stills or shorts or cut_off else ("확인 권장" if issues or jumps or flash or off or split else "통과")
     L = [f"# 검수 — {src.name}", "",
          f"- 판정: **{verdict}**  (자동 측정 결과. 지적된 곳은 해당 시각을 직접 보고 듣고 확정할 것)",
          f"- 길이 {mmss(meta['duration_s'])} · {meta['width']}x{meta['height']} · {meta['fps']}fps",
@@ -209,8 +259,9 @@ def main():
     rows += [(t0, "zoom_then_jump", "medium", f"확대 컷 {n}프레임({n / meta['fps']:.2f}초) 뒤 같은 구도 점프 컷 (사실상 짧은 샷, 카드 걷힘이면 무시)", "") for t0, n in jumps]
     rows += [(f / meta["fps"], "flash_frame", "medium", f"{f}프레임: 화면이 2프레임 연달아 크게 바뀜 (한 프레임만 다른 그림일 수 있음, 움직이는 자료 화면이면 무시)", "") for f in flash]
     rows += [(tt, "effect_off", "medium", f"'{x}': 말 시작보다 {abs(dt):.2f}초 {'늦게' if dt > 0 else '먼저'} 켜짐 (허용 {SYNC_TOL_S}초)", "") for tt, x, dt in off]
+    rows += [(c, "split_word", "high" if r is None or r >= 0.3 else "medium", f"말이 끝나기 전에 잘리고 나머지{f' 약 {r:.2f}초' if r else ''}가 카드 뒤 {mmss(b)}에 나옴", "") for c, b, r in split]
     names = {"abrupt_end": "소리 급단절(말끝 잘림 후보)", "abrupt_start": "소리 급시작(편집점 또는 말 시작, --build 로 구분)", "edit_start": "소리 급시작(편집점 툭 튐)", "source_start": "소재 안 소리 시작(편집점 아님)",
-             "flash_frame": "1프레임 튐(번쩍임)", "effect_off": "효과 시각 어긋남", "rephrased": "말을 그대로 잘라 쓰지 않은 문구", "long_silence": "긴 무음",
+             "split_word": "카드에 갈린 말(말끝 잘림)", "flash_frame": "1프레임 튐(번쩍임)", "effect_off": "효과 시각 어긋남", "rephrased": "말을 그대로 잘라 쓰지 않은 문구", "long_silence": "긴 무음",
              "clipping": "클리핑(소리 찢어짐)", "true_peak_over_-1dBTP": "피크 과다", "black_frames": "검은 화면",
              "long_still_screen": "긴 정지 화면", "short_shot": "너무 짧은 샷(화면 튐)",
              "zoom_then_jump": "확대 컷 뒤 점프 컷"}
@@ -224,6 +275,7 @@ def main():
         L += [f"| {mmss(i['t'])} | {names[i['type']]} | {i['evidence']} |" for i in sorted(info, key=lambda i: i["t"])]
     L += ["", "## 고치는 법 (편집 Claude 용)", "",
           "- 소리 급시작·급단절: 그 편집점 앞뒤 소리에 10~30ms 페이드 또는 크로스페이드를 넣고, 말끝이 잘렸으면 컷을 뒤로 0.1~0.3초 늦춘다.",
+          "- 카드에 갈린 말: 앞 클립의 끝과 카드 뒤 클립의 시작을 같은 만큼(근거에 적힌 초 + 0.05) 뒤로 옮긴다. 화면·자막·카드·효과음도 같이 민다. 단어 인식 시각으로 자르지 말고 소리가 조용한 곳에서 자른다.",
           "- 1프레임 튐: 그 프레임 앞뒤를 한 장씩 보고, 컷·효과 시각을 같은 프레임에 맞추거나 튀는 원본 프레임을 건너뛴다.",
           "- 효과 시각 어긋남: 효과의 t 를 그 말의 실제 소리 시작으로 옮긴다.",
           "- 말을 그대로 잘라 쓰지 않은 문구: 뜻이나 숫자가 바뀌었으면 실제 말을 잘라 쓴다. 요약 제목으로 쓴 것이면 그대로 둔다.",
