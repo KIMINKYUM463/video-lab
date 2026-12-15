@@ -1,0 +1,67 @@
+{
+  "id": "DT-10",
+  "name": "월~일 칸에 결과물 썸네일을 쌓아 작업량 보여주기",
+  "category": "infographic",
+  "status": "분석 완료",
+  "version": "0.1.0",
+  "analyzed_at": "2026-12-16",
+  "agent": "knowledge-keeper(daily 258항목 정리)",
+  "references": [
+    {
+      "channel": "qeFuX-BSQvQ",
+      "video_url": "https://www.youtube.com/watch?v=qeFuX-BSQvQ",
+      "range": {
+        "t0": null,
+        "t1": null,
+        "f0": null,
+        "f1": null
+      }
+    }
+  ],
+  "observed": "검은 배경에 '월 화 수 목 금 토 일' 세로 칸 7개가 있고, 칸마다 세로 영상 썸네일이 놓여 있습니다. 하루에 몇 개를 올려야 하는지 일주일 분량으로 보여주는 화면입니다.",
+  "measured": {
+    "evidence": "daily 기록: qeFuX-BSQvQ, 약 115초 (화면 확인)",
+    "grid_check": "2026-12-16 lab-work/qeFuX-BSQvQ/grid.jpg 를 직접 열어 확인: grid.jpg 4행 6열(약 115초): 월~일 칸에 영상 썸네일이 쌓이는 주간표",
+    "source_entry": "research/daily/2026-12-11.md 항목 #212(rollup 원본 번호)"
+  },
+  "estimated": {
+    "values": {},
+    "confidence": "가설(시청 효과 미검증, 조회수와는 상관일 뿐)"
+  },
+  "unknown": [
+    "움직임·타이밍(grid.jpg 는 정지 프레임 24컷)",
+    "원본 해상도 글자·색 값",
+    "시청 효과"
+  ],
+  "purpose": "AI 부업 인터뷰·강의 영상에 넣을 수 있는 화면 처리 후보. '하루 2~3개씩 올렸다'처럼 작업량을 말하는 부분에 씁니다. 출연자의 실제 업로드 썸네일을 요일 칸에 떨어뜨려 쌓고, 그 칸들 위에 '하루 n개' 배지를 붙입니다.",
+  "apply_when": [
+    "'하루 2~3개씩 올렸다'처럼 작업량을 말하는 부분에 씁니다. 출연자의 실제 업로드 썸네일을 요일 칸에 떨어뜨려 쌓고, 그 칸들 위에 '하루 n개' 배지를 붙입니다."
+  ],
+  "avoid_when": [
+    "실제 업로드 수와 다른 개수를 보여 줄 때"
+  ],
+  "genres": {},
+  "tools": [],
+  "license": "",
+  "implementation": {
+    "method": "구현 없음(연구 기록만)",
+    "code": "",
+    "preset": ""
+  },
+  "tests": [],
+  "qc": {
+    "report": "",
+    "result": ""
+  },
+  "comparison": "VJ-21(단계 바)과 다른 '양' 시각화",
+  "failures": [],
+  "stable_version": "",
+  "applied_in": [],
+  "performance": "",
+  "history": [
+    {
+      "at": "2026-12-16",
+      "change": "daily 정리 중 grid.jpg 직접 확인 후 등록(구현 없음, status '분석 완료' = 연구만 됨). 근거: qeFuX-BSQvQ, 약 115초 (화면 확인)"
+    }
+  ]
+}

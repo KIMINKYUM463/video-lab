@@ -1,0 +1,67 @@
+{
+  "id": "DT-09",
+  "name": "증거 문서: 핵심 문장 흰 띠 뽑기 + 좌하단 출처 라벨",
+  "category": "overlay",
+  "status": "분석 완료",
+  "version": "0.1.0",
+  "analyzed_at": "2026-12-16",
+  "agent": "knowledge-keeper(daily 258항목 정리)",
+  "references": [
+    {
+      "channel": "e7DQeoDpYWQ",
+      "video_url": "https://www.youtube.com/watch?v=e7DQeoDpYWQ",
+      "range": {
+        "t0": null,
+        "t1": null,
+        "f0": null,
+        "f1": null
+      }
+    }
+  ],
+  "observed": "흐리고 어둡게 처리한 메일이나 계약서 위에서 문제의 한 줄만 흰 띠로 떼어 내 선명하게 띄웁니다. 왼쪽 아래에는 \"강사 제안 메일\", \"강의 플랫폼 - 강사 계약서\" 같은 기울임체 출처 라벨이 붙습니다.",
+  "measured": {
+    "evidence": "daily 기록: e7DQeoDpYWQ, 약 40~45초·100~110초 / v4q3fuOlJRA, 약 65~75초 (화면 확인)",
+    "grid_check": "2026-12-16 lab-work/e7DQeoDpYWQ/grid.jpg 를 직접 열어 확인: grid.jpg 2행 3~4열(약 40~45초): 회색 흐린 문서 위 핵심 문장만 흰 띠, 좌하단 '강사 제안 메일' 라벨",
+    "source_entry": "research/daily/2026-12-10.md 항목 #94(rollup 원본 번호)"
+  },
+  "estimated": {
+    "values": {},
+    "confidence": "가설(시청 효과 미검증, 조회수와는 상관일 뿐)"
+  },
+  "unknown": [
+    "움직임·타이밍(grid.jpg 는 정지 프레임 24컷)",
+    "원본 해상도 글자·색 값",
+    "시청 효과"
+  ],
+  "purpose": "AI 부업 인터뷰·강의 영상에 넣을 수 있는 화면 처리 후보. 출연자가 받은 제안서, 정산 메일, 계약서를 보여줄 때 씁니다. 전체 문서는 흐리게 깔고, 말하는 문장만 흰 띠로 뽑아 올린 뒤 좌하단에 문서 종류를 적습니다.",
+  "apply_when": [
+    "출연자가 받은 제안서, 정산 메일, 계약서를 보여줄 때 씁니다. 전체 문서는 흐리게 깔고, 말하는 문장만 흰 띠로 뽑아 올린 뒤 좌하단에 문서 종류를 적습니다."
+  ],
+  "avoid_when": [
+    "문서 전체를 읽게 만들 때(띠 한 줄만)"
+  ],
+  "genres": {},
+  "tools": [],
+  "license": "",
+  "implementation": {
+    "method": "구현 없음(연구 기록만)",
+    "code": "",
+    "preset": ""
+  },
+  "tests": [],
+  "qc": {
+    "report": "",
+    "result": ""
+  },
+  "comparison": "RC-04(삽입 자료 캡션)·VJ-01(종이 캔버스)과 가까움, 핵심 문장 띠 처리가 차이",
+  "failures": [],
+  "stable_version": "",
+  "applied_in": [],
+  "performance": "",
+  "history": [
+    {
+      "at": "2026-12-16",
+      "change": "daily 정리 중 grid.jpg 직접 확인 후 등록(구현 없음, status '분석 완료' = 연구만 됨). 근거: e7DQeoDpYWQ, 약 40~45초·100~110초 / v4q3fuOlJRA, 약 65~75초 (화면 확인)"
+    }
+  ]
+}

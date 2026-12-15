@@ -1,0 +1,67 @@
+{
+  "id": "DT-06",
+  "name": "프리뷰 끝: 작업 뒷모습 + 두 줄 한 문장 소개 자막",
+  "category": "overlay",
+  "status": "분석 완료",
+  "version": "0.1.0",
+  "analyzed_at": "2026-12-16",
+  "agent": "knowledge-keeper(daily 258항목 정리)",
+  "references": [
+    {
+      "channel": "ekVH2-xjb28",
+      "video_url": "https://www.youtube.com/watch?v=ekVH2-xjb28",
+      "range": {
+        "t0": null,
+        "t1": null,
+        "f0": null,
+        "f1": null
+      }
+    }
+  ],
+  "observed": "미리보기 마지막에 출연자가 모니터 앞에서 작업하는 뒷모습을 넓게 잡습니다. 화면 오른쪽 아래에는 큰 명조체 흰 글씨 두 줄로 \"마우스로 클릭만 했는데 / 두 달 만에 1억 번 30대 남자\"를 몇 초 동안 띄운 뒤 본편으로 넘어갑니다.",
+  "measured": {
+    "evidence": "daily 기록: ekVH2-xjb28, 약 50~60초, 화면 확인",
+    "grid_check": "2026-12-16 lab-work/ekVH2-xjb28/grid.jpg 를 직접 열어 확인: grid.jpg 2행 6열~3행 1열(약 50~60초): '마우스로 클릭만 했는데 두 달 만에 1억 번 30대 남자' 두 줄 자막 + 모니터 앞 뒷모습",
+    "source_entry": "research/daily/2026-12-11.md 항목 #195(rollup 원본 번호)"
+  },
+  "estimated": {
+    "values": {},
+    "confidence": "가설(시청 효과 미검증, 조회수와는 상관일 뿐)"
+  },
+  "unknown": [
+    "움직임·타이밍(grid.jpg 는 정지 프레임 24컷)",
+    "원본 해상도 글자·색 값",
+    "시청 효과"
+  ],
+  "purpose": "AI 부업 인터뷰·강의 영상에 넣을 수 있는 화면 처리 후보. 티저가 끝나고 방문 장면으로 넘어가기 직전에 넣습니다. 출연자가 AI 도구를 쓰는 뒷모습이나 옆모습을 3~5초 잡고, '무엇을 해서 얼마를 번 누구'를 두 줄 문장으로 정리해 화면 구석에 크게 얹습니다.",
+  "apply_when": [
+    "티저가 끝나고 방문 장면으로 넘어가기 직전에 넣습니다. 출연자가 AI 도구를 쓰는 뒷모습이나 옆모습을 3~5초 잡고, '무엇을 해서 얼마를 번 누구'를 두 줄 문장으로 정리해 화면 구석에 크게 얹습니다."
+  ],
+  "avoid_when": [
+    "소개 문구가 실제 출연자 말과 다를 때"
+  ],
+  "genres": {},
+  "tools": [],
+  "license": "",
+  "implementation": {
+    "method": "구현 없음(연구 기록만)",
+    "code": "",
+    "preset": ""
+  },
+  "tests": [],
+  "qc": {
+    "report": "",
+    "result": ""
+  },
+  "comparison": "RC-15(미리보기 배지)와 이어 쓰는 프리뷰 끝 처리",
+  "failures": [],
+  "stable_version": "",
+  "applied_in": [],
+  "performance": "",
+  "history": [
+    {
+      "at": "2026-12-16",
+      "change": "daily 정리 중 grid.jpg 직접 확인 후 등록(구현 없음, status '분석 완료' = 연구만 됨). 근거: ekVH2-xjb28, 약 50~60초, 화면 확인"
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "id": "DT-13",
+  "name": "일반 마스크로 얼굴 반만 가린 출연자 인터뷰",
+  "category": "shooting",
+  "status": "분석 완료",
+  "version": "0.1.0",
+  "analyzed_at": "2026-12-16",
+  "agent": "knowledge-keeper(daily 258항목 정리)",
+  "references": [
+    {
+      "channel": "u-raG0eqVgk",
+      "video_url": "https://www.youtube.com/watch?v=u-raG0eqVgk",
+      "range": {
+        "t0": null,
+        "t1": null,
+        "f0": null,
+        "f1": null
+      }
+    }
+  ],
+  "observed": "출연자가 평범한 검은 마스크를 쓰고 눈만 드러낸 채 인터뷰합니다. 작업실 의자, 공원 산책, 책상 앞 모니터 설명까지 장소가 바뀌어도 마스크는 그대로입니다. 실루엣 처리나 블러, 가면 같은 장치는 없고 몸짓과 생활 공간은 모두 화면에 보입니다.",
+  "measured": {
+    "evidence": "daily 기록: u-raG0eqVgk, 약 0~115초, 화면 확인",
+    "grid_check": "2026-12-16 lab-work/u-raG0eqVgk/grid.jpg 를 직접 열어 확인: grid.jpg 전체(0~115초): 출연자가 처음부터 검정 마스크 착용, 실내·야외 모두",
+    "source_entry": "research/daily/2026-12-13.md 항목 #253(rollup 원본 번호)"
+  },
+  "estimated": {
+    "values": {},
+    "confidence": "가설(시청 효과 미검증, 조회수와는 상관일 뿐)"
+  },
+  "unknown": [
+    "움직임·타이밍(grid.jpg 는 정지 프레임 24컷)",
+    "원본 해상도 글자·색 값",
+    "시청 효과"
+  ],
+  "purpose": "AI 부업 인터뷰·강의 영상에 넣을 수 있는 화면 처리 후보. 얼굴 공개를 꺼리는 부업 출연자를 섭외할 때 씁니다. 역광이나 모자이크를 쓰지 않고 마스크만 쓰게 한 뒤, 평소처럼 걷기 인터뷰와 작업실 실연을 찍습니다. 얼굴이 가려진 만큼 손으로 결과물을 짚는 장면이나 모니터 클로즈업을 더 자주 넣어 화면 정보량을 채웁니다.",
+  "apply_when": [
+    "얼굴 공개를 꺼리는 부업 출연자를 섭외할 때 씁니다. 역광이나 모자이크를 쓰지 않고 마스크만 쓰게 한 뒤, 평소처럼 걷기 인터뷰와 작업실 실연을 찍습니다. 얼굴이 가려진 만큼 손으로 결과물을 짚는 장면이나 모니터 클로즈업을 더 자주 넣어 화면 정보량을 채웁니다."
+  ],
+  "avoid_when": [
+    "익명 사유가 없을 때(신뢰감 하락 가능, 가설)"
+  ],
+  "genres": {},
+  "tools": [],
+  "license": "",
+  "implementation": {
+    "method": "구현 없음(연구 기록만)",
+    "code": "",
+    "preset": ""
+  },
+  "tests": [],
+  "qc": {
+    "report": "",
+    "result": ""
+  },
+  "comparison": "RC-25(가면 쓴 진행자)와 같은 얼굴 가림 계열, 실물 마스크",
+  "failures": [],
+  "stable_version": "",
+  "applied_in": [],
+  "performance": "",
+  "history": [
+    {
+      "at": "2026-12-16",
+      "change": "daily 정리 중 grid.jpg 직접 확인 후 등록(구현 없음, status '분석 완료' = 연구만 됨). 근거: u-raG0eqVgk, 약 0~115초, 화면 확인"
+    }
+  ]
+}

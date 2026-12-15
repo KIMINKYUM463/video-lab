@@ -1,0 +1,67 @@
+{
+  "id": "DT-12",
+  "name": "찾기→만들기→확인 순환 루프 도식",
+  "category": "infographic",
+  "status": "분석 완료",
+  "version": "0.1.0",
+  "analyzed_at": "2026-12-16",
+  "agent": "knowledge-keeper(daily 258항목 정리)",
+  "references": [
+    {
+      "channel": "-WpY0sbZHhA",
+      "video_url": "https://www.youtube.com/watch?v=-WpY0sbZHhA",
+      "range": {
+        "t0": null,
+        "t1": null,
+        "f0": null,
+        "f1": null
+      }
+    }
+  ],
+  "observed": "가운데 '목표'를 원형 트랙이 둘러싸고 '찾기', '만들기' 노드가 하나씩 켜지며 고리를 돕니다.",
+  "measured": {
+    "evidence": "daily 기록: -WpY0sbZHhA, 약 65~70초, 화면 확인",
+    "grid_check": "2026-12-16 lab-work/-WpY0sbZHhA/grid.jpg 를 직접 열어 확인: grid.jpg 3행 3열(약 65~70초): 원형 화살표 위 '찾기·목표·만들기' 라벨",
+    "source_entry": "research/daily/2026-12-10.md 항목 #112(rollup 원본 번호)"
+  },
+  "estimated": {
+    "values": {},
+    "confidence": "가설(시청 효과 미검증, 조회수와는 상관일 뿐)"
+  },
+  "unknown": [
+    "움직임·타이밍(grid.jpg 는 정지 프레임 24컷)",
+    "원본 해상도 글자·색 값",
+    "시청 효과"
+  ],
+  "purpose": "AI 부업 인터뷰·강의 영상에 넣을 수 있는 화면 처리 후보. 출연자가 \"AI가 알아서 고치고 다시 돌린다\"처럼 반복 작업을 설명할 때 씁니다. 3~4단계를 원 위에 놓고, 말하는 순서대로 노드를 하나씩 켭니다.",
+  "apply_when": [
+    "출연자가 \"AI가 알아서 고치고 다시 돌린다\"처럼 반복 작업을 설명할 때 씁니다. 3~4단계를 원 위에 놓고, 말하는 순서대로 노드를 하나씩 켭니다."
+  ],
+  "avoid_when": [
+    "설명보다 도식이 복잡할 때"
+  ],
+  "genres": {},
+  "tools": [],
+  "license": "",
+  "implementation": {
+    "method": "구현 없음(연구 기록만)",
+    "code": "",
+    "preset": ""
+  },
+  "tests": [],
+  "qc": {
+    "report": "",
+    "result": ""
+  },
+  "comparison": "RC-18과 같은 도식 계열, 순환 구조",
+  "failures": [],
+  "stable_version": "",
+  "applied_in": [],
+  "performance": "",
+  "history": [
+    {
+      "at": "2026-12-16",
+      "change": "daily 정리 중 grid.jpg 직접 확인 후 등록(구현 없음, status '분석 완료' = 연구만 됨). 근거: -WpY0sbZHhA, 약 65~70초, 화면 확인"
+    }
+  ]
+}

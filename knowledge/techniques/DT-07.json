@@ -1,0 +1,67 @@
+{
+  "id": "DT-07",
+  "name": "숫자에 취소선 긋고 바뀐 숫자 보여주기",
+  "category": "overlay",
+  "status": "분석 완료",
+  "version": "0.1.0",
+  "analyzed_at": "2026-12-16",
+  "agent": "knowledge-keeper(daily 258항목 정리)",
+  "references": [
+    {
+      "channel": "F5H7pwMD9Y4",
+      "video_url": "https://www.youtube.com/watch?v=F5H7pwMD9Y4",
+      "range": {
+        "t0": null,
+        "t1": null,
+        "f0": null,
+        "f1": null
+      }
+    }
+  ],
+  "observed": "출연자 옆 빈 곳에 '8t'가 크게 뜨고 빨간 줄로 지워진다. 그 아래 화살표가 내려오고 빨간 박스 안에 '500kg'이 나타난다. 원래 숫자가 바뀌는 흐름이 그림 한 장으로 보인다.",
+  "measured": {
+    "evidence": "daily 기록: F5H7pwMD9Y4, 약 20초, 화면 확인",
+    "grid_check": "2026-12-16 lab-work/F5H7pwMD9Y4/grid.jpg 를 직접 열어 확인: grid.jpg 1행 5열(약 20초): '8t' 빨간 취소선 → '500kg'",
+    "source_entry": "research/daily/2026-12-10.md 항목 #65(rollup 원본 번호)"
+  },
+  "estimated": {
+    "values": {},
+    "confidence": "가설(시청 효과 미검증, 조회수와는 상관일 뿐)"
+  },
+  "unknown": [
+    "움직임·타이밍(grid.jpg 는 정지 프레임 24컷)",
+    "원본 해상도 글자·색 값",
+    "시청 효과"
+  ],
+  "purpose": "AI 부업 인터뷰·강의 영상에 넣을 수 있는 화면 처리 후보. \"원래 시급 1만 원 → AI 쓰고 건당 4만 원\", \"작업 3시간 → 15분\"처럼 전후가 바뀌는 숫자를 말할 때 쓴다. 출연자 반대편 빈 곳에 예전 숫자를 띄우고, 빨간 줄을 0.3초쯤 그어 지운 다음 아래 화살표와 새 숫자 박스를 띄운다.",
+  "apply_when": [
+    "\"원래 시급 1만 원 → AI 쓰고 건당 4만 원\", \"작업 3시간 → 15분\"처럼 전후가 바뀌는 숫자를 말할 때 쓴다. 출연자 반대편 빈 곳에 예전 숫자를 띄우고, 빨간 줄을 0.3초쯤 그어 지운 다음 아래 화살표와 새 숫자 박스를 띄운다."
+  ],
+  "avoid_when": [
+    "실제로 바뀐 수치가 아닐 때"
+  ],
+  "genres": {},
+  "tools": [],
+  "license": "",
+  "implementation": {
+    "method": "구현 없음(연구 기록만)",
+    "code": "",
+    "preset": ""
+  },
+  "tests": [],
+  "qc": {
+    "report": "",
+    "result": ""
+  },
+  "comparison": "VJ-14(빨간 X)와 달리 숫자 자체를 고쳐 보이는 방식",
+  "failures": [],
+  "stable_version": "",
+  "applied_in": [],
+  "performance": "",
+  "history": [
+    {
+      "at": "2026-12-16",
+      "change": "daily 정리 중 grid.jpg 직접 확인 후 등록(구현 없음, status '분석 완료' = 연구만 됨). 근거: F5H7pwMD9Y4, 약 20초, 화면 확인"
+    }
+  ]
+}

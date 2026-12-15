@@ -1,0 +1,67 @@
+{
+  "id": "DT-04",
+  "name": "강의 내내 상단에 고정된 노란 CTA 띠",
+  "category": "overlay",
+  "status": "분석 완료",
+  "version": "0.1.0",
+  "analyzed_at": "2026-12-16",
+  "agent": "knowledge-keeper(daily 258항목 정리)",
+  "references": [
+    {
+      "channel": "H7FGOZWZL-c",
+      "video_url": "https://www.youtube.com/watch?v=H7FGOZWZL-c",
+      "range": {
+        "t0": null,
+        "t1": null,
+        "f0": null,
+        "f1": null
+      }
+    }
+  ],
+  "observed": "화면 맨 위 가운데에 형광 노란 가로 띠가 계속 떠 있다. 띠 안에는 '고정댓글 클릭한 후 단톡방 입장해서 AI 프로그램 받아가세요'라는 검은 글씨가 있고 양 끝에 빨간 느낌표 아이콘이 붙어 있다. 판서 강의 화면에도, 전체 화면 캡처로 넘어가도 그대로 남아 있다.",
+  "measured": {
+    "evidence": "daily 기록: H7FGOZWZL-c, 약 25초부터 계속, 화면 확인",
+    "grid_check": "2026-12-16 lab-work/H7FGOZWZL-c/grid.jpg 를 직접 열어 확인: grid.jpg 2~4행(약 25초부터 계속): 상단 노란 띠 '고정댓글 클릭한 후 단톡방 입장해서 AI 프로그램 받아가세요'",
+    "source_entry": "research/daily/2026-12-12.md 항목 #227(rollup 원본 번호)"
+  },
+  "estimated": {
+    "values": {},
+    "confidence": "가설(시청 효과 미검증, 조회수와는 상관일 뿐)"
+  },
+  "unknown": [
+    "움직임·타이밍(grid.jpg 는 정지 프레임 24컷)",
+    "원본 해상도 글자·색 값",
+    "시청 효과"
+  ],
+  "purpose": "AI 부업 인터뷰·강의 영상에 넣을 수 있는 화면 처리 후보. 무료 프로그램이나 자료 배포가 있는 강의 영상에서 훅이 끝난 뒤부터 상단에 띄워 둔다. 한 줄 행동 지시만 넣고, 판서나 얼굴을 가리지 않게 얇게 만든다.",
+  "apply_when": [
+    "무료 프로그램이나 자료 배포가 있는 강의 영상에서 훅이 끝난 뒤부터 상단에 띄워 둔다. 한 줄 행동 지시만 넣고, 판서나 얼굴을 가리지 않게 얇게 만든다."
+  ],
+  "avoid_when": [
+    "콘텐츠 가림, 한 영상에 CTA 띠가 둘 이상일 때"
+  ],
+  "genres": {},
+  "tools": [],
+  "license": "",
+  "implementation": {
+    "method": "구현 없음(연구 기록만)",
+    "code": "",
+    "preset": ""
+  },
+  "tests": [],
+  "qc": {
+    "report": "",
+    "result": ""
+  },
+  "comparison": "RC-21(댓글 미션 안내 줄)과 같은 계열, 이쪽은 상시 고정",
+  "failures": [],
+  "stable_version": "",
+  "applied_in": [],
+  "performance": "",
+  "history": [
+    {
+      "at": "2026-12-16",
+      "change": "daily 정리 중 grid.jpg 직접 확인 후 등록(구현 없음, status '분석 완료' = 연구만 됨). 근거: H7FGOZWZL-c, 약 25초부터 계속, 화면 확인"
+    }
+  ]
+}

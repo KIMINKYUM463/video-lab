@@ -1,0 +1,67 @@
+{
+  "id": "DT-08",
+  "name": "외화 금액 옆 원화 환산 박스(기준 시점 표기)",
+  "category": "overlay",
+  "status": "분석 완료",
+  "version": "0.1.0",
+  "analyzed_at": "2026-12-16",
+  "agent": "knowledge-keeper(daily 258항목 정리)",
+  "references": [
+    {
+      "channel": "e7DQeoDpYWQ",
+      "video_url": "https://www.youtube.com/watch?v=e7DQeoDpYWQ",
+      "range": {
+        "t0": null,
+        "t1": null,
+        "f0": null,
+        "f1": null
+      }
+    }
+  ],
+  "observed": "확대한 수익 화면의 달러 숫자 바로 옆에 흰 박스가 붙습니다. 박스에는 \"약 55,382원 (2025년 4월 기준)\"처럼 원화 금액과 기준 시점이 적혀 있습니다.",
+  "measured": {
+    "evidence": "daily 기록: e7DQeoDpYWQ, 약 30초 (화면 확인)",
+    "grid_check": "2026-12-16 lab-work/e7DQeoDpYWQ/grid.jpg 를 직접 열어 확인: grid.jpg 2행 1열(약 30초): 모니터 화면 위 '약 55,382원 (2025년 4월 기준)' 박스",
+    "source_entry": "research/daily/2026-12-10.md 항목 #92(rollup 원본 번호)"
+  },
+  "estimated": {
+    "values": {},
+    "confidence": "가설(시청 효과 미검증, 조회수와는 상관일 뿐)"
+  },
+  "unknown": [
+    "움직임·타이밍(grid.jpg 는 정지 프레임 24컷)",
+    "원본 해상도 글자·색 값",
+    "시청 효과"
+  ],
+  "purpose": "AI 부업 인터뷰·강의 영상에 넣을 수 있는 화면 처리 후보. 출연자가 애드센스, 해외 플랫폼, 달러 결제 수익 화면을 보여줄 때 씁니다. 해당 숫자 옆에 원화 환산액과 환율 기준일을 작은 박스로 붙입니다.",
+  "apply_when": [
+    "출연자가 애드센스, 해외 플랫폼, 달러 결제 수익 화면을 보여줄 때 씁니다. 해당 숫자 옆에 원화 환산액과 환율 기준일을 작은 박스로 붙입니다."
+  ],
+  "avoid_when": [
+    "환율·기준일을 확인하지 않은 환산"
+  ],
+  "genres": {},
+  "tools": [],
+  "license": "",
+  "implementation": {
+    "method": "구현 없음(연구 기록만)",
+    "code": "",
+    "preset": ""
+  },
+  "tests": [],
+  "qc": {
+    "report": "",
+    "result": ""
+  },
+  "comparison": "WE-disclaimer(성과 고지)와 같은 '기준 시점 밝히기' 취지",
+  "failures": [],
+  "stable_version": "",
+  "applied_in": [],
+  "performance": "",
+  "history": [
+    {
+      "at": "2026-12-16",
+      "change": "daily 정리 중 grid.jpg 직접 확인 후 등록(구현 없음, status '분석 완료' = 연구만 됨). 근거: e7DQeoDpYWQ, 약 30초 (화면 확인)"
+    }
+  ]
+}
