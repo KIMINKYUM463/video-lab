@@ -1,0 +1,67 @@
+{
+  "id": "DT-73",
+  "name": "풀스크린 슬라이드와 무대 와이드 교대 (같은 슬라이드가 모니터에도 보임)",
+  "category": "layout",
+  "status": "분석 완료",
+  "version": "0.1.0",
+  "analyzed_at": "2026-12-16",
+  "agent": "knowledge-keeper(재확인 142편 합치기)",
+  "references": [
+    {
+      "channel": "YxQKcSHfz24",
+      "video_url": "https://www.youtube.com/watch?v=YxQKcSHfz24",
+      "range": {
+        "t0": null,
+        "t1": null,
+        "f0": null,
+        "f1": null
+      }
+    }
+  ],
+  "observed": "설명 핵심 슬라이드를 화면 전체로 한 번 보여 주고 곧바로 와이드 샷으로 돌아가 연사 옆 모니터에 같은 슬라이드가 떠 있는 모습을 보여 주는 교대 구성.",
+  "measured": {
+    "evidence": "재확인 기록: YxQKcSHfz24, 약 30~85초, 화면 확인",
+    "grid_check": "2026-12-16 lab-work/YxQKcSHfz24/grid.jpg 를 직접 다시 열어 확인: grid.jpg 약 35~45초(프레임 6~9): 원숭이 슬라이드 전체 화면과 연사 옆 모니터에 같은 슬라이드가 있는 와이드 샷이 번갈아 나옴",
+    "source_entry": "D:/video-lab-work/night1216/resummary/part_1.md 새 기술 절(repo 밖 파일)"
+  },
+  "estimated": {
+    "values": {},
+    "confidence": "가설(시청 효과 미검증, 조회수와는 상관일 뿐)"
+  },
+  "unknown": [
+    "움직임(회전·이동·타이밍)은 정지 프레임 5초 간격이라 확인 못 함",
+    "원본 해상도 글자·색 값",
+    "시청 효과"
+  ],
+  "purpose": "슬라이드 클로즈업 컷을 3~5초 넣은 뒤 화자와 작은 슬라이드가 같이 보이는 컷으로 복귀하고, 슬라이드가 바뀔 때마다 이 순서를 반복한다.",
+  "apply_when": [
+    "슬라이드 클로즈업 컷을 3~5초 넣은 뒤 화자와 작은 슬라이드가 같이 보이는 컷으로 복귀하고, 슬라이드가 바뀔 때마다 이 순서를 반복한다."
+  ],
+  "avoid_when": [
+    "[가설, 원본 기록에 없음] 슬라이드가 한 장뿐이면 교대 효과가 없음"
+  ],
+  "genres": {},
+  "tools": [],
+  "license": "",
+  "implementation": {
+    "method": "구현 없음(연구 기록만)",
+    "code": "",
+    "preset": ""
+  },
+  "tests": [],
+  "qc": {
+    "report": "",
+    "result": ""
+  },
+  "comparison": "관련 기술(병합 안 함): VN-05(화면 분할)·MC-001(정지 슬라이드 카메라 이동). 이쪽은 번갈아 교대",
+  "failures": [],
+  "stable_version": "",
+  "applied_in": [],
+  "performance": "",
+  "history": [
+    {
+      "at": "2026-12-16",
+      "change": "빠졌던 142편 재확인 결과에서 grid.jpg 를 다시 열어 확인 후 등록(구현 없음). 근거: YxQKcSHfz24 약 30~85초, 화면 확인"
+    }
+  ]
+}

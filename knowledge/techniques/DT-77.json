@@ -1,0 +1,67 @@
+{
+  "id": "DT-77",
+  "name": "순위 카운트다운 (주황 면 + N위 큰 숫자 + 순위표 칸 점등)",
+  "category": "infographic",
+  "status": "분석 완료",
+  "version": "0.1.0",
+  "analyzed_at": "2026-12-16",
+  "agent": "knowledge-keeper(재확인 142편 합치기)",
+  "references": [
+    {
+      "channel": "dAKfhO7tQvo",
+      "video_url": "https://www.youtube.com/watch?v=dAKfhO7tQvo",
+      "range": {
+        "t0": null,
+        "t1": null,
+        "f0": null,
+        "f1": null
+      }
+    }
+  ],
+  "observed": "주황 전면 블록에 'N위' 큰 숫자를 띄우고 흰 순위표에서 해당 줄만 주황으로 채워 순위를 한 칸씩 공개하는 방식.",
+  "measured": {
+    "evidence": "재확인 기록: dAKfhO7tQvo, 약 40초·50초·80초, 화면 확인",
+    "grid_check": "2026-12-16 lab-work/dAKfhO7tQvo/grid.jpg 를 직접 다시 열어 확인: grid.jpg 약 40초(프레임 8)·80초(프레임 16): 주황 블록 '2026 AI 부업 순위'와 빈 순위표 1~5위, 80초 '7위' 큰 숫자와 7번 줄만 주황으로 채워진 순위표",
+    "source_entry": "D:/video-lab-work/night1216/resummary/part_2.md 새 기술 절(repo 밖 파일)"
+  },
+  "estimated": {
+    "values": {},
+    "confidence": "가설(시청 효과 미검증, 조회수와는 상관일 뿐)"
+  },
+  "unknown": [
+    "움직임(회전·이동·타이밍)은 정지 프레임 5초 간격이라 확인 못 함",
+    "원본 해상도 글자·색 값",
+    "시청 효과"
+  ],
+  "purpose": "순위·단계 영상에서 항목마다 1초 전면 색 블록과 큰 N위 숫자를 넣고 마지막 1위 전에 끝까지 보라는 문구를 한 번 넣는다.",
+  "apply_when": [
+    "순위·단계 영상에서 항목마다 1초 전면 색 블록과 큰 N위 숫자를 넣고 마지막 1위 전에 끝까지 보라는 문구를 한 번 넣는다."
+  ],
+  "avoid_when": [
+    "[재확인 메모의 제한] 이 영상은 전편 모션그래픽이라 인터뷰에는 출연자 컷 사이 1~2초 삽입 카드로만"
+  ],
+  "genres": {},
+  "tools": [],
+  "license": "",
+  "implementation": {
+    "method": "구현 없음(연구 기록만)",
+    "code": "",
+    "preset": ""
+  },
+  "tests": [],
+  "qc": {
+    "report": "",
+    "result": ""
+  },
+  "comparison": "관련 기술(병합 안 함): DT-58(티어표 스티커). 이쪽은 순서대로 한 칸씩 공개하는 카운트다운",
+  "failures": [],
+  "stable_version": "",
+  "applied_in": [],
+  "performance": "",
+  "history": [
+    {
+      "at": "2026-12-16",
+      "change": "빠졌던 142편 재확인 결과에서 grid.jpg 를 다시 열어 확인 후 등록(구현 없음). 근거: dAKfhO7tQvo 약 40초·50초·80초, 화면 확인"
+    }
+  ]
+}
