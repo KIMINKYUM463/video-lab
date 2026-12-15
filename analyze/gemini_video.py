@@ -44,6 +44,29 @@ def key():
 TIME_KEYS = {"t", "t0", "t1", "hook_ends_t"}
 
 
+def _times(obj):
+    """(담긴 dict, 키, 값) 을 모두 낸다"""
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            if k in TIME_KEYS and isinstance(v, (int, float)): yield obj, k, v
+            else: yield from _times(v)
+    elif isinstance(obj, list):
+        for v in obj: yield from _times(v)
+
+
+def fix_mss(obj, start, end):
+    """Gemini 가 1분 57초를 157 로 적는 오류를 117 로 고친다(제자리). 고친 개수를 돌려준다.
+    61~99 값이 하나라도 있으면 진짜 초로 적은 응답이라 건드리지 않는다 (2026-12-16 격자 대조 52/52)."""
+    if start or not end or not 60 < end <= 120: return 0
+    ts = list(_times(obj))
+    late = [x for x in ts if x[2] >= 100]
+    if any(60 < v < 100 for _, _, v in ts): return 0
+    if not any(v > 120 for _, _, v in late): return 0  # 100~120 뿐이면 어느 쪽인지 알 수 없다
+    if any(v >= 160 and v != 200 for _, _, v in late): return 0
+    for d, k, v in late: d[k] = v // 100 * 60 + v % 100  # 2분 정각은 200
+    return len(late)
+
+
 def out_of_range(obj, start, end, tol=1.0, path=""):
     """요청 구간 밖 시각 목록 [(경로, 값)]. T0021 4차: 0~120s 요청에 144~199s 를 지어낸 응답 3/4편."""
     if start is None and end is None: return []
@@ -92,9 +115,10 @@ def run(vid,model="gemini-flash-latest", fps=0.5, res="low", prompt=PROMPT, trie
     d = WORK / vid
     d.mkdir(parents=True, exist_ok=True)
     name = "gemini.json" if start is None and end is None else f"gemini_{start}-{end}.json"
+    fixed = fix_mss(parsed, start, end)
     oor = out_of_range(parsed, start, end)
     if oor: print(f"경고: 요청 구간 밖 시각 {len(oor)}개 (지어낸 시각일 수 있음): {oor[:5]}")
-    (d / name).write_text(json.dumps({**rec, "result": parsed, "raw": None if parsed else text, "out_of_range": oor},
+    (d / name).write_text(json.dumps({**rec, "result": parsed, "raw": None if parsed else text, "out_of_range": oor, "mss_fixed": fixed},
                                               ensure_ascii=False, indent=1), encoding="utf-8")
     (LAB / "logs").mkdir(exist_ok=True)
     with open(LAB / "logs" / "gemini_usage.jsonl", "a", encoding="utf-8") as f:
