@@ -2,7 +2,7 @@
 Usage: python hook_structure.py [lab-work dir] [refs dir]   -> prints markdown table + tertile summary.
 Opening type and first-graphic are KEYWORD HEURISTICS on Gemini text (0.5fps, ~2s resolution)."""
 import json, re, sys, glob, os, statistics as st
-W = sys.argv[1] if len(sys.argv) > 1 else r"C:/Users/김인겸/Desktop/shorts-templates/lab-work"
+W = sys.argv[1] if len(sys.argv) > 1 else __import__("os").path.expanduser("~/Desktop/shorts-templates/lab-work")
 R = sys.argv[2] if len(sys.argv) > 2 else "D:/video-lab-work/refs"
 GFX = re.compile(r"캡처|오버레이|그래픽|인포|B-?roll|목업|화면 ?녹화|UI|카드|다이어그램|차트|통장|인증|일러스트|플로우|리스트|실물|공문")
 RESULT = re.compile(r"실적|수익|인증|결과물|통장|매출|정산|증빙|증명|입금|연봉|억|만 ?원")

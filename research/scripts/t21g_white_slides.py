@@ -2,7 +2,7 @@
 import json, subprocess
 from pathlib import Path
 from PIL import Image, ImageDraw
-WORK = Path(r"C:/Users/김인겸/Desktop/shorts-templates/lab-work"); O = WORK / "t21g"
+WORK = (Path.home() / "Desktop/shorts-templates/lab-work"); O = WORK / "t21g"
 SRC = Path.home() / "Downloads/AI윙스랩_새소재편집"
 ws = json.loads((O / "white_slides.json").read_text(encoding="utf-8"))
 # 흰 아이콘 슬라이드로 눈 확인한 정지 run (v, t0)

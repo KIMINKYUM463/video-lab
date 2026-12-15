@@ -16,7 +16,7 @@
 - **`vlab.py` 재측정을 하지 못했다.** 이 세션에는 셸 실행 도구가 없어(Read/Glob/Grep/Write만 있음) `python analyze/vlab.py probe|audio|all` 을 직접 돌리지 못했다. 요청받은 "probe·audio 재측정 일치 확인"은 **확인 못 함**이다. 아래 수치는 모두 기존 lab-work 산출물을 직접 읽어 얻은 값이다. 그 결론(baseline 리포트)은 읽지 않았고, 원시 측정 파일(frame_diff.csv 등)과 plan을 대조해 독립적으로 판정했다.
 - 재측정 명령(다음 세션에서 실행할 것):
   ```
-  cd C:\Users\김인겸\Desktop\shorts-templates\lab
+  cd C:\Users\<사용자>\Desktop\shorts-templates\lab
   python analyze/vlab.py probe ..\explainer\out\wingsfarm-e20.voiced.mp4
   python analyze/vlab.py audio ..\explainer\out\wingsfarm-e20.voiced.mp4
   ```

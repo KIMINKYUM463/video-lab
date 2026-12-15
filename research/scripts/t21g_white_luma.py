@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 import numpy as np
-WORK = Path(r"C:/Users/김인겸/Desktop/shorts-templates/lab-work")
+WORK = (Path.home() / "Desktop/shorts-templates/lab-work")
 # 기준: 눈 확인한 흰 슬라이드 시각의 luma
 probe = {"P8": 93.0, "P12": 115.0, "P6": 622.0, "P3": 660.0, "P5": 226.0, "P10": 370.0}
 out = {}

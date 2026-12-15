@@ -62,7 +62,7 @@
 - `canvas.mp4` 는 18:50 렌더로 1차 검수 때와 같은 파일이다. 그 뒤 바뀐 코드 (Sweep 의 `o` 기본값 1, xfade 판정)는 canvas 결과를 바꾸지 않는다. 다시 잰 값도 1차와 같다: 하드 변화 f228 하나 (원래 카메라 컷, `cut_000228.png`), 섞임 구간 f28–33 과 f221–227, LUFS −14.2, 검은 프레임 0, check_flash 0건. 1차 판정 근거 (1차 3절 ①②③)를 그대로 유지한다.
 
 ## 4. 설치기 (install_effects.py) — PASS
-- 원본 `C:/Users/김인겸/Downloads/윙스인터뷰_스킬v2/ai-wings-interview-edit` 를 `D:/video-lab-work/W2/install_test2/` 로 복사만 했다. 원본은 고치지 않았다. 원본 Wings.tsx md5 `ff82cee9…` 는 시험 뒤에도 같다.
+- 원본 `C:/Users/<사용자>/Downloads/윙스인터뷰_스킬v2/ai-wings-interview-edit` 를 `D:/video-lab-work/W2/install_test2/` 로 복사만 했다. 원본은 고치지 않았다. 원본 Wings.tsx md5 `ff82cee9…` 는 시험 뒤에도 같다.
 - 1회차: "설치 완료: …" 출력, exit 0. `Wings.tsx.bak` 이 생겼고 md5 가 원본과 같다 (`ff82cee9…`). 설치된 Wings.tsx md5 `6fa71dab…` 는 데모 렌더에 쓴 `W2/editor/src/wings/Wings.tsx` 와 같다. 그래서 이번에 본 렌더가 설치 결과와 같은 코드다. 설치된 파일에 `const fr =` 와 `o={p}` 수정이 들어 있다.
 - 2회차: "이미 설치되어 있습니다.", exit 1. 파일을 바꾸지 않고 멈춘다.
 - 확인 안 함: v0.3/v0.4 가 깔린 상태에서 올리는 경로, 버전이 달라 실패할 때 되돌리는 경로, TypeScript 컴파일 (설치 결과가 렌더에 쓴 파일과 바이트 단위로 같아서 따로 돌리지 않았다).

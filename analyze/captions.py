@@ -131,7 +131,7 @@ def run(video, band=(0.0, 1.0), do_ocr=True, iou_cut=0.5, min_frames=3, polarity
         crop = cv2.cvtColor(crop, cv2.COLOR_GRAY2RGB)
         # OCR 정확도: 작은 글자는 2배 확대, 여백 흰/검 패딩
         crop = cv2.resize(crop, None, fx=2, fy=2, interpolation=cv2.INTER_CUBIC) if y1 - y0 < 80 else crop
-        # cv2.imwrite 는 한글 경로(C:/Users/김인겸)에서 조용히 실패한다 → imencode 후 직접 쓴다
+        # cv2.imwrite 는 한글 경로(C:/Users/<사용자>)에서 조용히 실패한다 → imencode 후 직접 쓴다
         (cdir / f"{i:04d}.png").write_bytes(cv2.imencode(".png", cv2.cvtColor(crop, cv2.COLOR_RGB2BGR))[1].tobytes())
         lh = int(np.median([b - a + 1 for a, b in ls])) if ls else y1 - y0 + 1
         out.append({"i": i, "f0": s["f0"], "f1": s["f1"], "t0": round(s["f0"] / fps, 3), "t1": round((s["f1"] + 1) / fps, 3),

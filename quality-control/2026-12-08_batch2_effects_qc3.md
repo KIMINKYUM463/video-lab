@@ -75,7 +75,7 @@
 - blackdetect 0, vlab black_frames 0 (5개 모두). cutqc 이슈 0 (5개 모두). 프레임 수 = 기대값.
 
 ### (6) 설치기 — 확인함
-- 원본 `C:/Users/김인겸/Downloads/윙스인터뷰_스킬v2/ai-wings-interview-edit` 를 `lab-work/qc3_inst/clean`, `lab-work/qc3_inst/v040` 으로 복사만 했다. 원본 Wings.tsx md5 `ff82cee9…` 는 시험 뒤에도 같다.
+- 원본 `C:/Users/<사용자>/Downloads/윙스인터뷰_스킬v2/ai-wings-interview-edit` 를 `lab-work/qc3_inst/clean`, `lab-work/qc3_inst/v040` 으로 복사만 했다. 원본 Wings.tsx md5 `ff82cee9…` 는 시험 뒤에도 같다.
 - 새 사본 1회차: "설치 완료: …", exit 0. 설치된 Wings.tsx md5 `33c64f6c…` = 데모 렌더 Wings.tsx. `.bak` = 원본 (`ff82cee9…`).
 - 2회차: "이미 설치되어 있습니다.", exit 1, md5 그대로.
 - v0.4.0 업그레이드 (내가 직접 재현): 새 사본에 `lab-work/inst050/old_v0.4.0/effects/wings-effects.patch` 를 git apply 로 넣어 v0.4.0 상태를 만들고 (`bigtype: BigType` 있음, `canvas: Canvas` 없음, md5 `4ecc389d…`), `.bak` 에 원본을 둔 뒤 설치기 실행 → "설치 완료", exit 0, 결과 md5 `33c64f6c…` = 데모.

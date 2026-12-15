@@ -1,7 +1,7 @@
 from PIL import Image, ImageDraw
 import json
 from pathlib import Path
-O = Path(r"C:/Users/김인겸/Desktop/shorts-templates/lab-work/t21g")
+O = (Path.home() / "Desktop/shorts-templates/lab-work/t21g")
 rows = json.load(open(O / "stills.json", encoding="utf-8"))
 W, H = 320, 180
 for g in range(2):

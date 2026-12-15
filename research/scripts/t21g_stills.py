@@ -2,7 +2,7 @@
 import json, subprocess, sys
 from pathlib import Path
 import numpy as np
-LAB = Path(r"C:/Users/김인겸/Desktop/shorts-templates/lab")
+LAB = (Path.home() / "Desktop/shorts-templates/lab")
 sys.path.insert(0, str(LAB / "analyze"))
 from evidence import still_runs, words_near, mmss
 WORK = LAB.parent / "lab-work"; OUT = WORK / "t21g"; OUT.mkdir(exist_ok=True)
