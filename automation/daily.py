@@ -63,7 +63,7 @@ def measure(vid, height=1080):
                 raise RuntimeError(f"{c[0]} 실패: {err.strip()[-200:]}")
         # 첫 2분을 5초 간격 24칸(6x4)으로: Claude 가 Gemini 설명을 이 한 장으로 확인한다
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-t", "120", "-i", str(mp4), "-vf",
-                        r"select='isnan(prev_selected_t)+gte(t-prev_selected_t\,5)',scale=320:-2,drawtext=fontfile='C\:/Windows/Fonts/arialbd.ttf':text='%{eif\:t\:d}s':x=4:y=4:fontsize=22:fontcolor=white:box=1:boxcolor=black@0.7,tile=6x4",
+                        r"select='isnan(prev_selected_t)+gte(t-prev_selected_t\,5)',scale=320:-2:in_color_matrix=bt709:out_color_matrix=bt601:out_range=pc,format=yuvj444p,drawtext=fontfile='C\:/Windows/Fonts/arialbd.ttf':text='%{eif\:t\:d}s':x=4:y=4:fontsize=22:fontcolor=white:box=1:boxcolor=black@0.7,tile=6x4",
                         "-frames:v", "1", str(WORK / vid / "grid.jpg")], check=True)
     finally:
         mp4.unlink(missing_ok=True)

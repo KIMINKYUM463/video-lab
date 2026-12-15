@@ -1,0 +1,25 @@
+{
+  "id": "color_face-lift-dark",
+  "status": "테스트 중",
+  "use": "볼 밝기(sY) 80~95 인 인물 실사 원본. 115 이상이거나 화면 p95 가 235 이상(역광 창)이면 쓰지 않는다.",
+  "evidence": "research/findings/2026-12-16_color.md",
+  "tested_on": "long, seo2",
+  "params": {
+    "k": 0.85,
+    "chroma": 1.15,
+    "black_point": 0
+  },
+  "target": {
+    "skin_luma_Y": [
+      130,
+      150
+    ]
+  },
+  "vf": "format=yuv420p10le,lutyuv=y='minval+(maxval-minval)*(st(0\\,clip(((val-minval)/(maxval-minval)-0)/1\\,0\\,1))+0.85*ld(0)*(1-ld(0))*clip(ld(0)/0.15\\,0.3\\,1))':u='(maxval+minval)/2+1.15*(val-(maxval+minval)/2)':v='(maxval+minval)/2+1.15*(val-(maxval+minval)/2)',scale=out_color_matrix=bt709:out_range=tv,format=yuv420p",
+  "command": "ffmpeg -i 원본.mp4 -vf \"<vf 값>\" -c:v libx264 -crf 16 -preset medium -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv -c:a copy 보정본.mp4",
+  "notes": [
+    "편집 전 촬영 원본에만 건다. 완성본에 걸면 자막·로고·카드 색까지 바뀐다.",
+    "밝기(Y)만 곡선으로 올리고 색차는 일정 배율이라 피부 색상각이 거의 그대로다. RGB curves 는 피부가 노래져서 버렸다.",
+    "bt709/tv SDR 원본 전용. HLG(bt2020) 원본에는 쓰지 않는다."
+  ]
+}
