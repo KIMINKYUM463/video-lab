@@ -22,8 +22,14 @@ def measure(path, af=None):
 def fix(src, dst, p=PRESET):
     t = p["targets"]
     pre = measure(src, p["compressor"])
-    lim = p["limiter"]
-    chain = lambda g: f'{p["compressor"]},volume={g:.1f}dB,{lim}'
+    # 천장은 preset 의 limit 값이 아니라 목표 TP 에서 정한다. 고정 0.65(-3.7dB)는 목표보다 2dB 낮아 말 피크를 헛되이 눌렀다(T0040).
+    # 4배 표본에서 리미트: 48k 리미터는 표본 사이 피크를 놓쳐 천장보다 최대 2dB 넘는다(1206m 실측)
+    ceil = t["true_peak_max_dbtp"] - 0.3
+
+    def chain(g):
+        lim = re.sub(r"limit=[\d.]+", f"limit={10 ** (ceil / 20):.3f}", p["limiter"], count=1)
+        return f'{p["compressor"]},volume={g:.1f}dB,aresample=192000,{lim},aresample=48000'
+
     gain = t["integrated_lufs"] - pre["integrated_lufs"]
 
     def fit(gain):
@@ -40,19 +46,21 @@ def fix(src, dst, p=PRESET):
     has_video = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v", "-show_entries", "stream=index",
                                 "-of", "csv=p=0", str(src)], capture_output=True, text=True).stdout.strip()
     vmap = ["-map", "0:v", "-c:v", "copy"] if has_video else []
-    # AAC 인코딩 후 TP 가 리미터 천장보다 0.5~3.6 dB 높게, 일정하지 않게 나온다(T0037 실측) → 인코딩 뒤 재고 천장을 낮춰 최대 2번 다시 한다
-    # 천장을 낮추면 리미터가 더 깎아 LUFS 가 내려가므로(T0039 1206m: -14.7) 이득을 다시 맞춘다
-    for i in range(3):
-        if i:
-            lim = re.sub(r"limit=([\d.]+)", lambda m: f"limit={float(m.group(1)) * 10 ** (-(over + 0.3) / 20):.3f}", lim, count=1)
+    # ffmpeg AAC 192k 는 큰 소리 한두 프레임만 천장보다 1~7dB 튀게 만든다. 같은 소리를 256k 로 하면 0.5dB 이하(T0040 실측)
+    # → 넘으면 먼저 256k 로 다시 인코딩하고, 그래도 넘을 때만 천장을 1, 2dB 내리고 이득을 다시 맞춘다
+    codec = p["audio_codec"]
+    for i in range(4):
+        if i == 1:
+            codec = ["256k" if c == "192k" else c for c in codec]
+        elif i:
+            ceil -= i - 1
             gain = fit(gain)
         subprocess.run(["ffmpeg", "-hide_banner", "-v", "error", "-y", "-i", str(src), *vmap, "-map", "0:a",
-                        "-af", chain(gain), *p["audio_codec"], str(dst)], check=True)
+                        "-af", chain(gain), *codec, str(dst)], check=True)
         out = measure(dst)
-        over = out["true_peak_dbtp"] - t["true_peak_max_dbtp"]
-        if over <= 0:
+        if out["true_peak_dbtp"] <= t["true_peak_max_dbtp"]:
             break
-    out["limiter"] = re.search(r"alimiter=[^,]*", lim).group(0)
+    out["limiter"] = re.search(r"alimiter=[^,]*", chain(gain)).group(0)
     out["gain_db"] = round(gain, 1)
     out["ok"] = (abs(out["integrated_lufs"] - t["integrated_lufs"]) <= t["tolerance_lu"]
                  and out["true_peak_dbtp"] <= t["true_peak_max_dbtp"])

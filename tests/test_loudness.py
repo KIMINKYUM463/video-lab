@@ -16,6 +16,8 @@ with tempfile.TemporaryDirectory() as d:
     print("before", before, "after", r)
     assert before["integrated_lufs"] < -25, before
     assert r["ok"], r
+    # 천장이 목표보다 한참 낮으면 말 피크를 헛되이 누른다 (T0040: 고정 천장 0.65 에서 TP -3.5, 목표 -1.5)
+    assert r["true_peak_dbtp"] >= loudness.PRESET["targets"]["true_peak_max_dbtp"] - 1, r
     # 리미터 지연(alimiter 기본 5ms)이 남으면 영상보다 소리가 늦는다 (T0037 QC 에서 239표본 실측)
     import numpy as np
     pcm = lambda p: np.abs(np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", str(p), "-ac", "1", "-f", "f32le", "-"],
