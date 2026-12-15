@@ -133,4 +133,18 @@ busy = [({"style": "hook", "dur": 60, "events": [{"type": "emoji", "t0": t, "t1"
          {"sfx": [X(1, "a"), X(3, "b"), X(5, "c"), X(7, "d")]})]
 fix_sfx(busy, SH.get); assert [x["n"] for x in busy[0][1]["sfx"]] == ["a", "b", "c"], "10초에 3개까지, 거대 글씨는 남긴다"
 assert abs(onset_from(np.concatenate([np.zeros((4800, 2)), np.ones((4800, 2))])) - 0.105) < 0.001
+# 11) 단어 안의 쉼 (2026-12-16, 7편에서 쉼 앞뒤를 따로 인식시켜 확인한 실제 시각으로 만든 소리). 단어 시작 = 2.0초
+def spoken(tail, onset, end, e=None):
+    """2.0초 앞은 앞말, 단어는 2.0~2.0+end. 소리: 2.0+tail 까지, 쉼, 2.0+onset 부터 다시 → 옮긴 만큼(초)"""
+    on = (tt16 < 2.0 + tail) | (tt16 >= 2.0 + onset)
+    e = e or {"type": "stepbar", "steps": [{"t": 2.0}]}
+    refine_onsets([e], np.where(on, 0.3, 0.003) * np.sin(2 * np.pi * 220 * tt16), 16000, words={"segments": [{"words": [{"w": "x", "t0": 2.0, "t1": 2.0 + end}]}]})
+    return round((e["steps"][0]["t"] if "steps" in e else e["rows"][0]["t"] if "rows" in e else e["t0"]) - 2.0, 2)
+tt16 = np.arange(16000 * 5) / 16000
+for name, tail, onset, end in (("편집까지", .24, .62, 1.06), ("링크에", .27, .63, 1.02), ("월", .20, .49, .60), ("저한테", .26, .52, .62), ("이 영상", .21, .60, .58), ("고퀄리티", .39, .74, 1.22)):
+    assert abs(spoken(tail, onset, end) - onset) <= 0.02, (name, "앞말 꼬리 뒤 실제 말로 옮겨야 한다", spoken(tail, onset, end))
+for name, tail, onset, end in (("신청 / 하시고", .50, .88, 1.20), ("됩니다 / 저는", .18, .36, .18), ("많았습니다", .34, .51, .48), ("있다 / 라고", .38, .58, .60)):
+    assert spoken(tail, onset, end) == 0, (name, "그 단어를 말하고 쉰 것은 그대로")
+assert abs(spoken(.2, .49, .6, {"type": "table", "rows": [{"cells": ["", "월 천만원"], "t": 2.0}]}) - .49) <= .02 and abs(spoken(.2, .49, .6, {"type": "bigtype", "t0": 2.0, "t1": 4}) - .49) <= .02, "표 줄·거대 글씨도"
+assert spoken(.2, .49, .6, {"type": "stepbar", "steps": [{"t": 2.3}]}) == 0.3, "단어 시작이 아닌(손으로 맞춘) 시각은 그대로"
 print("plan_effects ok")

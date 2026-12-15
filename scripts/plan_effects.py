@@ -6,7 +6,7 @@ python scripts/plan_effects.py <hook폴더> <intro폴더> <outro폴더> --fix-sf
   props.json : 편집 build 의 구간 props (subs·cams·clips). subs 는 [{"t0","t1","text"}].
   words.json : vlab words 결과(선택). offset = props 시각 - words 시각 (예: D.mp4 words → 서론 시각이면 -8.933).
   q.txt      : 질문지(한 줄에 질문 하나, 선택). 자막이 비는 구간(진행자 목소리)에 순서대로 질문 카드.
-  --audio    : 구간 소리(선택, --words 필요). 체크·단계 시각을 STT 앞 무음 뒤 실제 말소리 시작으로 옮긴다.
+  --audio    : 구간 소리(선택, --words 필요). 체크·단계·표 줄·거대 글씨 시각을 STT 앞 무음·앞말 꼬리 뒤 실제 말소리 시작으로 옮긴다.
   --hook     : 후킹 구간이면 가장 큰 금액 하나로 거대 글씨, 범퍼 안 넣음.
 출력: events(확신 높은 것만, build 에 그대로 붙여 넣기) + auto(이유·확신도) + review(사람·Claude 가 판단할 후보).
 밀도·음량(T0073): short_gaps(events)·fix_gaps(events) = 카드 사이 1.5초(presets/density.json), crest_db(wav)·sfx_gain(level, crest) = 효과음 크기(presets/sfx_rules.json). 규칙 폴더는 환경 변수 VLAB_PRESETS 로 덮어쓴다.
@@ -474,36 +474,52 @@ def fix_sfx(sections, shape, R=None):
     return notes
 
 
-def refine_onsets(events, audio, sr, offset=0.0, words=None, words_offset=0.0):
-    """STT 단어 시작에는 앞 무음이 붙기도 한다(7편 "편집까지" 104.98 → 실제 105.58, T0065).
-    체크·단계 시각 t 가 STT 단어의 시작이고, 그 단어 구간(t0~t1) 안에서 0.15초 넘는 무음이 시작되면 무음 뒤 첫 말소리로 옮긴다.
-    단어 끝(t1)을 모르면 짧은 단어 뒤 쉼과 구분할 수 없어 옮기지 않는다.
-    audio: 모노 float 배열(시각 = props 시각 + offset). words: vlab words(시각 = props 시각 - words_offset 이 아니라 words 시각 + words_offset = props 시각)."""
+TAIL_RULE = ((0.05, 0.45), (-0.05, 0.3))  # (쉼 뒤 남은 단어 길이 이상, 앞말 꼬리 길이 이하) 초. 7편에서 쉼 앞뒤를 따로 인식시켜 맞춘 값
+
+
+def speech_start(audio, sr, t, end, stop):
+    """STT 단어 [t, end] 의 실제 말 시작(초, audio 시각). STT 는 쉼 앞의 앞말 꼬리·무음을 뒤 단어에 붙인다: "벌었다가 / 월" 224.93 → 225.42.
+    0.15초 넘는 첫 쉼이 단어 안에서 끝나고 쉼 앞 소리가 짧은 꼬리(TAIL_RULE)일 때만 쉼 뒤로 옮긴다.
+    쉼이 단어 끝에서 끝나거나("됩니다 / 저는") 앞소리가 길면("신청 / 하시고") 그 단어를 말하고 쉰 것 → 그대로.
+    shortcut: 0.45초 이하로 짧게 말한 단어가 스스로 쉬면 꼬리와 구분 못 한다, 그런 곳이 나오면 쉼 앞뒤를 따로 인식시켜 정한다."""
     import numpy as np
     hop = int(sr * 0.01)
-    span = {round(w["t0"] + words_offset, 2): w["t1"] + words_offset
-            for seg in (words or {}).get("segments", []) for w in seg["words"] if "t1" in w}
-    for e in events:
-        its = e.get("items") if e["type"] == "checklist" else e.get("steps") if e["type"] == "stepbar" else None
-        for k, it in enumerate(its or []):
-            end = span.get(round(it["t"], 2))
-            if end is None:
-                continue
-            stop = min(end + 0.5, its[k + 1]["t"] if k + 1 < len(its) else end + 0.5)
-            seg = audio[max(int((it["t"] + offset) * sr), 0):max(int((stop + offset) * sr), 0)]
-            if len(seg) < hop * 20:
-                continue
-            db = 20 * np.log10(np.sqrt((seg[:len(seg) // hop * hop].reshape(-1, hop) ** 2).mean(1)) + 1e-9)
-            loud = db >= db.max() - 15  # 창 안 가장 큰 소리보다 15 dB 아래는 무음(배경음 포함)
+    x = audio[max(int(t * sr), 0):max(int(stop * sr), 0)]
+    if len(x) < hop * 20:
+        return t
+    d = 20 * np.log10(np.sqrt((x[:len(x) // hop * hop].reshape(-1, hop) ** 2).mean(1)) + 1e-9)
+    floor = d.max() - 15  # 창 안 가장 큰 소리보다 15 dB 아래는 무음(배경음 포함)
+    quiet = 0
+    for i, on in enumerate(d >= floor):
+        if not on:
+            quiet += 1
+        elif quiet >= 15:
+            tail = i - quiet
+            left = end - t - i * 0.01  # 쉼이 끝난 뒤 남은 단어 길이: 없으면 쉼 뒤는 다음 단어다
+            return t + i * 0.01 if any(left >= a - 1e-6 and tail * 0.01 <= b + 1e-6 for a, b in TAIL_RULE) else t
+        else:
             quiet = 0
-            for i, on in enumerate(loud):
-                if not on:
-                    quiet += 1
-                elif quiet >= 15 and (i - quiet) * 0.01 < end - it["t"]:  # 단어 구간 안에서 시작한 0.15초 무음 뒤 첫 말소리
-                    it["t"] = round(it["t"] + i * 0.01, 2)
-                    break
-                else:
-                    quiet = 0
+    return t
+
+
+def refine_onsets(events, audio, sr, offset=0.0, words=None, words_offset=0.0):
+    """말에 맞춰 켜지는 시각(항목·단계·표 줄·비교 승자·거대 글씨)이 STT 단어 시작이면 실제 말 시작(speech_start)으로 옮긴다.
+    단어 끝(t1)을 모르면 짧은 단어 뒤 쉼과 구분할 수 없어 옮기지 않는다.
+    audio: 모노 float 배열(시각 = props 시각 + offset). words: vlab words(words 시각 + words_offset = props 시각)."""
+    span = [(w["t0"] + words_offset, w["t1"] + words_offset) for seg in (words or {}).get("segments", []) for w in seg["words"] if "t1" in w]
+    for e in events:
+        its = [(i, "t") for k in ("items", "steps", "rows") for i in e.get(k, []) if "t" in i]
+        its += [(e, "tw")] if "tw" in e else []
+        its += [(e, "t0")] if e["type"] == "bigtype" else []
+        for k, (it, key) in enumerate(its):
+            t = it[key]
+            start, end = min(span, key=lambda w: abs(w[0] - t), default=(9e9, 0))
+            if abs(start - t) > 0.05:  # 손으로 맞췄거나 단어 시작이 아닌 시각은 건드리지 않는다
+                continue
+            nxt = its[k + 1][0][its[k + 1][1]] if k + 1 < len(its) else end + 0.5
+            new = speech_start(audio, sr, t + offset, end + offset, min(end + 0.5, nxt if nxt > t else end + 0.5) + offset) - offset
+            if new > t + 0.005:
+                it[key] = round(new, 2)
     return events
 
 
@@ -517,7 +533,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("props", nargs="+", help="구간 props.json 하나. --fix-sfx 는 구간 폴더 여러 개(영상 순서)"); ap.add_argument("--words"); ap.add_argument("--offset", type=float, default=0.0)
     ap.add_argument("--questions"); ap.add_argument("--hook", action="store_true"); ap.add_argument("-o")
-    ap.add_argument("--audio", help="구간 소리(wav·mp4). --words 와 함께 주면 체크·단계 시각을 실제 말소리 시작으로 옮긴다")
+    ap.add_argument("--audio", help="구간 소리(wav·mp4). --words 와 함께 주면 말에 맞춘 효과 시각을 실제 말소리 시작으로 옮긴다")
     ap.add_argument("--audio-offset", type=float, default=0.0, help="소리 시각 = props 시각 + 이 값")
     ap.add_argument("--fix-cuts", action="store_true", help="배치 대신 0.4초 안 되는 샷을 없앤 props 를 낸다 (cams·clips 만 바뀜)")
     ap.add_argument("--fix-sfx", action="store_true", help="구간 폴더들의 audio.json 효과음을 정리해 -o 폴더에 쓴다 (원본은 그대로)")
