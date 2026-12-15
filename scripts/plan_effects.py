@@ -2,6 +2,7 @@
 
 python scripts/plan_effects.py <props.json> [--words words.json --offset -8.933] [--questions q.txt] [--hook] [--audio 소리.wav --audio-offset 0] [-o out.json]
 python scripts/plan_effects.py <props.json> --fix-cuts -o fixed_props.json   (0.4초 안 되는 샷 없애기, 카드 끝 컷은 카드 뒤로 숨김)
+python scripts/plan_effects.py <hook폴더> <intro폴더> <outro폴더> --fix-sfx --sfx-dir <editor/sfx> -o <새 폴더>   (효과음 시각·크기·반복 정리. 폴더 = props.json·audio.json, 영상 순서대로)
   props.json : 편집 build 의 구간 props (subs·cams·clips). subs 는 [{"t0","t1","text"}].
   words.json : vlab words 결과(선택). offset = props 시각 - words 시각 (예: D.mp4 words → 서론 시각이면 -8.933).
   q.txt      : 질문지(한 줄에 질문 하나, 선택). 자막이 비는 구간(진행자 목소리)에 순서대로 질문 카드.
@@ -368,12 +369,15 @@ def fix_gaps(events, R=None):
         events.remove(x)
 
 
+def load_sfx(path):
+    import subprocess, numpy as np
+    return np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", str(path), "-f", "f32le", "-ac", "2", "-ar", "48000", "-"],
+                                        capture_output=True, check=True).stdout, np.float32).reshape(-1, 2)
+
+
 def crest_db(path):
     """효과음 파일의 crest = 스테레오 피크 - 최대 100ms RMS (dB). 파일마다 다르다(step 4.2, panel 11.8)."""
-    import subprocess, numpy as np
-    a = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", str(path), "-f", "f32le", "-ac", "2", "-ar", "48000", "-"],
-                                     capture_output=True, check=True).stdout, np.float32).reshape(-1, 2)
-    return crest_from(a)
+    return crest_from(load_sfx(path))
 
 
 def crest_from(a, sr=48000):
@@ -386,6 +390,88 @@ def sfx_gain(level_db, crest, R=None):
     """효과음 mix 크기 v: 목소리 대비 level_db(예 -10)가 되도록, 가정 9dB 대신 파일의 실제 crest 로 환산 (presets/sfx_rules.json gain).  강조음 목표는 gain.emphasis_level_db(-12~-8)."""
     g = (R or rules("sfx_rules.json"))["gain"]
     return round(10 ** ((level_db + crest - g["assumed_crest_db"] - g["k_db"]) / 20) / g["mix_norm"], 3)
+
+
+def onset_from(a, sr=48000):
+    """들리기 시작하는 시각(초) = 에너지 5% 지점. 서서히 커지는 소리는 파일 시작보다 한참 늦다(panel 0.245, gift 0.644, money 0.003)."""
+    import numpy as np
+    c = np.cumsum(a.mean(1).astype(np.float64) ** 2)
+    return float(np.searchsorted(c, 0.05 * c[-1]) / sr)
+
+
+# 편집기 project/tools/mix.py 의 ALIAS 와 같아야 한다 (옛 이름으로 적혀 있어도 실제로 나가는 파일을 잰다)
+SFX_ALIAS = {"whoosh_big": "chapter", "pop": "name", "rep_add": "money", "pop_a": "item", "pop_b": "item", "pop_c": "item", "tick": "tick",
+             "swish": "strike", "ding": "winner", "hon2_card": "panel", "whoosh": "broll", "sparkle": "gift", "thud": "stamp", "riser": "riser",
+             "hon_tick": "step", "box": "box", "tap": "box", "key": "typing", "click": "click"}
+sfx_file = lambda n: "earshot/" + SFX_ALIAS[n] if n in SFX_ALIAS else n
+SFX_LATE_S = 0.12      # 들리는 시작이 화면보다 이보다 늦으면 당긴다 (OZ 9개 중 6개가 ±120ms 안)
+SFX_SAME_S = 10        # 같은 소리는 이 안에 다시 안 쓴다 (7편 v5: 컷 휙이 17초에 5번 연달아)
+SFX_MAX_10S = 3        # 10초 안 최대 (OZ 최다 3, 7편 첫 효과판은 6)
+
+
+def sfx_anchors(props):
+    """소리가 붙을 수 있는 화면 사건 [(시각, 효과 종류, 같은 카드 표시)]."""
+    out = []
+    for k, e in enumerate(props.get("events", [])):
+        if e["type"] in ("xfade", "flash"):
+            continue
+        ts = [e["t0"]] + inner_times(e) + ([e["foot"]["t"]] if "t" in (e.get("foot") or {}) else [])
+        if e["type"] == "subscribe":
+            ts += [e["t0"] + 0.9, e["t0"] + 2.2]  # Wings.tsx Subscribe: 구독 눌림·종
+        out += [(t, e["type"], k) for t in ts]
+    return out + [(c["t"], "cam", f"cam{c['t']}") for c in props.get("cams", []) if c["t"] > 0.05]
+
+
+def fix_sfx(sections, shape, R=None):
+    """효과음 정리. sections = [(props, audio), ...] 영상 순서. audio["sfx"]([{t,n,v}])만 제자리에서 고치고 바꾼 내용 목록을 돌려준다.
+    shape(파일 이름) → (crest dB, 들리기 시작하는 초). 파일이 없으면 None → 시각·크기는 그대로 둔다.
+    1) 들리는 시작을 화면 사건에 맞춤 2) 강조음 상한보다 크면 줄임 3) 덜 중요한 것부터 뺌: 0.9초 안 겹침, 같은 소리 10초 안 반복, 10초 3개·1분 상한 넘음.
+    질문 카드(질문마다 같은 소리 = 구조 표시)와 같은 카드 안 항목은 같은 소리를 허용한다."""
+    R = R or rules("sfx_rules.json")
+    G, top, notes, cand, off = R["global"], max(R["gain"]["emphasis_level_db"]), [], [], 0.0
+    rank = {t: i for i, t in enumerate(G["priority"])}
+    rank["chapter"] = rank["titlecard"]  # 장 카드 = 제목 카드와 같은 자리(구간 시작)
+    for si, (props, audio) in enumerate(sections):
+        anchors, cap = sfx_anchors(props), G["max_per_min"].get(props.get("style"), G["max_per_min"]["body"])
+        for x in sorted(audio["sfx"], key=lambda x: x["t"]):
+            sh = shape(sfx_file(x["n"]))
+            heard = x["t"] + (sh[1] if sh else 0)
+            dist = lambda a: min(abs(a[0] - x["t"]), abs(a[0] - heard))  # 이미 당겨 둔 소리도 제 사건을 찾게 (두 번 돌려도 같은 결과)
+            d = min(map(dist, anchors), default=9)  # 카드와 컷이 한 프레임 안이면 카드에 붙은 소리
+            at, typ, card = min((a for a in anchors if dist(a) <= min(d + 1 / FPS, 0.25)), key=lambda a: rank.get(a[1], 98 + (a[1] == "cam")),
+                                default=(None, "", f"none{x['t']}"))
+            if sh:
+                crest, onset = sh
+                if typ not in ("", "cam") and x["t"] + onset - at > SFX_LATE_S:
+                    t = round(max(at - onset, -off), 3)  # 음수 = 앞 구간 끝에서 미리 시작 (mix.py 는 구간 시작 + t 로 놓는다)
+                    if t < x["t"]:
+                        notes.append(f"{si}:{x['t']:.2f} {x['n']}: {t} 로 당김 ({typ} 보다 {(x['t'] + onset - at) * 1000:.0f}ms 늦게 들림)")
+                        x["t"] = t
+                v = sfx_gain(top, crest, R)
+                if x["v"] > v:
+                    notes.append(f"{si}:{x['t']:.2f} {x['n']}: 크기 {x['v']} → {v} (목소리 대비 {top}dB 넘음)")
+                    x["v"] = v
+            cand.append((rank.get(typ, 98 + (typ == "cam")), off + x["t"], si, x, typ, (si, card), cap))
+        off += props["durationInFrames"] / props["fps"] if "durationInFrames" in props else props["dur"]
+    kept = []
+    for c in sorted(cand, key=lambda c: c[:2]):
+        _, t, si, x, typ, card, cap = c
+        n = sfx_file(x["n"])
+
+        def crowd(span, ks):  # t 를 포함하는 span 초 창에 든 카드 수의 최대 (같은 카드의 항목 소리는 1회로 셈)
+            pts = [(k[1], k[5]) for k in ks] + [(t, card)]
+            return max(len({b for s, b in pts if a <= s < a + span}) for a, _ in pts if a <= t < a + span)
+        why = (f"다른 소리와 {G['min_gap_s']}초 안" if any(abs(t - k[1]) < G["min_gap_s"] - 1e-6 for k in kept)
+               else f"같은 소리 {SFX_SAME_S}초 안" if typ not in ("question", "canvas") and any(sfx_file(k[3]["n"]) == n and k[5] != card and abs(t - k[1]) < SFX_SAME_S for k in kept)
+               else f"10초에 {SFX_MAX_10S}개 넘음" if crowd(10, kept) > SFX_MAX_10S
+               else f"1분 상한 {cap}개 넘음" if typ != "cam" and crowd(60, [k for k in kept if k[4] != "cam"]) > cap else "")
+        if why:
+            notes.append(f"{si}:{x['t']:.2f} {x['n']}: 뺌 ({typ or '화면 사건 없음'}, {why})")
+        else:
+            kept.append(c)
+    for si, (_, audio) in enumerate(sections):
+        audio["sfx"] = sorted((k[3] for k in kept if k[2] == si), key=lambda x: x["t"])
+    return notes
 
 
 def refine_onsets(events, audio, sr, offset=0.0, words=None, words_offset=0.0):
@@ -429,13 +515,40 @@ def load_audio(path, sr=16000):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("props"); ap.add_argument("--words"); ap.add_argument("--offset", type=float, default=0.0)
+    ap.add_argument("props", nargs="+", help="구간 props.json 하나. --fix-sfx 는 구간 폴더 여러 개(영상 순서)"); ap.add_argument("--words"); ap.add_argument("--offset", type=float, default=0.0)
     ap.add_argument("--questions"); ap.add_argument("--hook", action="store_true"); ap.add_argument("-o")
     ap.add_argument("--audio", help="구간 소리(wav·mp4). --words 와 함께 주면 체크·단계 시각을 실제 말소리 시작으로 옮긴다")
     ap.add_argument("--audio-offset", type=float, default=0.0, help="소리 시각 = props 시각 + 이 값")
     ap.add_argument("--fix-cuts", action="store_true", help="배치 대신 0.4초 안 되는 샷을 없앤 props 를 낸다 (cams·clips 만 바뀜)")
+    ap.add_argument("--fix-sfx", action="store_true", help="구간 폴더들의 audio.json 효과음을 정리해 -o 폴더에 쓴다 (원본은 그대로)")
+    ap.add_argument("--sfx-dir", help="효과음 폴더 (편집기 editor/sfx). --fix-sfx 에 필요")
     a = ap.parse_args()
-    props = json.loads(Path(a.props).read_text(encoding="utf-8"))
+    if a.fix_sfx:
+        if not (a.sfx_dir and a.o):
+            ap.error("--fix-sfx 는 --sfx-dir 와 -o <새 폴더> 가 필요합니다")
+        dirs = [Path(d) for d in a.props]
+        if len({d.name for d in dirs}) < len(dirs) or any((Path(a.o) / d.name).resolve() == d.resolve() for d in dirs):
+            ap.error("구간 폴더 이름이 겹치거나 -o 가 원본 폴더입니다")
+        secs = [tuple(json.loads((d / f).read_text(encoding="utf-8")) for f in ("props.json", "audio.json")) for d in dirs]
+        sys.stderr.reconfigure(encoding="utf-8")
+        memo = {}
+
+        def shape(n):
+            if n not in memo:
+                f = Path(a.sfx_dir) / f"{n}.wav"
+                if f.exists():
+                    pcm = load_sfx(f); memo[n] = (crest_from(pcm), onset_from(pcm))
+                else:
+                    memo[n] = None; print(f"효과음 파일 없음: {f} → 시각·크기는 그대로", file=sys.stderr)
+            return memo[n]
+        print("\n".join(fix_sfx(secs, shape)) or "고칠 곳 없음", file=sys.stderr)
+        for d, (_, audio) in zip(dirs, secs):
+            (Path(a.o) / d.name).mkdir(parents=True, exist_ok=True)
+            (Path(a.o) / d.name / "audio.json").write_text(json.dumps(audio, ensure_ascii=False, indent=1), encoding="utf-8")
+        return
+    if len(a.props) > 1:
+        ap.error("props.json 은 하나만 (구간 여러 개는 --fix-sfx 에서만)")
+    props = json.loads(Path(a.props[0]).read_text(encoding="utf-8"))
     if a.fix_cuts:
         fixed, notes = fix_cuts(props)
         sys.stderr.reconfigure(encoding="utf-8"); print("\n".join(notes) or "고칠 곳 없음", file=sys.stderr)

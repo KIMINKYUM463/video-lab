@@ -110,4 +110,27 @@ for lv in (-8, -10, -12):  # 식 역산: 20log(v*0.75) = level + crest - 9 - k
     for c in (cs, cx, 11.8, 4.2):
         v = sfx_gain(lv, c)
         assert abs(20 * np.log10(v * 0.75) - (lv + c - 9 - 3.0)) < 0.05, (lv, c, v)
+# 10) 효과음 정리 (2026-12-16, 7편 v5 실제 값): 늦게 들리는 패널 당김, 컷 휙 연속 제거, 큰 소리 줄임, 질문 카드는 같은 소리 유지
+from plan_effects import fix_sfx, onset_from
+SH = {"earshot/panel": (11.8, 0.245), "earshot/cut": (12.59, 0.125), "earshot/chapter": (8.41, 0.226), "earshot/money": (9.7, 0.003), "earshot/name": (9.0, 0.147)}
+X = lambda t, n, v=0.22: {"t": t, "n": n, "v": v}
+secs = [({"style": "hook", "dur": 8.917, "events": [{"type": "bigtype", "t0": 2.73, "t1": 6.41}]}, {"clips": [1], "sfx": [X(0.0, "whoosh_big", 0.5), X(2.74, "earshot/money", 0.322)], "bgm": []}),
+        ({"style": "intro", "dur": 229.072, "cams": [{"t": t} for t in (14.66, 18.7, 23.5, 27.94)],
+          "events": [Q(0.0, 4.42), Q(8.02, 10.92), {"type": "namecard", "t0": 60.0, "t1": 63}]},
+         {"clips": [], "sfx": [X(0.0, "earshot/panel"), X(7.94, "earshot/panel"), X(14.58, "earshot/cut"), X(18.62, "earshot/cut"), X(23.42, "earshot/cut"), X(27.86, "earshot/cut"),
+                               X(60.0, "pop"), X(60.0, "earshot/name"), X(100.0, "모르는소리", 0.9)], "bgm": []})]
+notes = fix_sfx(secs, SH.get)
+h, i = secs[0][1]["sfx"], secs[1][1]["sfx"]
+assert [(x["t"], x["n"]) for x in h] == [(0.0, "whoosh_big"), (2.74, "earshot/money")], h
+assert h[0]["v"] == sfx_gain(-8, 8.41) and h[1]["v"] == 0.322, h  # 옛 이름도 실제 나가는 파일(chapter)로 잰다
+assert [(x["t"], x["n"]) for x in i] == [(-0.245, "earshot/panel"), (7.775, "earshot/panel"), (14.58, "earshot/cut"), (27.86, "earshot/cut"), (59.853, "pop"), (100.0, "모르는소리")], i
+assert i[-1]["v"] == 0.9, "파일이 없는 소리는 크기·시각 그대로"
+assert secs[0][1]["clips"] == [1] and set(i[0]) == {"t", "n", "v"}, "audio.json 형식 그대로"
+assert fix_sfx(secs, SH.get) == [], "두 번 돌려도 그대로"
+first = [({"dur": 5, "events": [Q(0.0, 3)]}, {"sfx": [X(0.0, "earshot/panel")]})]
+fix_sfx(first, SH.get); assert first[0][1]["sfx"][0]["t"] == 0, "영상 시작보다 앞으로는 못 간다"
+busy = [({"style": "hook", "dur": 60, "events": [{"type": "emoji", "t0": t, "t1": t + 1} for t in (1, 3, 7)] + [{"type": "bigtype", "t0": 5, "t1": 6}]},
+         {"sfx": [X(1, "a"), X(3, "b"), X(5, "c"), X(7, "d")]})]
+fix_sfx(busy, SH.get); assert [x["n"] for x in busy[0][1]["sfx"]] == ["a", "b", "c"], "10초에 3개까지, 거대 글씨는 남긴다"
+assert abs(onset_from(np.concatenate([np.zeros((4800, 2)), np.ones((4800, 2))])) - 0.105) < 0.001
 print("plan_effects ok")
