@@ -1,0 +1,67 @@
+{
+  "id": "DT-19",
+  "name": "부업의 편한 일상을 침대 콩트로 재현하는 오프닝",
+  "category": "shooting",
+  "status": "분석 완료",
+  "version": "0.1.0",
+  "analyzed_at": "2026-12-16",
+  "agent": "knowledge-keeper(daily 258항목 정리, 후속 확인)",
+  "references": [
+    {
+      "channel": "NzxsQ2s8CYY",
+      "video_url": "https://www.youtube.com/watch?v=NzxsQ2s8CYY",
+      "range": {
+        "t0": null,
+        "t1": null,
+        "f0": null,
+        "f1": null
+      }
+    }
+  ],
+  "observed": "출연자가 이불을 덮고 침대에 누워 과자를 먹으며 드라마를 본다. 넓은 샷과 얼굴 클로즈업이 번갈아 나온다. 화면 밖 질문자가 \"어떻게 하는 거예요?\"라고 묻고, 출연자가 \"제가 이렇게 누워서 드라마 보고\"라고 답한다. 바로 이어서 폰 수익 화면(조회 수 1,468만 회, 240만 원)이 나온다.",
+  "measured": {
+    "evidence": "daily 기록: NzxsQ2s8CYY, 약 0~15초, 화면 확인",
+    "grid_check": "2026-12-16 lab-work/NzxsQ2s8CYY/grid.jpg 약 5초 부근(프레임 0~2) 직접 확인: 침대에 누워 과자 먹는 출연자 콩트 컷 + 노란 자막(0~15초 프레임 0~2)",
+    "source_entry": "research/daily/2026-12-12.md 항목 #236(rollup 원본 번호)"
+  },
+  "estimated": {
+    "values": {},
+    "confidence": "가설(시청 효과 미검증, 조회수와는 상관일 뿐)"
+  },
+  "unknown": [
+    "움직임이 있는 부분은 정지 프레임이라 확인 못 함",
+    "원본 해상도 글자·색 값",
+    "시청 효과"
+  ],
+  "purpose": "AI 부업 인터뷰·강의 영상에 넣을 수 있는 화면 처리 후보. 출연자의 부업이 특정 생활 장면과 이어질 때 쓴다(누워서, 카페에서, 아이 재우고 나서 등). 인터뷰 전에 그 장면을 10초쯤 연기하듯 찍는다. 질문자의 짧은 질문을 끼우고 증빙 화면으로 곧바로 넘긴다.",
+  "apply_when": [
+    "출연자의 부업이 특정 생활 장면과 이어질 때 쓴다(누워서, 카페에서, 아이 재우고 나서 등). 인터뷰 전에 그 장면을 10초쯤 연기하듯 찍는다. 질문자의 짧은 질문을 끼우고 증빙 화면으로 곧바로 넘긴다."
+  ],
+  "avoid_when": [
+    "원 영상 구성을 그대로 복제할 때(채널별 고유 스타일), 효과 의도 없이 남발할 때"
+  ],
+  "genres": {},
+  "tools": [],
+  "license": "",
+  "implementation": {
+    "method": "구현 없음(연구 기록만)",
+    "code": "",
+    "preset": ""
+  },
+  "tests": [],
+  "qc": {
+    "report": "",
+    "result": ""
+  },
+  "comparison": "RC-23(랜드마크 배경)과 다른 연출 오프닝",
+  "failures": [],
+  "stable_version": "",
+  "applied_in": [],
+  "performance": "",
+  "history": [
+    {
+      "at": "2026-12-16",
+      "change": "daily 정리 후속: grid.jpg 직접 확인 후 등록(구현 없음). 근거: NzxsQ2s8CYY, 약 0~15초, 화면 확인"
+    }
+  ]
+}

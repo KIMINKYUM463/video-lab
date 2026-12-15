@@ -1,0 +1,67 @@
+{
+  "id": "DT-30",
+  "name": "원형 돋보기 스포트라이트",
+  "category": "overlay",
+  "status": "분석 완료",
+  "version": "0.1.0",
+  "analyzed_at": "2026-12-16",
+  "agent": "knowledge-keeper(daily 258항목 정리, 후속 확인)",
+  "references": [
+    {
+      "channel": "nEmYQ84JrUc",
+      "video_url": "https://www.youtube.com/watch?v=nEmYQ84JrUc",
+      "range": {
+        "t0": null,
+        "t1": null,
+        "f0": null,
+        "f1": null
+      }
+    }
+  ],
+  "observed": "화면 녹화 위의 버튼이나 문구 한 곳에 흰 테두리 원이 생기고, 원 안쪽만 확대된 돋보기처럼 보인다. 나머지 화면은 그대로 둔다.",
+  "measured": {
+    "evidence": "daily 기록: nEmYQ84JrUc, 약 110초, 화면 확인",
+    "grid_check": "2026-12-16 lab-work/nEmYQ84JrUc/grid.jpg 약 110초 부근(프레임 21~23) 직접 확인: 화면 녹화 위 원형 돋보기가 버튼 쪽을 확대",
+    "source_entry": "research/daily/2026-12-10.md 항목 #82(rollup 원본 번호)"
+  },
+  "estimated": {
+    "values": {},
+    "confidence": "가설(시청 효과 미검증, 조회수와는 상관일 뿐)"
+  },
+  "unknown": [
+    "움직임이 있는 부분은 정지 프레임이라 확인 못 함",
+    "원본 해상도 글자·색 값",
+    "시청 효과"
+  ],
+  "purpose": "AI 부업 인터뷰·강의 영상에 넣을 수 있는 화면 처리 후보. 실습 강의에서 \"여기 왼쪽 위에 있는 버튼 누르세요\"처럼 작은 UI 요소를 가리킬 때 쓴다. 화면 전체를 줌인하지 않고 해당 지점에만 원형 확대를 1~2초 띄우면, 시청자가 위치를 놓치지 않는다.",
+  "apply_when": [
+    "실습 강의에서 \"여기 왼쪽 위에 있는 버튼 누르세요\"처럼 작은 UI 요소를 가리킬 때 쓴다. 화면 전체를 줌인하지 않고 해당 지점에만 원형 확대를 1~2초 띄우면, 시청자가 위치를 놓치지 않는다."
+  ],
+  "avoid_when": [
+    "원 영상 구성을 그대로 복제할 때(채널별 고유 스타일), 효과 의도 없이 남발할 때"
+  ],
+  "genres": {},
+  "tools": [],
+  "license": "",
+  "implementation": {
+    "method": "구현 없음(연구 기록만)",
+    "code": "",
+    "preset": ""
+  },
+  "tests": [],
+  "qc": {
+    "report": "",
+    "result": ""
+  },
+  "comparison": "VJ-10 과 다름",
+  "failures": [],
+  "stable_version": "",
+  "applied_in": [],
+  "performance": "",
+  "history": [
+    {
+      "at": "2026-12-16",
+      "change": "daily 정리 후속: grid.jpg 직접 확인 후 등록(구현 없음). 근거: nEmYQ84JrUc, 약 110초, 화면 확인"
+    }
+  ]
+}

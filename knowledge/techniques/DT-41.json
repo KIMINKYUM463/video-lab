@@ -1,0 +1,67 @@
+{
+  "id": "DT-41",
+  "name": "실물 화이트보드에 쓴 상식을 빨간 펜으로 직접 지우며 반박",
+  "category": "shooting",
+  "status": "분석 완료",
+  "version": "0.1.0",
+  "analyzed_at": "2026-12-16",
+  "agent": "knowledge-keeper(daily 258항목 정리, 후속 확인)",
+  "references": [
+    {
+      "channel": "PvNsUoASEbQ",
+      "video_url": "https://www.youtube.com/watch?v=PvNsUoASEbQ",
+      "range": {
+        "t0": null,
+        "t1": null,
+        "f0": null,
+        "f1": null
+      }
+    }
+  ],
+  "observed": "강사가 화이트보드에 '구독자 1000명 / 500명 / 300명'을 써 두고, 말하면서 빨간 펜으로 하나씩 그어 지웁니다. 그 옆에는 새 내용을 손으로 덧써 나갑니다.",
+  "measured": {
+    "evidence": "daily 기록: PvNsUoASEbQ, 약 0~50초 (화면 확인)",
+    "grid_check": "2026-12-16 lab-work/PvNsUoASEbQ/grid.jpg 약 25초 부근(프레임 4~6) 직접 확인: 화이트보드에 쓴 숫자에 빨간 줄이 그어져 있고 옆에 영상·돈 아이콘 팝업(지우는 동작은 못 봄)",
+    "source_entry": "research/daily/2026-12-10.md 항목 #155(rollup 원본 번호)"
+  },
+  "estimated": {
+    "values": {},
+    "confidence": "가설(시청 효과 미검증, 조회수와는 상관일 뿐)"
+  },
+  "unknown": [
+    "움직임이 있는 부분은 정지 프레임이라 확인 못 함",
+    "원본 해상도 글자·색 값",
+    "시청 효과"
+  ],
+  "purpose": "AI 부업 인터뷰·강의 영상에 넣을 수 있는 화면 처리 후보. 강의 오프닝에서 흔한 오해 3개를 미리 판서해 둡니다. \"이것도 필요 없고\"라고 말할 때마다 강사가 직접 그어 지웁니다. 편집 그래픽 없이 판서 장면만 컷으로 이어 붙입니다.",
+  "apply_when": [
+    "강의 오프닝에서 흔한 오해 3개를 미리 판서해 둡니다. \"이것도 필요 없고\"라고 말할 때마다 강사가 직접 그어 지웁니다. 편집 그래픽 없이 판서 장면만 컷으로 이어 붙입니다."
+  ],
+  "avoid_when": [
+    "원 영상 구성을 그대로 복제할 때(채널별 고유 스타일), 효과 의도 없이 남발할 때"
+  ],
+  "genres": {},
+  "tools": [],
+  "license": "",
+  "implementation": {
+    "method": "구현 없음(연구 기록만)",
+    "code": "",
+    "preset": ""
+  },
+  "tests": [],
+  "qc": {
+    "report": "",
+    "result": ""
+  },
+  "comparison": "VJ-14(빨간 X)와 다름(실물 판서)",
+  "failures": [],
+  "stable_version": "",
+  "applied_in": [],
+  "performance": "",
+  "history": [
+    {
+      "at": "2026-12-16",
+      "change": "daily 정리 후속: grid.jpg 직접 확인 후 등록(구현 없음). 근거: PvNsUoASEbQ, 약 0~50초 (화면 확인)"
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "id": "DT-71",
+  "name": "손바닥으로 렌즈를 덮으며 장소 넘기기",
+  "category": "overlay",
+  "status": "분석 완료",
+  "version": "0.1.0",
+  "analyzed_at": "2026-12-16",
+  "agent": "knowledge-keeper(daily 258항목 정리, 후속 확인)",
+  "references": [
+    {
+      "channel": "Ilv3jZkm2Gw",
+      "video_url": "https://www.youtube.com/watch?v=Ilv3jZkm2Gw",
+      "range": {
+        "t0": null,
+        "t1": null,
+        "f0": null,
+        "f1": null
+      }
+    }
+  ],
+  "observed": "출연자가 손바닥으로 카메라를 덮는 순간, 그 손 위로 다음 장소(캠퍼스 바깥)가 겹쳐 보이며 장면이 바뀝니다.",
+  "measured": {
+    "evidence": "daily 기록: Ilv3jZkm2Gw, 약 110초 (화면 확인)",
+    "grid_check": "2026-12-16 lab-work/Ilv3jZkm2Gw/grid.jpg 약 110초 부근(프레임 21~23) 직접 확인: 손이 렌즈를 가리는 프레임 다음에 다른 장소 컷",
+    "source_entry": "research/daily/2026-12-10.md 항목 #148(rollup 원본 번호)"
+  },
+  "estimated": {
+    "values": {},
+    "confidence": "가설(시청 효과 미검증, 조회수와는 상관일 뿐)"
+  },
+  "unknown": [
+    "움직임이 있는 부분은 정지 프레임이라 확인 못 함",
+    "원본 해상도 글자·색 값",
+    "시청 효과"
+  ],
+  "purpose": "AI 부업 인터뷰·강의 영상에 넣을 수 있는 화면 처리 후보. 집에서 작업실로, 실내에서 야외로 인터뷰 장소를 옮길 때 씁니다. 앞 장소의 마지막 컷 끝에서 출연자가 렌즈로 손을 뻗게 합니다. 다음 장소의 첫 컷은 손이 렌즈에서 떨어지며 시작하게 찍어 두고 두 컷을 짧게 겹칩니다.",
+  "apply_when": [
+    "집에서 작업실로, 실내에서 야외로 인터뷰 장소를 옮길 때 씁니다. 앞 장소의 마지막 컷 끝에서 출연자가 렌즈로 손을 뻗게 합니다. 다음 장소의 첫 컷은 손이 렌즈에서 떨어지며 시작하게 찍어 두고 두 컷을 짧게 겹칩니다."
+  ],
+  "avoid_when": [
+    "원 영상 구성을 그대로 복제할 때(채널별 고유 스타일), 효과 의도 없이 남발할 때"
+  ],
+  "genres": {},
+  "tools": [],
+  "license": "",
+  "implementation": {
+    "method": "구현 없음(연구 기록만)",
+    "code": "",
+    "preset": ""
+  },
+  "tests": [],
+  "qc": {
+    "report": "",
+    "result": ""
+  },
+  "comparison": "VN-03 과 다름",
+  "failures": [],
+  "stable_version": "",
+  "applied_in": [],
+  "performance": "",
+  "history": [
+    {
+      "at": "2026-12-16",
+      "change": "daily 정리 후속: grid.jpg 직접 확인 후 등록(구현 없음). 근거: Ilv3jZkm2Gw, 약 110초 (화면 확인)"
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "id": "DT-27",
+  "name": "화면 속 광고를 출력해 손에 들고 짚기",
+  "category": "shooting",
+  "status": "분석 완료",
+  "version": "0.1.0",
+  "analyzed_at": "2026-12-16",
+  "agent": "knowledge-keeper(daily 258항목 정리, 후속 확인)",
+  "references": [
+    {
+      "channel": "mkNsxeoR3jQ",
+      "video_url": "https://www.youtube.com/watch?v=mkNsxeoR3jQ",
+      "range": {
+        "t0": null,
+        "t1": null,
+        "f0": null,
+        "f1": null
+      }
+    }
+  ],
+  "observed": "진행자가 부업 광고 썸네일을 종이로 출력해 카메라 쪽으로 들고, 문구를 짚어 가며 읽습니다. 하단 자막에는 그 문구('AI 부업으로 인생 역전한다')를 따옴표로 띄웁니다.",
+  "measured": {
+    "evidence": "daily 기록: mkNsxeoR3jQ, 약 75~95초, 화면 확인",
+    "grid_check": "2026-12-16 lab-work/mkNsxeoR3jQ/grid.jpg 약 85초 부근(프레임 16~18) 직접 확인: 출연자가 '월 1억 버는 40대 주부' 광고 출력물을 손에 들고 보여 줌",
+    "source_entry": "research/daily/2026-12-10.md 항목 #104(rollup 원본 번호)"
+  },
+  "estimated": {
+    "values": {},
+    "confidence": "가설(시청 효과 미검증, 조회수와는 상관일 뿐)"
+  },
+  "unknown": [
+    "움직임이 있는 부분은 정지 프레임이라 확인 못 함",
+    "원본 해상도 글자·색 값",
+    "시청 효과"
+  ],
+  "purpose": "AI 부업 인터뷰·강의 영상에 넣을 수 있는 화면 처리 후보. \"이런 광고 보셨죠?\"처럼 업계 과장 광고나 흔한 오해를 다룰 때 씁니다. 화면을 녹화해 보여주는 대신 출력물을 들고 설명하면, 출연자가 프레임에서 빠지지 않고 자료를 직접 다룹니다.",
+  "apply_when": [
+    "\"이런 광고 보셨죠?\"처럼 업계 과장 광고나 흔한 오해를 다룰 때 씁니다. 화면을 녹화해 보여주는 대신 출력물을 들고 설명하면, 출연자가 프레임에서 빠지지 않고 자료를 직접 다룹니다."
+  ],
+  "avoid_when": [
+    "원 영상 구성을 그대로 복제할 때(채널별 고유 스타일), 효과 의도 없이 남발할 때"
+  ],
+  "genres": {},
+  "tools": [],
+  "license": "",
+  "implementation": {
+    "method": "구현 없음(연구 기록만)",
+    "code": "",
+    "preset": ""
+  },
+  "tests": [],
+  "qc": {
+    "report": "",
+    "result": ""
+  },
+  "comparison": "없음",
+  "failures": [],
+  "stable_version": "",
+  "applied_in": [],
+  "performance": "",
+  "history": [
+    {
+      "at": "2026-12-16",
+      "change": "daily 정리 후속: grid.jpg 직접 확인 후 등록(구현 없음). 근거: mkNsxeoR3jQ, 약 75~95초, 화면 확인"
+    }
+  ]
+}

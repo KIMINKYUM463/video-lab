@@ -1,0 +1,67 @@
+{
+  "id": "DT-66",
+  "name": "결과물 캐릭터 누끼를 출연자 옆에 세우기",
+  "category": "overlay",
+  "status": "분석 완료",
+  "version": "0.1.0",
+  "analyzed_at": "2026-12-16",
+  "agent": "knowledge-keeper(daily 258항목 정리, 후속 확인)",
+  "references": [
+    {
+      "channel": "ZIn53VIic14",
+      "video_url": "https://www.youtube.com/watch?v=ZIn53VIic14",
+      "range": {
+        "t0": null,
+        "t1": null,
+        "f0": null,
+        "f1": null
+      }
+    }
+  ],
+  "observed": "진행자 바스트 샷 왼쪽에 이번에 만들 AI 결과물을 세워 둡니다. 유니폼을 입은 강아지 캐릭터를 배경을 지운 상태로 진행자 옆에 함께 서 있는 듯 배치합니다.",
+  "measured": {
+    "evidence": "daily 기록: ZIn53VIic14, 약 15~25초 (화면 확인)",
+    "grid_check": "2026-12-16 lab-work/ZIn53VIic14/grid.jpg 약 20초 부근(프레임 3~5) 직접 확인: 출연자 왼쪽에 강아지 캐릭터 누끼, 오른쪽 위에 'Gemini' 말풍선 로고",
+    "source_entry": "research/daily/2026-12-10.md 항목 #90(rollup 원본 번호)"
+  },
+  "estimated": {
+    "values": {},
+    "confidence": "가설(시청 효과 미검증, 조회수와는 상관일 뿐)"
+  },
+  "unknown": [
+    "움직임이 있는 부분은 정지 프레임이라 확인 못 함",
+    "원본 해상도 글자·색 값",
+    "시청 효과"
+  ],
+  "purpose": "AI 부업 인터뷰·강의 영상에 넣을 수 있는 화면 처리 후보. 강의 오프닝에서 \"오늘 이걸 만듭니다\"라고 말할 때, 완성된 AI 이미지나 캐릭터의 배경을 지워 출연자 옆 가슴 높이에 세웁니다.",
+  "apply_when": [
+    "강의 오프닝에서 \"오늘 이걸 만듭니다\"라고 말할 때, 완성된 AI 이미지나 캐릭터의 배경을 지워 출연자 옆 가슴 높이에 세웁니다."
+  ],
+  "avoid_when": [
+    "원 영상 구성을 그대로 복제할 때(채널별 고유 스타일), 효과 의도 없이 남발할 때"
+  ],
+  "genres": {},
+  "tools": [],
+  "license": "",
+  "implementation": {
+    "method": "구현 없음(연구 기록만)",
+    "code": "",
+    "preset": ""
+  },
+  "tests": [],
+  "qc": {
+    "report": "",
+    "result": ""
+  },
+  "comparison": "RC-09·RC-25 와 다름(결과물 캐릭터 세우기)",
+  "failures": [],
+  "stable_version": "",
+  "applied_in": [],
+  "performance": "",
+  "history": [
+    {
+      "at": "2026-12-16",
+      "change": "daily 정리 후속: grid.jpg 직접 확인 후 등록(구현 없음). 근거: ZIn53VIic14, 약 15~25초 (화면 확인)"
+    }
+  ]
+}

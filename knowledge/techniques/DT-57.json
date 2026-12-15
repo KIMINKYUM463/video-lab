@@ -1,0 +1,67 @@
+{
+  "id": "DT-57",
+  "name": "출연자 옆 '하루 일과' 시간표 카드 누적",
+  "category": "infographic",
+  "status": "분석 완료",
+  "version": "0.1.0",
+  "analyzed_at": "2026-12-16",
+  "agent": "knowledge-keeper(daily 258항목 정리, 후속 확인)",
+  "references": [
+    {
+      "channel": "W4IvuWUXRto",
+      "video_url": "https://www.youtube.com/watch?v=W4IvuWUXRto",
+      "range": {
+        "t0": null,
+        "t1": null,
+        "f0": null,
+        "f1": null
+      }
+    }
+  ],
+  "observed": "출연자 옆 빈 공간에 흰 카드가 놓입니다. W4IvuWUXRto는 \"메킷님의 하루 일과\" 제목 띠가 있는 카드이고, yLTuGRhex_Q는 모눈 노트 느낌의 카드입니다. 출연자가 말하는 순서대로 \"7시 기상 → 7~10시 아들과의 시간 → 10시 업무 → 11시 점심식사 + 산책 → 2시 업무\"가 한 줄씩 아래로 쌓이고, 방금 추가된 줄만 굵게 표시됩니다.",
+  "measured": {
+    "evidence": "daily 기록: W4IvuWUXRto 약 75~100초, yLTuGRhex_Q 약 75~110초 (화면 확인)",
+    "grid_check": "2026-12-16 lab-work/W4IvuWUXRto/grid.jpg 약 85초 부근(프레임 16~18) 직접 확인: 출연자 옆 흰 카드에 '매킷님의 하루 일과 7시 기상 …' 목록, 위쪽에 작은 제목 띠",
+    "source_entry": "research/daily/2026-12-10.md 항목 #76(rollup 원본 번호)"
+  },
+  "estimated": {
+    "values": {},
+    "confidence": "가설(시청 효과 미검증, 조회수와는 상관일 뿐)"
+  },
+  "unknown": [
+    "움직임이 있는 부분은 정지 프레임이라 확인 못 함",
+    "원본 해상도 글자·색 값",
+    "시청 효과"
+  ],
+  "purpose": "AI 부업 인터뷰·강의 영상에 넣을 수 있는 화면 처리 후보. 출연자가 \"보통 하루를 어떻게 보내세요?\"에 답하는 구간에 씁니다. 시각과 할 일을 한 줄씩, 말하는 박자에 맞춰 추가합니다. 부업에 쓰는 시간 줄은 색을 바꿔 두면 \"하루 몇 분 일한다\"는 말이 시간표로 보입니다.",
+  "apply_when": [
+    "출연자가 \"보통 하루를 어떻게 보내세요?\"에 답하는 구간에 씁니다. 시각과 할 일을 한 줄씩, 말하는 박자에 맞춰 추가합니다. 부업에 쓰는 시간 줄은 색을 바꿔 두면 \"하루 몇 분 일한다\"는 말이 시간표로 보입니다."
+  ],
+  "avoid_when": [
+    "원 영상 구성을 그대로 복제할 때(채널별 고유 스타일), 효과 의도 없이 남발할 때"
+  ],
+  "genres": {},
+  "tools": [],
+  "license": "",
+  "implementation": {
+    "method": "구현 없음(연구 기록만)",
+    "code": "",
+    "preset": ""
+  },
+  "tests": [],
+  "qc": {
+    "report": "",
+    "result": ""
+  },
+  "comparison": "VJ-05(카드 쌓기)와 다름(시간표)",
+  "failures": [],
+  "stable_version": "",
+  "applied_in": [],
+  "performance": "",
+  "history": [
+    {
+      "at": "2026-12-16",
+      "change": "daily 정리 후속: grid.jpg 직접 확인 후 등록(구현 없음). 근거: W4IvuWUXRto 약 75~100초, yLTuGRhex_Q 약 75~110초 (화면 확인)"
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "id": "DT-65",
+  "name": "검은 화면에 빛나는 글자로 띄우는 전환 멘트 카드",
+  "category": "overlay",
+  "status": "분석 완료",
+  "version": "0.1.0",
+  "analyzed_at": "2026-12-16",
+  "agent": "knowledge-keeper(daily 258항목 정리, 후속 확인)",
+  "references": [
+    {
+      "channel": "AJkTAu3VQpY",
+      "video_url": "https://www.youtube.com/watch?v=AJkTAu3VQpY",
+      "range": {
+        "t0": null,
+        "t1": null,
+        "f0": null,
+        "f1": null
+      }
+    }
+  ],
+  "observed": "화면이 완전히 검게 바뀌고 가운데에 \"여기서 재미있는 자료가 하나 있습니다\"가 하늘색으로 빛나며 뜹니다. 115초쯤에는 \"여기서 사람들이 놓치고 있는 이야기\"가 빨간색으로 빛납니다. 글자색으로 다음 내용의 성격을 구분합니다. 하늘색은 흥미로운 자료, 빨간색은 놓치기 쉬운 경고입니다. 하단 자막은 없고 이 문장 하나만 보입니다.",
+  "measured": {
+    "evidence": "daily 기록: AJkTAu3VQpY, 약 85초·115초, 화면 확인",
+    "grid_check": "2026-12-16 lab-work/AJkTAu3VQpY/grid.jpg 약 85초 부근(프레임 16~18) 직접 확인: 검은 바탕에 푸른 빛 번지는 '여기서 재미있는 자료가 하나 있습니다' 전환 멘트 카드",
+    "source_entry": "research/daily/2026-12-10.md 항목 #168(rollup 원본 번호)"
+  },
+  "estimated": {
+    "values": {},
+    "confidence": "가설(시청 효과 미검증, 조회수와는 상관일 뿐)"
+  },
+  "unknown": [
+    "움직임이 있는 부분은 정지 프레임이라 확인 못 함",
+    "원본 해상도 글자·색 값",
+    "시청 효과"
+  ],
+  "purpose": "AI 부업 인터뷰·강의 영상에 넣을 수 있는 화면 처리 후보. 강의에서 증빙 자료나 반전 포인트로 넘어가기 직전, 진행자의 연결 멘트를 이 카드로 바꿉니다. 1~2초만 보여 줍니다. 색은 두 가지로만 정해 두고 계속 같은 의미로 씁니다. 예: 하늘색 = 자료, 빨간색 = 주의. 진행자가 이미 한 연결 멘트를 그대로 글자로 옮기면 ",
+  "apply_when": [
+    "강의에서 증빙 자료나 반전 포인트로 넘어가기 직전, 진행자의 연결 멘트를 이 카드로 바꿉니다. 1~2초만 보여 줍니다. 색은 두 가지로만 정해 두고 계속 같은 의미로 씁니다. 예: 하늘색 = 자료, 빨간색 = 주의. 진행자가 이미 한 연결 멘트를 그대로 글자로 옮기면 따로 촬영할 필요가 없습니다."
+  ],
+  "avoid_when": [
+    "원 영상 구성을 그대로 복제할 때(채널별 고유 스타일), 효과 의도 없이 남발할 때"
+  ],
+  "genres": {},
+  "tools": [],
+  "license": "",
+  "implementation": {
+    "method": "구현 없음(연구 기록만)",
+    "code": "",
+    "preset": ""
+  },
+  "tests": [],
+  "qc": {
+    "report": "",
+    "result": ""
+  },
+  "comparison": "RC-06(검은 카드)와 같은 계열, 전환 용도",
+  "failures": [],
+  "stable_version": "",
+  "applied_in": [],
+  "performance": "",
+  "history": [
+    {
+      "at": "2026-12-16",
+      "change": "daily 정리 후속: grid.jpg 직접 확인 후 등록(구현 없음). 근거: AJkTAu3VQpY, 약 85초·115초, 화면 확인"
+    }
+  ]
+}

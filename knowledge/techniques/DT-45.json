@@ -1,0 +1,67 @@
+{
+  "id": "DT-45",
+  "name": "늦은 밤 알림 목업으로 'AI에게 맡기고 자는' 상황 재현",
+  "category": "motion-graphics",
+  "status": "분석 완료",
+  "version": "0.1.0",
+  "analyzed_at": "2026-12-16",
+  "agent": "knowledge-keeper(daily 258항목 정리, 후속 확인)",
+  "references": [
+    {
+      "channel": "57IVfvXqUVs",
+      "video_url": "https://www.youtube.com/watch?v=57IVfvXqUVs",
+      "range": {
+        "t0": null,
+        "t1": null,
+        "f0": null,
+        "f1": null
+      }
+    }
+  ],
+  "observed": "밝은 배경에 폰 알림 같은 어두운 카드가 뜬다. 카드에는 \"오후 11:40\", 달 아이콘, 따옴표로 묶은 지시문 \"오늘 찍은 원본으로 편집해 줘\", \"작업 중\" 상태가 차례로 보인다.",
+  "measured": {
+    "evidence": "daily 기록: 57IVfvXqUVs, 약 25~30초, 화면 확인 (로딩 점이 움직이는 모습은 Gemini 설명만)",
+    "grid_check": "2026-12-16 lab-work/57IVfvXqUVs/grid.jpg 약 27초 부근(프레임 4~6) 직접 확인: '자기 전에 한 번 시키면' 문구와 오후 11:40 알림 목업 카드(로딩 움직임은 못 봄)",
+    "source_entry": "research/daily/2026-12-10.md 항목 #86(rollup 원본 번호)"
+  },
+  "estimated": {
+    "values": {},
+    "confidence": "가설(시청 효과 미검증, 조회수와는 상관일 뿐)"
+  },
+  "unknown": [
+    "움직임이 있는 부분은 정지 프레임이라 확인 못 함",
+    "원본 해상도 글자·색 값",
+    "시청 효과"
+  ],
+  "purpose": "AI 부업 인터뷰·강의 영상에 넣을 수 있는 화면 처리 후보. 출연자가 \"자기 전에 AI한테 시켜두면 아침에 끝나 있다\"고 말할 때 쓴다. 시각, 출연자가 실제로 쓴 지시문, 작업 중 표시를 카드 하나로 보여준 뒤, 다음 컷에서 완성된 결과물을 붙인다.",
+  "apply_when": [
+    "출연자가 \"자기 전에 AI한테 시켜두면 아침에 끝나 있다\"고 말할 때 쓴다. 시각, 출연자가 실제로 쓴 지시문, 작업 중 표시를 카드 하나로 보여준 뒤, 다음 컷에서 완성된 결과물을 붙인다."
+  ],
+  "avoid_when": [
+    "원 영상 구성을 그대로 복제할 때(채널별 고유 스타일), 효과 의도 없이 남발할 때"
+  ],
+  "genres": {},
+  "tools": [],
+  "license": "",
+  "implementation": {
+    "method": "구현 없음(연구 기록만)",
+    "code": "",
+    "preset": ""
+  },
+  "tests": [],
+  "qc": {
+    "report": "",
+    "result": ""
+  },
+  "comparison": "없음",
+  "failures": [],
+  "stable_version": "",
+  "applied_in": [],
+  "performance": "",
+  "history": [
+    {
+      "at": "2026-12-16",
+      "change": "daily 정리 후속: grid.jpg 직접 확인 후 등록(구현 없음). 근거: 57IVfvXqUVs, 약 25~30초, 화면 확인 (로딩 점이 움직이는 모습은 Gemini 설명만)"
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "id": "DT-32",
+  "name": "전문 용어 뜻풀이 한 줄 (대사 자막 위)",
+  "category": "subtitle",
+  "status": "분석 완료",
+  "version": "0.1.0",
+  "analyzed_at": "2026-12-16",
+  "agent": "knowledge-keeper(daily 258항목 정리, 후속 확인)",
+  "references": [
+    {
+      "channel": "RFs5ApZpF-8",
+      "video_url": "https://www.youtube.com/watch?v=RFs5ApZpF-8",
+      "range": {
+        "t0": null,
+        "t1": null,
+        "f0": null,
+        "f1": null
+      }
+    }
+  ],
+  "observed": "출연자 대사에 전문 용어 '비강'이 나오자, 흰색 대사 자막 바로 위에 작은 노란 글씨로 \"비강 : 콧구멍에서 …\" 하는 뜻풀이 한 줄이 붙습니다. 대사 자막은 그대로 두고 뜻풀이만 작게 덧붙이는 방식입니다.",
+  "measured": {
+    "evidence": "daily 기록: RFs5ApZpF-8, 약 10초, 화면 확인",
+    "grid_check": "2026-12-16 lab-work/RFs5ApZpF-8/grid.jpg 약 10초 부근(프레임 1~3) 직접 확인: 대사 자막 바로 위에 작은 글씨로 용어 뜻풀이 한 줄('(녹음중)' 괄호 자막도 함께 보임)",
+    "source_entry": "research/daily/2026-12-11.md 항목 #193(rollup 원본 번호)"
+  },
+  "estimated": {
+    "values": {},
+    "confidence": "가설(시청 효과 미검증, 조회수와는 상관일 뿐)"
+  },
+  "unknown": [
+    "움직임이 있는 부분은 정지 프레임이라 확인 못 함",
+    "원본 해상도 글자·색 값",
+    "시청 효과"
+  ],
+  "purpose": "AI 부업 인터뷰·강의 영상에 넣을 수 있는 화면 처리 후보. 출연자가 'API', '프롬프트 체이닝', 'RPM' 같은 용어를 설명 없이 말할 때 씁니다. 그 대사가 나오는 동안 자막 위에 `용어 : 한 줄 정의`를 작은 노란 글씨로 띄웁니다. 대사는 끊지 않고 초보 시청자도 따라올 수 있게 하는 것이 목적입니다.",
+  "apply_when": [
+    "출연자가 'API', '프롬프트 체이닝', 'RPM' 같은 용어를 설명 없이 말할 때 씁니다. 그 대사가 나오는 동안 자막 위에 `용어 : 한 줄 정의`를 작은 노란 글씨로 띄웁니다. 대사는 끊지 않고 초보 시청자도 따라올 수 있게 하는 것이 목적입니다."
+  ],
+  "avoid_when": [
+    "원 영상 구성을 그대로 복제할 때(채널별 고유 스타일), 효과 의도 없이 남발할 때"
+  ],
+  "genres": {},
+  "tools": [],
+  "license": "",
+  "implementation": {
+    "method": "구현 없음(연구 기록만)",
+    "code": "",
+    "preset": ""
+  },
+  "tests": [],
+  "qc": {
+    "report": "",
+    "result": ""
+  },
+  "comparison": "RC-17(번역·해설 자막)과 같은 계열",
+  "failures": [],
+  "stable_version": "",
+  "applied_in": [],
+  "performance": "",
+  "history": [
+    {
+      "at": "2026-12-16",
+      "change": "daily 정리 후속: grid.jpg 직접 확인 후 등록(구현 없음). 근거: RFs5ApZpF-8, 약 10초, 화면 확인"
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "id": "DT-53",
+  "name": "이번 영상 썸네일 카드로 열고, 훅 끝에 다시 띄우기",
+  "category": "overlay",
+  "status": "분석 완료",
+  "version": "0.1.0",
+  "analyzed_at": "2026-12-16",
+  "agent": "knowledge-keeper(daily 258항목 정리, 후속 확인)",
+  "references": [
+    {
+      "channel": "X9vLY2jGJN4",
+      "video_url": "https://www.youtube.com/watch?v=X9vLY2jGJN4",
+      "range": {
+        "t0": null,
+        "t1": null,
+        "f0": null,
+        "f1": null
+      }
+    }
+  ],
+  "observed": "영상 시작 화면이 썸네일 디자인과 똑같습니다. 노란 테두리 카드 안에 작업하는 사람 사진, 좌상단 '챗GPT' 라벨, 큰 글씨 '돈버는방법 싹~다 변경?!'이 들어 있고, 오른쪽에 원형 얼굴 캠이 붙어 있습니다. 문제 제기가 끝난 약 40초에 같은 카드가 다시 나오고 본론으로 넘어갑니다.",
+  "measured": {
+    "evidence": "daily 기록: X9vLY2jGJN4, 약 0~5초와 약 40초 (화면 확인)",
+    "grid_check": "2026-12-16 lab-work/X9vLY2jGJN4/grid.jpg 약 3초 부근(프레임 0~2) 직접 확인: 노란 테두리 썸네일 카드('챗GPT 돈버는방법 싹~다 변경?!')와 원형 얼굴 PIP로 시작",
+    "source_entry": "research/daily/2026-12-11.md 항목 #208(rollup 원본 번호)"
+  },
+  "estimated": {
+    "values": {},
+    "confidence": "가설(시청 효과 미검증, 조회수와는 상관일 뿐)"
+  },
+  "unknown": [
+    "움직임이 있는 부분은 정지 프레임이라 확인 못 함",
+    "원본 해상도 글자·색 값",
+    "시청 효과"
+  ],
+  "purpose": "AI 부업 인터뷰·강의 영상에 넣을 수 있는 화면 처리 후보. 썸네일 이미지를 첫 1~5초 화면으로 씁니다. 훅이 끝나고 본론에 들어가기 직전에 한 번 더 띄워서 클릭한 이유를 다시 짚어 줍니다. 썸네일 파일을 그대로 쓰면 되니 추가 작업이 거의 없습니다.",
+  "apply_when": [
+    "썸네일 이미지를 첫 1~5초 화면으로 씁니다. 훅이 끝나고 본론에 들어가기 직전에 한 번 더 띄워서 클릭한 이유를 다시 짚어 줍니다. 썸네일 파일을 그대로 쓰면 되니 추가 작업이 거의 없습니다."
+  ],
+  "avoid_when": [
+    "원 영상 구성을 그대로 복제할 때(채널별 고유 스타일), 효과 의도 없이 남발할 때"
+  ],
+  "genres": {},
+  "tools": [],
+  "license": "",
+  "implementation": {
+    "method": "구현 없음(연구 기록만)",
+    "code": "",
+    "preset": ""
+  },
+  "tests": [],
+  "qc": {
+    "report": "",
+    "result": ""
+  },
+  "comparison": "VN-06(제목 카드)와 다름(썸네일 카드)",
+  "failures": [],
+  "stable_version": "",
+  "applied_in": [],
+  "performance": "",
+  "history": [
+    {
+      "at": "2026-12-16",
+      "change": "daily 정리 후속: grid.jpg 직접 확인 후 등록(구현 없음). 근거: X9vLY2jGJN4, 약 0~5초와 약 40초 (화면 확인)"
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "id": "DT-68",
+  "name": "모션 블러 휩 전환으로 장소 넘기기",
+  "category": "overlay",
+  "status": "분석 완료",
+  "version": "0.1.0",
+  "analyzed_at": "2026-12-16",
+  "agent": "knowledge-keeper(daily 258항목 정리, 후속 확인)",
+  "references": [
+    {
+      "channel": "bAGY4TFuu8I",
+      "video_url": "https://www.youtube.com/watch?v=bAGY4TFuu8I",
+      "range": {
+        "t0": null,
+        "t1": null,
+        "f0": null,
+        "f1": null
+      }
+    }
+  ],
+  "observed": "작업실 장면에서 다음 장소(거실 본편)로 넘어갈 때 화면 전체가 옆으로 휙 쓸리는 강한 모션 블러 프레임이 끼어 있습니다.",
+  "measured": {
+    "evidence": "daily 기록: bAGY4TFuu8I, 약 85초 (화면 확인)",
+    "grid_check": "2026-12-16 lab-work/bAGY4TFuu8I/grid.jpg 약 85초 부근(프레임 16~18) 직접 확인: 인물 컷에서 모션 블러 프레임을 지나 다른 인터뷰 컷으로 이어짐",
+    "source_entry": "research/daily/2026-12-10.md 항목 #64(rollup 원본 번호)"
+  },
+  "estimated": {
+    "values": {},
+    "confidence": "가설(시청 효과 미검증, 조회수와는 상관일 뿐)"
+  },
+  "unknown": [
+    "움직임이 있는 부분은 정지 프레임이라 확인 못 함",
+    "원본 해상도 글자·색 값",
+    "시청 효과"
+  ],
+  "purpose": "AI 부업 인터뷰·강의 영상에 넣을 수 있는 화면 처리 후보. 미리보기를 마치고 본편 장소로 넘어갈 때, 또는 인터뷰 장소를 옮길 때 0.2~0.3초 휩 팬 블러 전환을 한 번만 씁니다.",
+  "apply_when": [
+    "미리보기를 마치고 본편 장소로 넘어갈 때, 또는 인터뷰 장소를 옮길 때 0.2~0.3초 휩 팬 블러 전환을 한 번만 씁니다."
+  ],
+  "avoid_when": [
+    "원 영상 구성을 그대로 복제할 때(채널별 고유 스타일), 효과 의도 없이 남발할 때"
+  ],
+  "genres": {},
+  "tools": [],
+  "license": "",
+  "implementation": {
+    "method": "구현 없음(연구 기록만)",
+    "code": "",
+    "preset": ""
+  },
+  "tests": [],
+  "qc": {
+    "report": "",
+    "result": ""
+  },
+  "comparison": "VN-03(0.2초 디졸브 전환)과 다름(휩 전환)",
+  "failures": [],
+  "stable_version": "",
+  "applied_in": [],
+  "performance": "",
+  "history": [
+    {
+      "at": "2026-12-16",
+      "change": "daily 정리 후속: grid.jpg 직접 확인 후 등록(구현 없음). 근거: bAGY4TFuu8I, 약 85초 (화면 확인)"
+    }
+  ]
+}

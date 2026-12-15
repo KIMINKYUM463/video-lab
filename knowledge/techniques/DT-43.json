@@ -1,0 +1,67 @@
+{
+  "id": "DT-43",
+  "name": "판서한 번호 항목을 하단 노란 띠 자막으로 따라 띄우기",
+  "category": "subtitle",
+  "status": "분석 완료",
+  "version": "0.1.0",
+  "analyzed_at": "2026-12-16",
+  "agent": "knowledge-keeper(daily 258항목 정리, 후속 확인)",
+  "references": [
+    {
+      "channel": "vJesrzLAqLY",
+      "video_url": "https://www.youtube.com/watch?v=vJesrzLAqLY",
+      "range": {
+        "t0": null,
+        "t1": null,
+        "f0": null,
+        "f1": null
+      }
+    }
+  ],
+  "observed": "출연자가 화이트보드에 쓴 \"1 저품질… 2 폭력성… 3 주관\" 중 지금 설명하는 항목을 하단 자막 자리에 \"2. 폭력성, 선정성, 아동용 콘텐츠\"처럼 노란 형광 배경 띠에 검은 글씨로 띄웁니다. 판서 글씨가 작고 삐뚤어도 지금 몇 번 항목인지 하단에서 바로 읽힙니다.",
+  "measured": {
+    "evidence": "daily 기록: vJesrzLAqLY, 약 20초·35초 (화면 확인)",
+    "grid_check": "2026-12-16 lab-work/vJesrzLAqLY/grid.jpg 약 28초 부근(프레임 5~7) 직접 확인: 화이트보드 번호 항목을 따라 하단에 노란 띠 자막 '3. 여러분의 주관대로 만든 컨텐츠'",
+    "source_entry": "research/daily/2026-12-12.md 항목 #221(rollup 원본 번호)"
+  },
+  "estimated": {
+    "values": {},
+    "confidence": "가설(시청 효과 미검증, 조회수와는 상관일 뿐)"
+  },
+  "unknown": [
+    "움직임이 있는 부분은 정지 프레임이라 확인 못 함",
+    "원본 해상도 글자·색 값",
+    "시청 효과"
+  ],
+  "purpose": "AI 부업 인터뷰·강의 영상에 넣을 수 있는 화면 처리 후보. 판서 강의에서 번호 항목으로 넘어갈 때마다 그 항목 이름만 노란 띠 자막으로 1~2초 띄우고, 그다음은 일반 대사 자막으로 돌아갑니다. 띠 디자인은 하나로 통일해 번호만 바꿉니다.",
+  "apply_when": [
+    "판서 강의에서 번호 항목으로 넘어갈 때마다 그 항목 이름만 노란 띠 자막으로 1~2초 띄우고, 그다음은 일반 대사 자막으로 돌아갑니다. 띠 디자인은 하나로 통일해 번호만 바꿉니다."
+  ],
+  "avoid_when": [
+    "원 영상 구성을 그대로 복제할 때(채널별 고유 스타일), 효과 의도 없이 남발할 때"
+  ],
+  "genres": {},
+  "tools": [],
+  "license": "",
+  "implementation": {
+    "method": "구현 없음(연구 기록만)",
+    "code": "",
+    "preset": ""
+  },
+  "tests": [],
+  "qc": {
+    "report": "",
+    "result": ""
+  },
+  "comparison": "없음",
+  "failures": [],
+  "stable_version": "",
+  "applied_in": [],
+  "performance": "",
+  "history": [
+    {
+      "at": "2026-12-16",
+      "change": "daily 정리 후속: grid.jpg 직접 확인 후 등록(구현 없음). 근거: vJesrzLAqLY, 약 20초·35초 (화면 확인)"
+    }
+  ]
+}

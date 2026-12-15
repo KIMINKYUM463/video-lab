@@ -1,0 +1,67 @@
+{
+  "id": "DT-20",
+  "name": "내 지난 영상 클립을 채널 로고 프레임에 넣어 재생",
+  "category": "layout",
+  "status": "분석 완료",
+  "version": "0.1.0",
+  "analyzed_at": "2026-12-16",
+  "agent": "knowledge-keeper(daily 258항목 정리, 후속 확인)",
+  "references": [
+    {
+      "channel": "QVNfzkpB6gE",
+      "video_url": "https://www.youtube.com/watch?v=QVNfzkpB6gE",
+      "range": {
+        "t0": null,
+        "t1": null,
+        "f0": null,
+        "f1": null
+      }
+    }
+  ],
+  "observed": "종이 질감 배경 가운데에 진행자의 예전 영상이 작은 창으로 재생됩니다. 왼쪽 위에는 채널 로고, 오른쪽 위에는 출처 라벨이 붙고, 영상 위에는 초록 강조 자막(\"정지되고 있다는 소식이\")이 나옵니다.",
+  "measured": {
+    "evidence": "daily 기록: QVNfzkpB6gE, 약 10초, 화면 확인",
+    "grid_check": "2026-12-16 lab-work/QVNfzkpB6gE/grid.jpg 약 10초 부근(프레임 1~3) 직접 확인: 출연자 컷 중간에 채널 로고 프레임에 담긴 지난 영상 클립이 상단에 뜸('정지되고 있다는 소식이' 초록 자막)",
+    "source_entry": "research/daily/2026-12-10.md 항목 #139(rollup 원본 번호)"
+  },
+  "estimated": {
+    "values": {},
+    "confidence": "가설(시청 효과 미검증, 조회수와는 상관일 뿐)"
+  },
+  "unknown": [
+    "움직임이 있는 부분은 정지 프레임이라 확인 못 함",
+    "원본 해상도 글자·색 값",
+    "시청 효과"
+  ],
+  "purpose": "AI 부업 인터뷰·강의 영상에 넣을 수 있는 화면 처리 후보. \"지난 강의에서 말씀드렸듯이\" 같은 대목에서 씁니다. 썸네일 대신 그 영상의 해당 장면을 3~4초 잘라 프레임 안에서 재생해, 예전에 실제로 한 말을 보여 줍니다.",
+  "apply_when": [
+    "\"지난 강의에서 말씀드렸듯이\" 같은 대목에서 씁니다. 썸네일 대신 그 영상의 해당 장면을 3~4초 잘라 프레임 안에서 재생해, 예전에 실제로 한 말을 보여 줍니다."
+  ],
+  "avoid_when": [
+    "원 영상 구성을 그대로 복제할 때(채널별 고유 스타일), 효과 의도 없이 남발할 때"
+  ],
+  "genres": {},
+  "tools": [],
+  "license": "",
+  "implementation": {
+    "method": "구현 없음(연구 기록만)",
+    "code": "",
+    "preset": ""
+  },
+  "tests": [],
+  "qc": {
+    "report": "",
+    "result": ""
+  },
+  "comparison": "RC-14(지난 편 상단 PIP)와 같은 계열, 로고 프레임 변형",
+  "failures": [],
+  "stable_version": "",
+  "applied_in": [],
+  "performance": "",
+  "history": [
+    {
+      "at": "2026-12-16",
+      "change": "daily 정리 후속: grid.jpg 직접 확인 후 등록(구현 없음). 근거: QVNfzkpB6gE, 약 10초, 화면 확인"
+    }
+  ]
+}

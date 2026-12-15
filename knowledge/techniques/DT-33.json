@@ -1,0 +1,67 @@
+{
+  "id": "DT-33",
+  "name": "비유 자막 위에 정식 용어를 작게 얹는 라벨",
+  "category": "subtitle",
+  "status": "분석 완료",
+  "version": "0.1.0",
+  "analyzed_at": "2026-12-16",
+  "agent": "knowledge-keeper(daily 258항목 정리, 후속 확인)",
+  "references": [
+    {
+      "channel": "pzsVI0XOF6k",
+      "video_url": "https://www.youtube.com/watch?v=pzsVI0XOF6k",
+      "range": {
+        "t0": null,
+        "t1": null,
+        "f0": null,
+        "f1": null
+      }
+    }
+  ],
+  "observed": "큰 노란 자막 \"구글의 지갑인 거죠\" 바로 위에 정식 이름 \"애드센스\"가 작은 흰 글씨로 붙어 있습니다. 비유와 실제 용어를 한 번에 볼 수 있습니다.",
+  "measured": {
+    "evidence": "daily 기록: pzsVI0XOF6k, 약 75초, 화면 확인",
+    "grid_check": "2026-12-16 lab-work/pzsVI0XOF6k/grid.jpg 약 75초 부근(프레임 14~16) 직접 확인: 큰 노란 비유 자막 위에 작은 '애드센스란' 용어 라벨",
+    "source_entry": "research/daily/2026-12-10.md 항목 #132(rollup 원본 번호)"
+  },
+  "estimated": {
+    "values": {},
+    "confidence": "가설(시청 효과 미검증, 조회수와는 상관일 뿐)"
+  },
+  "unknown": [
+    "움직임이 있는 부분은 정지 프레임이라 확인 못 함",
+    "원본 해상도 글자·색 값",
+    "시청 효과"
+  ],
+  "purpose": "AI 부업 인터뷰·강의 영상에 넣을 수 있는 화면 처리 후보. 출연자가 \"AI 비서\", \"자동 공장\"처럼 비유로 말할 때 씁니다. 비유 자막은 그대로 두고, 그 위에 실제 도구 이름(예: Claude Code, n8n)을 글자 크기 40% 정도로 작게 붙입니다.",
+  "apply_when": [
+    "출연자가 \"AI 비서\", \"자동 공장\"처럼 비유로 말할 때 씁니다. 비유 자막은 그대로 두고, 그 위에 실제 도구 이름(예: Claude Code, n8n)을 글자 크기 40% 정도로 작게 붙입니다."
+  ],
+  "avoid_when": [
+    "원 영상 구성을 그대로 복제할 때(채널별 고유 스타일), 효과 의도 없이 남발할 때"
+  ],
+  "genres": {},
+  "tools": [],
+  "license": "",
+  "implementation": {
+    "method": "구현 없음(연구 기록만)",
+    "code": "",
+    "preset": ""
+  },
+  "tests": [],
+  "qc": {
+    "report": "",
+    "result": ""
+  },
+  "comparison": "RC-17 과 같은 계열",
+  "failures": [],
+  "stable_version": "",
+  "applied_in": [],
+  "performance": "",
+  "history": [
+    {
+      "at": "2026-12-16",
+      "change": "daily 정리 후속: grid.jpg 직접 확인 후 등록(구현 없음). 근거: pzsVI0XOF6k, 약 75초, 화면 확인"
+    }
+  ]
+}

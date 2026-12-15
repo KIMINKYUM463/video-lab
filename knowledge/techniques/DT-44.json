@@ -1,0 +1,67 @@
+{
+  "id": "DT-44",
+  "name": "그림판에 마우스로 그리며 선택지 정리",
+  "category": "shooting",
+  "status": "분석 완료",
+  "version": "0.1.0",
+  "analyzed_at": "2026-12-16",
+  "agent": "knowledge-keeper(daily 258항목 정리, 후속 확인)",
+  "references": [
+    {
+      "channel": "Czmkes4yAOA",
+      "video_url": "https://www.youtube.com/watch?v=Czmkes4yAOA",
+      "range": {
+        "t0": null,
+        "t1": null,
+        "f0": null,
+        "f1": null
+      }
+    }
+  ],
+  "observed": "윈도우 그림판에 \"정보\", \"게임\"을 손으로 쓰고 동그라미를 친 뒤 선으로 잇습니다. 고민하던 과정을 날것 그대로 보여줍니다.",
+  "measured": {
+    "evidence": "daily 기록: Czmkes4yAOA, 약 30~35초 (화면 확인)",
+    "grid_check": "2026-12-16 lab-work/Czmkes4yAOA/grid.jpg 약 32초 부근(프레임 5~7) 직접 확인: 그림판에 '정보','게임' 두 말풍선을 그리고 선으로 연결(그리는 동작은 프레임 간 차이로 확인)",
+    "source_entry": "research/daily/2026-12-10.md 항목 #96(rollup 원본 번호)"
+  },
+  "estimated": {
+    "values": {},
+    "confidence": "가설(시청 효과 미검증, 조회수와는 상관일 뿐)"
+  },
+  "unknown": [
+    "움직임이 있는 부분은 정지 프레임이라 확인 못 함",
+    "원본 해상도 글자·색 값",
+    "시청 효과"
+  ],
+  "purpose": "AI 부업 인터뷰·강의 영상에 넣을 수 있는 화면 처리 후보. 강의에서 \"어떤 주제·플랫폼을 고를까\" 같은 판단 과정을 설명할 때 씁니다. 그림판이나 화이트보드 앱에 직접 마우스로 쓰는 장면을 녹화해 넣습니다.",
+  "apply_when": [
+    "강의에서 \"어떤 주제·플랫폼을 고를까\" 같은 판단 과정을 설명할 때 씁니다. 그림판이나 화이트보드 앱에 직접 마우스로 쓰는 장면을 녹화해 넣습니다."
+  ],
+  "avoid_when": [
+    "원 영상 구성을 그대로 복제할 때(채널별 고유 스타일), 효과 의도 없이 남발할 때"
+  ],
+  "genres": {},
+  "tools": [],
+  "license": "",
+  "implementation": {
+    "method": "구현 없음(연구 기록만)",
+    "code": "",
+    "preset": ""
+  },
+  "tests": [],
+  "qc": {
+    "report": "",
+    "result": ""
+  },
+  "comparison": "VJ-22(메모장 실시간 목록)와 같은 '직접 작성' 계열",
+  "failures": [],
+  "stable_version": "",
+  "applied_in": [],
+  "performance": "",
+  "history": [
+    {
+      "at": "2026-12-16",
+      "change": "daily 정리 후속: grid.jpg 직접 확인 후 등록(구현 없음). 근거: Czmkes4yAOA, 약 30~35초 (화면 확인)"
+    }
+  ]
+}

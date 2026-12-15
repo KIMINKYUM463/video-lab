@@ -1,0 +1,67 @@
+{
+  "id": "DT-54",
+  "name": "인물 위에 주제 아이콘·불꽃을 겹치는 이중 노출 오프닝",
+  "category": "motion-graphics",
+  "status": "분석 완료",
+  "version": "0.1.0",
+  "analyzed_at": "2026-12-16",
+  "agent": "knowledge-keeper(daily 258항목 정리, 후속 확인)",
+  "references": [
+    {
+      "channel": "9CiLGAzfjOM",
+      "video_url": "https://www.youtube.com/watch?v=9CiLGAzfjOM",
+      "range": {
+        "t0": null,
+        "t1": null,
+        "f0": null,
+        "f1": null
+      }
+    }
+  ],
+  "observed": "인터뷰이 옆모습 위에 분홍색 'AI' 아이콘, 영상 아이콘, 불꽃 입자가 반투명하게 겹친다. 그다음 AI 시네마틱 B-roll로 넘어간다.",
+  "measured": {
+    "evidence": "daily 기록: 9CiLGAzfjOM, 약 5초, 화면 확인",
+    "grid_check": "2026-12-16 lab-work/9CiLGAzfjOM/grid.jpg 약 5초 부근(프레임 0~2) 직접 확인: 인물 위에 AI·카메라 아이콘과 불꽃이 겹친 이중 노출 프레임",
+    "source_entry": "research/daily/2026-12-12.md 항목 #241(rollup 원본 번호)"
+  },
+  "estimated": {
+    "values": {},
+    "confidence": "가설(시청 효과 미검증, 조회수와는 상관일 뿐)"
+  },
+  "unknown": [
+    "움직임이 있는 부분은 정지 프레임이라 확인 못 함",
+    "원본 해상도 글자·색 값",
+    "시청 효과"
+  ],
+  "purpose": "AI 부업 인터뷰·강의 영상에 넣을 수 있는 화면 처리 후보. 출연자를 처음 소개하기 직전 1~2초 동안 쓴다. 출연자 클로즈업에 그 사람의 부업 키워드 아이콘을 반투명하게 겹치고 바로 본 장면으로 넘긴다.",
+  "apply_when": [
+    "출연자를 처음 소개하기 직전 1~2초 동안 쓴다. 출연자 클로즈업에 그 사람의 부업 키워드 아이콘을 반투명하게 겹치고 바로 본 장면으로 넘긴다."
+  ],
+  "avoid_when": [
+    "원 영상 구성을 그대로 복제할 때(채널별 고유 스타일), 효과 의도 없이 남발할 때"
+  ],
+  "genres": {},
+  "tools": [],
+  "license": "",
+  "implementation": {
+    "method": "구현 없음(연구 기록만)",
+    "code": "",
+    "preset": ""
+  },
+  "tests": [],
+  "qc": {
+    "report": "",
+    "result": ""
+  },
+  "comparison": "없음",
+  "failures": [],
+  "stable_version": "",
+  "applied_in": [],
+  "performance": "",
+  "history": [
+    {
+      "at": "2026-12-16",
+      "change": "daily 정리 후속: grid.jpg 직접 확인 후 등록(구현 없음). 근거: 9CiLGAzfjOM, 약 5초, 화면 확인"
+    }
+  ]
+}

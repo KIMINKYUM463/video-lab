@@ -1,0 +1,67 @@
+{
+  "id": "DT-15",
+  "name": "수익 항목을 출연자 좌우에 쌓은 뒤 합계 공개",
+  "category": "infographic",
+  "status": "분석 완료",
+  "version": "0.1.0",
+  "analyzed_at": "2026-12-16",
+  "agent": "knowledge-keeper(daily 258항목 정리, 후속 확인)",
+  "references": [
+    {
+      "channel": "-SeZdscYF0s",
+      "video_url": "https://www.youtube.com/watch?v=-SeZdscYF0s",
+      "range": {
+        "t0": null,
+        "t1": null,
+        "f0": null,
+        "f1": null
+      }
+    }
+  ],
+  "observed": "출연자 머리 양옆 빈 공간에 \"조회수 수익 28만원\", \"AI툴 광고 13만원\", \"제휴 마케팅 4만원\" 같은 항목이 말에 맞춰 한 줄씩 늘어납니다. 마지막에는 항목이 사라지고 빨간 밑줄이 그어진 큰 \"111만원\" 합계 하나만 남습니다.",
+  "measured": {
+    "evidence": "daily 기록: -SeZdscYF0s, 약 15~25초 (화면 확인)",
+    "grid_check": "2026-12-16 lab-work/-SeZdscYF0s/grid.jpg 약 20초 부근(프레임 3~5) 직접 확인: 출연자 좌우에 '조회수 수익 28만원','AI영상 광고 60만원' 등 항목이 쌓이고 오른쪽 아래 '111만원' 합계가 빨간 줄과 함께 보임",
+    "source_entry": "research/daily/2026-12-09.md 항목 #31(rollup 원본 번호)"
+  },
+  "estimated": {
+    "values": {},
+    "confidence": "가설(시청 효과 미검증, 조회수와는 상관일 뿐)"
+  },
+  "unknown": [
+    "움직임이 있는 부분은 정지 프레임이라 확인 못 함",
+    "원본 해상도 글자·색 값",
+    "시청 효과"
+  ],
+  "purpose": "AI 부업 인터뷰·강의 영상에 넣을 수 있는 화면 처리 후보. 인터뷰 출연자가 여러 수입원을 말할 때 씁니다. 금액을 하나씩 화자 옆에 쌓고, 합계를 말하는 순간 항목들을 지운 뒤 총액만 크게 남깁니다.",
+  "apply_when": [
+    "인터뷰 출연자가 여러 수입원을 말할 때 씁니다. 금액을 하나씩 화자 옆에 쌓고, 합계를 말하는 순간 항목들을 지운 뒤 총액만 크게 남깁니다."
+  ],
+  "avoid_when": [
+    "원 영상 구성을 그대로 복제할 때(채널별 고유 스타일), 효과 의도 없이 남발할 때"
+  ],
+  "genres": {},
+  "tools": [],
+  "license": "",
+  "implementation": {
+    "method": "구현 없음(연구 기록만)",
+    "code": "",
+    "preset": ""
+  },
+  "tests": [],
+  "qc": {
+    "report": "",
+    "result": ""
+  },
+  "comparison": "VJ-20·WE-table 과 다름(좌우 항목 쌓기+합계)",
+  "failures": [],
+  "stable_version": "",
+  "applied_in": [],
+  "performance": "",
+  "history": [
+    {
+      "at": "2026-12-16",
+      "change": "daily 정리 후속: grid.jpg 직접 확인 후 등록(구현 없음). 근거: -SeZdscYF0s, 약 15~25초 (화면 확인)"
+    }
+  ]
+}

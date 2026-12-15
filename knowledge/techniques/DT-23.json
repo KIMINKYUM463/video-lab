@@ -1,0 +1,67 @@
+{
+  "id": "DT-23",
+  "name": "필름 스트립 틀로 레퍼런스 화면을 가로로 흘리기",
+  "category": "layout",
+  "status": "분석 완료",
+  "version": "0.1.0",
+  "analyzed_at": "2026-12-16",
+  "agent": "knowledge-keeper(daily 258항목 정리, 후속 확인)",
+  "references": [
+    {
+      "channel": "DZ1BDHw0_sU",
+      "video_url": "https://www.youtube.com/watch?v=DZ1BDHw0_sU",
+      "range": {
+        "t0": null,
+        "t1": null,
+        "f0": null,
+        "f1": null
+      }
+    }
+  ],
+  "observed": "위아래에 노란색 \"POLAROID FILM CAMERA\" 인덱스 글자가 있는 필름 스트립 틀 안에 유튜브 채널 화면(코코멜론)과 달러 지폐 이미지가 여러 칸으로 나뉘어 들어가 있습니다. 칸들은 옆으로 흘러갑니다.",
+  "measured": {
+    "evidence": "daily 기록: DZ1BDHw0_sU, 약 10초·110초 (화면 확인)",
+    "grid_check": "2026-12-16 lab-work/DZ1BDHw0_sU/grid.jpg 약 10초 부근(프레임 1~3) 직접 확인: 검정 바탕 필름·폴라로이드 틀 안에 유튜브 화면(가로로 흐르는 움직임은 못 봄)",
+    "source_entry": "research/daily/2026-12-12.md 항목 #220(rollup 원본 번호)"
+  },
+  "estimated": {
+    "values": {},
+    "confidence": "가설(시청 효과 미검증, 조회수와는 상관일 뿐)"
+  },
+  "unknown": [
+    "움직임이 있는 부분은 정지 프레임이라 확인 못 함",
+    "원본 해상도 글자·색 값",
+    "시청 효과"
+  ],
+  "purpose": "AI 부업 인터뷰·강의 영상에 넣을 수 있는 화면 처리 후보. \"이런 채널들이 잘 된다\"며 성공 사례 여러 개를 짧게 훑을 때 씁니다. 채널 홈 캡처 3~4장을 필름 스트립 템플릿에 넣고 2~3초 동안 좌우로 천천히 이동시킵니다.",
+  "apply_when": [
+    "\"이런 채널들이 잘 된다\"며 성공 사례 여러 개를 짧게 훑을 때 씁니다. 채널 홈 캡처 3~4장을 필름 스트립 템플릿에 넣고 2~3초 동안 좌우로 천천히 이동시킵니다."
+  ],
+  "avoid_when": [
+    "원 영상 구성을 그대로 복제할 때(채널별 고유 스타일), 효과 의도 없이 남발할 때"
+  ],
+  "genres": {},
+  "tools": [],
+  "license": "",
+  "implementation": {
+    "method": "구현 없음(연구 기록만)",
+    "code": "",
+    "preset": ""
+  },
+  "tests": [],
+  "qc": {
+    "report": "",
+    "result": ""
+  },
+  "comparison": "RC-14 와 같은 계열, 필름 틀",
+  "failures": [],
+  "stable_version": "",
+  "applied_in": [],
+  "performance": "",
+  "history": [
+    {
+      "at": "2026-12-16",
+      "change": "daily 정리 후속: grid.jpg 직접 확인 후 등록(구현 없음). 근거: DZ1BDHw0_sU, 약 10초·110초 (화면 확인)"
+    }
+  ]
+}

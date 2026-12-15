@@ -1,0 +1,67 @@
+{
+  "id": "DT-40",
+  "name": "화이트보드 판서를 누적하며 강의 + 판서 옆 디지털 아이콘",
+  "category": "layout",
+  "status": "분석 완료",
+  "version": "0.1.0",
+  "analyzed_at": "2026-12-16",
+  "agent": "knowledge-keeper(daily 258항목 정리, 후속 확인)",
+  "references": [
+    {
+      "channel": "BfLj4z6-IPs",
+      "video_url": "https://www.youtube.com/watch?v=BfLj4z6-IPs",
+      "range": {
+        "t0": null,
+        "t1": null,
+        "f0": null,
+        "f1": null
+      }
+    }
+  ],
+  "observed": "강사가 화면 오른쪽에 서서 화이트보드에 주제를 쓰고, 말이 진행될수록 ↑↓ 표시, 파동선, 우상향 곡선을 같은 보드에 계속 덧그립니다. 그 사이 보드 빈 곳에 디지털 그래픽이 잠깐씩 떴다 사라집니다. 초록 꺾은선, 해와 구름, 노트북 차트, 돈다발, 엄지척, 가위 아이콘 같은 것들입니다. 핵심 문장은 큰 노란색이나 큰 흰색 자막으로 바뀝니다.",
+  "measured": {
+    "evidence": "daily 기록: BfLj4z6-IPs, 약 0~120초, 화면 확인 / tvVPEhuvtJs, 약 0~55초, 화면 확인",
+    "grid_check": "2026-12-16 lab-work/BfLj4z6-IPs/grid.jpg 약 60초 부근(프레임 11~13) 직접 확인: 출연자 옆 화이트보드 판서 위에 디지털 아이콘이 겹쳐 뜸",
+    "source_entry": "research/daily/2026-12-11.md 항목 #197(rollup 원본 번호)"
+  },
+  "estimated": {
+    "values": {},
+    "confidence": "가설(시청 효과 미검증, 조회수와는 상관일 뿐)"
+  },
+  "unknown": [
+    "움직임이 있는 부분은 정지 프레임이라 확인 못 함",
+    "원본 해상도 글자·색 값",
+    "시청 효과"
+  ],
+  "purpose": "AI 부업 인터뷰·강의 영상에 넣을 수 있는 화면 처리 후보. 강의 영상 도입부에서 '왜 실패하나 → 해결책'을 설명할 때 씁니다. 슬라이드 대신 보드 하나에 구조를 직접 그려 끝까지 남겨 둡니다. 판서가 비유로 넘어가는 순간에는 같은 의미의 아이콘을 판서 옆 빈 곳에 1~2초 띄웁니다.",
+  "apply_when": [
+    "강의 영상 도입부에서 '왜 실패하나 → 해결책'을 설명할 때 씁니다. 슬라이드 대신 보드 하나에 구조를 직접 그려 끝까지 남겨 둡니다. 판서가 비유로 넘어가는 순간에는 같은 의미의 아이콘을 판서 옆 빈 곳에 1~2초 띄웁니다."
+  ],
+  "avoid_when": [
+    "원 영상 구성을 그대로 복제할 때(채널별 고유 스타일), 효과 의도 없이 남발할 때"
+  ],
+  "genres": {},
+  "tools": [],
+  "license": "",
+  "implementation": {
+    "method": "구현 없음(연구 기록만)",
+    "code": "",
+    "preset": ""
+  },
+  "tests": [],
+  "qc": {
+    "report": "",
+    "result": ""
+  },
+  "comparison": "없음(실물 판서+디지털 아이콘)",
+  "failures": [],
+  "stable_version": "",
+  "applied_in": [],
+  "performance": "",
+  "history": [
+    {
+      "at": "2026-12-16",
+      "change": "daily 정리 후속: grid.jpg 직접 확인 후 등록(구현 없음). 근거: BfLj4z6-IPs, 약 0~120초, 화면 확인 / tvVPEhuvtJs, 약 0~55초, 화면 확인"
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "id": "DT-58",
+  "name": "티어표에 항목 스티커 붙이고 카드로 확대",
+  "category": "infographic",
+  "status": "분석 완료",
+  "version": "0.1.0",
+  "analyzed_at": "2026-12-16",
+  "agent": "knowledge-keeper(daily 258항목 정리, 후속 확인)",
+  "references": [
+    {
+      "channel": "n-PsDYaTwvs",
+      "video_url": "https://www.youtube.com/watch?v=n-PsDYaTwvs",
+      "range": {
+        "t0": null,
+        "t1": null,
+        "f0": null,
+        "f1": null
+      }
+    }
+  ],
+  "observed": "영상 내내 같은 손그림 티어표(1티어 왕관 ~ 5티어 물결)를 다시 띄웁니다. 항목을 다룰 때마다 그 칸에 스티커가 붙고, 표가 회색으로 어두워지면서 가운데에 둥근 카드가 확대됩니다. 카드에는 항목 그림, 항목 이름, 'n티어'가 들어갑니다. 스티커를 손으로 붙이는 동작은 Gemini 설명만 있고 화면에서는 확인하지 못했습니다.",
+  "measured": {
+    "evidence": "daily 기록: n-PsDYaTwvs, 약 25초(빈 1~5티어 표), 55초(앱테크 → 5티어), 90초(당근 부업 → 5티어), 110초(PPT·제안서 제작 → 4티어) (화면 확인)",
+    "grid_check": "2026-12-16 lab-work/n-PsDYaTwvs/grid.jpg 약 55초 부근(프레임 10~12) 직접 확인: 티어표(3~5티어) 위에 '앱테크·게임으로 돈 벌기 5티어' 카드가 확대되어 뜸",
+    "source_entry": "research/daily/2026-12-10.md 항목 #97(rollup 원본 번호)"
+  },
+  "estimated": {
+    "values": {},
+    "confidence": "가설(시청 효과 미검증, 조회수와는 상관일 뿐)"
+  },
+  "unknown": [
+    "움직임이 있는 부분은 정지 프레임이라 확인 못 함",
+    "원본 해상도 글자·색 값",
+    "시청 효과"
+  ],
+  "purpose": "AI 부업 인터뷰·강의 영상에 넣을 수 있는 화면 처리 후보. 강의 첫머리에 'AI 부업 n가지' 빈 표를 먼저 보여 줍니다. 항목 하나의 설명을 시작할 때마다 표로 돌아와 칸을 채우고 카드를 확대합니다. 인터뷰에서 출연자가 해 본 부업들을 평가하는 대목에도 같은 표를 쓸 수 있습니다.",
+  "apply_when": [
+    "강의 첫머리에 'AI 부업 n가지' 빈 표를 먼저 보여 줍니다. 항목 하나의 설명을 시작할 때마다 표로 돌아와 칸을 채우고 카드를 확대합니다. 인터뷰에서 출연자가 해 본 부업들을 평가하는 대목에도 같은 표를 쓸 수 있습니다."
+  ],
+  "avoid_when": [
+    "원 영상 구성을 그대로 복제할 때(채널별 고유 스타일), 효과 의도 없이 남발할 때"
+  ],
+  "genres": {},
+  "tools": [],
+  "license": "",
+  "implementation": {
+    "method": "구현 없음(연구 기록만)",
+    "code": "",
+    "preset": ""
+  },
+  "tests": [],
+  "qc": {
+    "report": "",
+    "result": ""
+  },
+  "comparison": "없음",
+  "failures": [],
+  "stable_version": "",
+  "applied_in": [],
+  "performance": "",
+  "history": [
+    {
+      "at": "2026-12-16",
+      "change": "daily 정리 후속: grid.jpg 직접 확인 후 등록(구현 없음). 근거: n-PsDYaTwvs, 약 25초(빈 1~5티어 표), 55초(앱테크 → 5티어), 90초(당근 부업 → 5티어), 110초(PPT·제안서 제작 → 4티어) (화면 확인)"
+    }
+  ]
+}

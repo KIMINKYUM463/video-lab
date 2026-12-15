@@ -1,0 +1,67 @@
+{
+  "id": "DT-60",
+  "name": "흑백 라인아트 일러스트 해설 컷",
+  "category": "overlay",
+  "status": "분석 완료",
+  "version": "0.1.0",
+  "analyzed_at": "2026-12-16",
+  "agent": "knowledge-keeper(daily 258항목 정리, 후속 확인)",
+  "references": [
+    {
+      "channel": "qEVZ7AgB7zI",
+      "video_url": "https://www.youtube.com/watch?v=qEVZ7AgB7zI",
+      "range": {
+        "t0": null,
+        "t1": null,
+        "f0": null,
+        "f1": null
+      }
+    }
+  ],
+  "observed": "흰 배경에 흑백 선화를 하나씩 바꿔 가며 보여줍니다. 넥타이를 맨 인물, 통장과 알림, 택배 더미, 체크리스트 같은 그림입니다. 자막은 화면 위쪽에 짧게 들어가고, 숫자나 핵심 문구는 가운데에 크게 놓입니다.",
+  "measured": {
+    "evidence": "daily 기록: qEVZ7AgB7zI, 약 0~120초 내내 (화면 확인)",
+    "grid_check": "2026-12-16 lab-work/qEVZ7AgB7zI/grid.jpg 약 60초 부근(프레임 11~13) 직접 확인: 흰 바탕 흑백 라인아트 일러스트 장면('바로 이 부분입니다')",
+    "source_entry": "research/daily/2026-12-10.md 항목 #91(rollup 원본 번호)"
+  },
+  "estimated": {
+    "values": {},
+    "confidence": "가설(시청 효과 미검증, 조회수와는 상관일 뿐)"
+  },
+  "unknown": [
+    "움직임이 있는 부분은 정지 프레임이라 확인 못 함",
+    "원본 해상도 글자·색 값",
+    "시청 효과"
+  ],
+  "purpose": "AI 부업 인터뷰·강의 영상에 넣을 수 있는 화면 처리 후보. 촬영본이 없는 개념 설명 구간에 씁니다. 수익 구조나 고객의 고충 같은 내용을 같은 화풍의 흑백 선화 몇 장으로 만들어 대사에 맞춰 컷으로 넘깁니다.",
+  "apply_when": [
+    "촬영본이 없는 개념 설명 구간에 씁니다. 수익 구조나 고객의 고충 같은 내용을 같은 화풍의 흑백 선화 몇 장으로 만들어 대사에 맞춰 컷으로 넘깁니다."
+  ],
+  "avoid_when": [
+    "원 영상 구성을 그대로 복제할 때(채널별 고유 스타일), 효과 의도 없이 남발할 때"
+  ],
+  "genres": {},
+  "tools": [],
+  "license": "",
+  "implementation": {
+    "method": "구현 없음(연구 기록만)",
+    "code": "",
+    "preset": ""
+  },
+  "tests": [],
+  "qc": {
+    "report": "",
+    "result": ""
+  },
+  "comparison": "없음",
+  "failures": [],
+  "stable_version": "",
+  "applied_in": [],
+  "performance": "",
+  "history": [
+    {
+      "at": "2026-12-16",
+      "change": "daily 정리 후속: grid.jpg 직접 확인 후 등록(구현 없음). 근거: qEVZ7AgB7zI, 약 0~120초 내내 (화면 확인)"
+    }
+  ]
+}

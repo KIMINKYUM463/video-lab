@@ -1,0 +1,67 @@
+{
+  "id": "DT-25",
+  "name": "생활 소품을 손에 들고 사업 구조 설명",
+  "category": "shooting",
+  "status": "분석 완료",
+  "version": "0.1.0",
+  "analyzed_at": "2026-12-16",
+  "agent": "knowledge-keeper(daily 258항목 정리, 후속 확인)",
+  "references": [
+    {
+      "channel": "MWDjdPOBqlg",
+      "video_url": "https://www.youtube.com/watch?v=MWDjdPOBqlg",
+      "range": {
+        "t0": null,
+        "t1": null,
+        "f0": null,
+        "f1": null
+      }
+    }
+  ],
+  "observed": "출연자가 냉장고 앞에서 사과와 복숭아를 양손에 들어 보입니다. 자막에는 \"이거는 4억짜리 복숭아\"처럼 물건과 매출 숫자가 묶여 나옵니다.",
+  "measured": {
+    "evidence": "daily 기록: MWDjdPOBqlg, 약 90~115초 (화면 확인)",
+    "grid_check": "2026-12-16 lab-work/MWDjdPOBqlg/grid.jpg 약 100초 부근(프레임 19~21) 직접 확인: 주방에서 출연자가 사과 같은 과일을 손에 들고 말함(90~115초 프레임 19~21)",
+    "source_entry": "research/daily/2026-12-09.md 항목 #36(rollup 원본 번호)"
+  },
+  "estimated": {
+    "values": {},
+    "confidence": "가설(시청 효과 미검증, 조회수와는 상관일 뿐)"
+  },
+  "unknown": [
+    "움직임이 있는 부분은 정지 프레임이라 확인 못 함",
+    "원본 해상도 글자·색 값",
+    "시청 효과"
+  ],
+  "purpose": "AI 부업 인터뷰·강의 영상에 넣을 수 있는 화면 처리 후보. 눈에 안 보이는 AI 부업(예: 전자책, 쇼츠 채널)을 설명할 때, 결과물을 프린트하거나 폰에 띄워 손에 들게 합니다. 그 상태로 \"이게 월 OO만원짜리\"라고 말하는 컷을 따로 찍습니다.",
+  "apply_when": [
+    "눈에 안 보이는 AI 부업(예: 전자책, 쇼츠 채널)을 설명할 때, 결과물을 프린트하거나 폰에 띄워 손에 들게 합니다. 그 상태로 \"이게 월 OO만원짜리\"라고 말하는 컷을 따로 찍습니다."
+  ],
+  "avoid_when": [
+    "원 영상 구성을 그대로 복제할 때(채널별 고유 스타일), 효과 의도 없이 남발할 때"
+  ],
+  "genres": {},
+  "tools": [],
+  "license": "",
+  "implementation": {
+    "method": "구현 없음(연구 기록만)",
+    "code": "",
+    "preset": ""
+  },
+  "tests": [],
+  "qc": {
+    "report": "",
+    "result": ""
+  },
+  "comparison": "VJ-19(실물 촬영 증거)와 다른 소품 시연",
+  "failures": [],
+  "stable_version": "",
+  "applied_in": [],
+  "performance": "",
+  "history": [
+    {
+      "at": "2026-12-16",
+      "change": "daily 정리 후속: grid.jpg 직접 확인 후 등록(구현 없음). 근거: MWDjdPOBqlg, 약 90~115초 (화면 확인)"
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "id": "DT-51",
+  "name": "화상 통화 화면을 그대로 쓰는 원격 인터뷰",
+  "category": "shooting",
+  "status": "분석 완료",
+  "version": "0.1.0",
+  "analyzed_at": "2026-12-16",
+  "agent": "knowledge-keeper(daily 258항목 정리, 후속 확인)",
+  "references": [
+    {
+      "channel": "_oWpd1p8Lpk",
+      "video_url": "https://www.youtube.com/watch?v=_oWpd1p8Lpk",
+      "range": {
+        "t0": null,
+        "t1": null,
+        "f0": null,
+        "f1": null
+      }
+    }
+  ],
+  "observed": "화상 회의 프로그램 창에 출연자(왼쪽)와 진행자(오른쪽)가 둥근 모서리 칸으로 나란히 나옵니다. 위아래의 통화 UI 막대도 남겨 두고, 자막은 아래에 넣습니다.",
+  "measured": {
+    "evidence": "daily 기록: _oWpd1p8Lpk, 약 65초부터, 화면 확인",
+    "grid_check": "2026-12-16 lab-work/_oWpd1p8Lpk/grid.jpg 약 70초 부근(프레임 13~15) 직접 확인: 화상 통화 화면(UI 포함)을 그대로 쓰는 원격 인터뷰",
+    "source_entry": "research/daily/2026-12-11.md 항목 #182(rollup 원본 번호)"
+  },
+  "estimated": {
+    "values": {},
+    "confidence": "가설(시청 효과 미검증, 조회수와는 상관일 뿐)"
+  },
+  "unknown": [
+    "움직임이 있는 부분은 정지 프레임이라 확인 못 함",
+    "원본 해상도 글자·색 값",
+    "시청 효과"
+  ],
+  "purpose": "AI 부업 인터뷰·강의 영상에 넣을 수 있는 화면 처리 후보. 지방이나 해외에 있어서 직접 만나기 어려운 부업 출연자를 인터뷰할 때 씁니다. 통화 화면을 녹화해 그대로 쓰고, 출연자가 자기 채널을 설명하는 순간에는 그 화면을 위에 작게 띄웁니다(이 부분은 Gemini 설명만).",
+  "apply_when": [
+    "지방이나 해외에 있어서 직접 만나기 어려운 부업 출연자를 인터뷰할 때 씁니다. 통화 화면을 녹화해 그대로 쓰고, 출연자가 자기 채널을 설명하는 순간에는 그 화면을 위에 작게 띄웁니다(이 부분은 Gemini 설명만)."
+  ],
+  "avoid_when": [
+    "원 영상 구성을 그대로 복제할 때(채널별 고유 스타일), 효과 의도 없이 남발할 때"
+  ],
+  "genres": {},
+  "tools": [],
+  "license": "",
+  "implementation": {
+    "method": "구현 없음(연구 기록만)",
+    "code": "",
+    "preset": ""
+  },
+  "tests": [],
+  "qc": {
+    "report": "",
+    "result": ""
+  },
+  "comparison": "없음",
+  "failures": [],
+  "stable_version": "",
+  "applied_in": [],
+  "performance": "",
+  "history": [
+    {
+      "at": "2026-12-16",
+      "change": "daily 정리 후속: grid.jpg 직접 확인 후 등록(구현 없음). 근거: _oWpd1p8Lpk, 약 65초부터, 화면 확인"
+    }
+  ]
+}

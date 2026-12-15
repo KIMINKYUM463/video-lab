@@ -1,0 +1,67 @@
+{
+  "id": "DT-62",
+  "name": "결과물 쇼츠 목업 옆에 컷별 원재료 띄워 해부하기",
+  "category": "layout",
+  "status": "분석 완료",
+  "version": "0.1.0",
+  "analyzed_at": "2026-12-16",
+  "agent": "knowledge-keeper(daily 258항목 정리, 후속 확인)",
+  "references": [
+    {
+      "channel": "-vgBo23QdFM",
+      "video_url": "https://www.youtube.com/watch?v=-vgBo23QdFM",
+      "range": {
+        "t0": null,
+        "t1": null,
+        "f0": null,
+        "f1": null
+      }
+    }
+  ],
+  "observed": "폰 모양 틀에 든 쇼츠 두 개를 양옆에 세웁니다. 그 영상에 쓰인 이미지 소스 컷들을 위에 덧붙인 뒤, 작은 막대그래프와 \"비율 평균 60~70%\" 자막으로 구성 비율을 보여 줍니다.",
+  "measured": {
+    "evidence": "daily 기록: -vgBo23QdFM, 약 105~115초 (화면 확인)",
+    "grid_check": "2026-12-16 lab-work/-vgBo23QdFM/grid.jpg 약 110초 부근(프레임 21~23) 직접 확인: 쇼츠 세로 목업 두 개와 가운데 캐릭터, 컷별 원본 이미지(해부 움직임은 못 봄)",
+    "source_entry": "research/daily/2026-12-10.md 항목 #153(rollup 원본 번호)"
+  },
+  "estimated": {
+    "values": {},
+    "confidence": "가설(시청 효과 미검증, 조회수와는 상관일 뿐)"
+  },
+  "unknown": [
+    "움직임이 있는 부분은 정지 프레임이라 확인 못 함",
+    "원본 해상도 글자·색 값",
+    "시청 효과"
+  ],
+  "purpose": "AI 부업 인터뷰·강의 영상에 넣을 수 있는 화면 처리 후보. 출연자의 대표 결과물을 분석할 때 씁니다. 완성 쇼츠를 폰 틀로 띄우고, 장면마다 어떤 AI 도구나 소스로 만들었는지 썸네일을 하나씩 붙입니다. 마지막에 비율을 그래프 하나로 요약합니다.",
+  "apply_when": [
+    "출연자의 대표 결과물을 분석할 때 씁니다. 완성 쇼츠를 폰 틀로 띄우고, 장면마다 어떤 AI 도구나 소스로 만들었는지 썸네일을 하나씩 붙입니다. 마지막에 비율을 그래프 하나로 요약합니다."
+  ],
+  "avoid_when": [
+    "원 영상 구성을 그대로 복제할 때(채널별 고유 스타일), 효과 의도 없이 남발할 때"
+  ],
+  "genres": {},
+  "tools": [],
+  "license": "",
+  "implementation": {
+    "method": "구현 없음(연구 기록만)",
+    "code": "",
+    "preset": ""
+  },
+  "tests": [],
+  "qc": {
+    "report": "",
+    "result": ""
+  },
+  "comparison": "없음",
+  "failures": [],
+  "stable_version": "",
+  "applied_in": [],
+  "performance": "",
+  "history": [
+    {
+      "at": "2026-12-16",
+      "change": "daily 정리 후속: grid.jpg 직접 확인 후 등록(구현 없음). 근거: -vgBo23QdFM, 약 105~115초 (화면 확인)"
+    }
+  ]
+}

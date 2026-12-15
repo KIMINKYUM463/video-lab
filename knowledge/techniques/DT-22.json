@@ -1,0 +1,67 @@
+{
+  "id": "DT-22",
+  "name": "'옛날 방식'은 브라운관 TV 틀 안에 넣어 보여주기",
+  "category": "layout",
+  "status": "분석 완료",
+  "version": "0.1.0",
+  "analyzed_at": "2026-12-16",
+  "agent": "knowledge-keeper(daily 258항목 정리, 후속 확인)",
+  "references": [
+    {
+      "channel": "DZ1BDHw0_sU",
+      "video_url": "https://www.youtube.com/watch?v=DZ1BDHw0_sU",
+      "range": {
+        "t0": null,
+        "t1": null,
+        "f0": null,
+        "f1": null
+      }
+    }
+  ],
+  "observed": "지브리·픽사 같은 기존 제작 사례 영상이 낡은 CRT TV 목업 화면 안에서 재생됩니다. 좌상단에는 \"출처 : 픽사\"가 작게 붙어 있습니다. 바로 다음 컷은 노트북으로 혼자 작업하는 AI 일러스트이고, 'AI 이전'과 '지금'이 틀 모양만으로 구분됩니다.",
+  "measured": {
+    "evidence": "daily 기록: DZ1BDHw0_sU, 약 30초 (화면 확인)",
+    "grid_check": "2026-12-16 lab-work/DZ1BDHw0_sU/grid.jpg 약 30초 부근(프레임 5~7) 직접 확인: 브라운관 TV 틀 안에 옛날 방식 장면(출처 라벨 '출처: 픽사' 포함)",
+    "source_entry": "research/daily/2026-12-12.md 항목 #219(rollup 원본 번호)"
+  },
+  "estimated": {
+    "values": {},
+    "confidence": "가설(시청 효과 미검증, 조회수와는 상관일 뿐)"
+  },
+  "unknown": [
+    "움직임이 있는 부분은 정지 프레임이라 확인 못 함",
+    "원본 해상도 글자·색 값",
+    "시청 효과"
+  ],
+  "purpose": "AI 부업 인터뷰·강의 영상에 넣을 수 있는 화면 처리 후보. \"예전엔 외주로 수백만 원 들었다\"처럼 과거 방식을 말하는 구간에서 그 예시 영상을 브라운관 TV PNG 틀 안에 넣고 출처 라벨을 붙입니다. 이어서 AI로 만든 결과물은 틀 없이 전체 화면으로 보여 주면 전후 대비가 생깁니다.",
+  "apply_when": [
+    "\"예전엔 외주로 수백만 원 들었다\"처럼 과거 방식을 말하는 구간에서 그 예시 영상을 브라운관 TV PNG 틀 안에 넣고 출처 라벨을 붙입니다. 이어서 AI로 만든 결과물은 틀 없이 전체 화면으로 보여 주면 전후 대비가 생깁니다."
+  ],
+  "avoid_when": [
+    "원 영상 구성을 그대로 복제할 때(채널별 고유 스타일), 효과 의도 없이 남발할 때"
+  ],
+  "genres": {},
+  "tools": [],
+  "license": "",
+  "implementation": {
+    "method": "구현 없음(연구 기록만)",
+    "code": "",
+    "preset": ""
+  },
+  "tests": [],
+  "qc": {
+    "report": "",
+    "result": ""
+  },
+  "comparison": "RC-14 와 같은 계열, TV 틀",
+  "failures": [],
+  "stable_version": "",
+  "applied_in": [],
+  "performance": "",
+  "history": [
+    {
+      "at": "2026-12-16",
+      "change": "daily 정리 후속: grid.jpg 직접 확인 후 등록(구현 없음). 근거: DZ1BDHw0_sU, 약 30초 (화면 확인)"
+    }
+  ]
+}
