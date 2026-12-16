@@ -104,7 +104,7 @@ Gemini 설명이 실제 화면과 맞는지 확인한 뒤 "우리 영상(AI 부�
 {digest}"""
 
 
-def ask_claude(digest, model="opus"):
+def ask_claude(digest, model="sonnet"):
     r = subprocess.run([shutil.which("claude") or "claude", "-p", "--model", model, "--tools", "Read", "--allowedTools", "Read",
                         "--setting-sources", "project", "--strict-mcp-config", "--disable-slash-commands", "--no-session-persistence",
                         "--max-budget-usd", MAX_USD, "--output-format", "json",
