@@ -19,7 +19,7 @@ PRESETS = Path(os.environ.get("VLAB_PRESETS") or Path(__file__).resolve().parent
 rules = lambda name: json.loads((PRESETS / name).read_text(encoding="utf-8"))
 
 FPS = 30
-PANELS = {"checklist", "stack", "stepbar", "table", "chips", "compare"}  # 같은 시간에 하나만
+PANELS = {"checklist", "stack", "stepbar", "scorebar", "table", "chips", "compare"}  # 같은 시간에 하나만
 MAX_PANELS_PER_MIN = 3
 NUM_KO = {"일": 1, "이": 2, "삼": 3, "사": 4, "오": 5, "육": 6, "칠": 7, "팔": 8, "구": 9, "십": 10, "백": 100, "천": 1000}
 MONEY = re.compile(r"(?:\d[\d,]*(?:\.\d+)?\s*(?:~\s*\d[\d,]*\s*)?(?:억|천만|백만|만)?\s*원|[일이삼사오육칠팔구십백천]+\s*(?:억|천만|백만|만)\s*원)")
