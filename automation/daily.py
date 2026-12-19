@@ -228,7 +228,7 @@ if __name__ == "__main__":
         lock = lab.STATE / f"daily{k}.lock"
         if k:
             PENDING = lab.STATE / f"pending_summary{k}.txt"
-        if lock.exists() and time.time() - lock.stat().st_mtime < 6 * 3600:
+        if lock.exists() and time.time() - lock.stat().st_mtime < min(6 * 3600, time.monotonic()):  # monotonic = 부팅 뒤 지난 초: 재시작 전 잠금은 무시
             sys.exit(f"SKIP 다른 분석이 실행 중 ({lock.read_text()})")
         lock.write_text(lab.now())
         try:
