@@ -301,8 +301,23 @@ def poly_mask(pts):
     return m > 0
 
 
-def crop_clips(T, src):
-    """원본 글자 마스크 T(960) 에서 보이는 사각형 src 의 왼/오른쪽 가장자리가 글줄을 가로지르는가"""
+def panel_edge_near(img, X, side, y0, y1, reach=40):
+    """확대 창 가장자리 X 바로 바깥(reach px 안)에 원본 패널의 곧은 세로 테두리가 있는가.
+    있으면 편집기가 시연 창(패널) 안쪽만 보이게 일부러 자른 것(lay.py X.Z) — 의도한 크롭으로 본다."""
+    g = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY).astype(np.int16)
+    a, b = max(0, int(y0)), min(H, int(y1))
+    if b - a < 40:
+        return False
+    cols = range(max(1, int(X) - reach), int(X) + 3) if side == "left" else range(int(X) - 3, min(W - 1, int(X) + reach))
+    for c in cols:
+        if (np.abs(g[a:b, c + 1] - g[a:b, c - 1]) > 25).mean() >= 0.6:
+            return True
+    return False
+
+
+def crop_clips(T, src, img=None):
+    """원본 글자 마스크 T(960) 에서 보이는 사각형 src 의 왼/오른쪽 가장자리가 글줄을 가로지르는가.
+    img 를 주면 가장자리 바깥에 패널 테두리가 있는 것(의도한 시연 창 크롭)에 panel=True 를 붙인다."""
     x0, y0, w, h = [v / 2 for v in src]
     x1, y1 = x0 + w, y0 + h
     out = []
@@ -320,7 +335,8 @@ def crop_clips(T, src):
             inside = comp[:, (xs >= x0) & (xs < x1)].sum()
             outside = comp[:, (xs < x0) | (xs >= x1)].sum()
             if inside >= 60 and outside >= 40:
-                out.append({"side": side, "y": int(by), "h": int(bh), "in": int(inside), "out": int(outside)})
+                pn = img is not None and panel_edge_near(img, X, side, y0, y1)
+                out.append({"side": side, "y": int(by), "h": int(bh), "in": int(inside), "out": int(outside), "panel": bool(pn)})
     return out
 
 
@@ -339,11 +355,16 @@ def offsets(job):
     return res
 
 
+def HIDE_SUBS(p):
+    """자막을 끄는 이벤트 종류(Wings.tsx). p["_keep_subs"] 가 참이면 외침이 떠도 자막 유지(편집기 수정안 비교용)."""
+    return ("punch", "qcard") if p.get("_keep_subs") else ("punch", "shout", "qcard")
+
+
 def frame_hits(p, t, img, step=1.0, min_px=150):
     """part 시각 t 의 원본 프레임 img(960x540)로 crop_clip·badge·card_text·sub_text 판정"""
     hits = []
     theme, section = p.get("theme"), p.get("style")
-    quiet = any(e["type"] in ("punch", "shout", "qcard") and e["t0"] <= t < e["t1"] for e in p["events"])
+    quiet = any(e["type"] in HIDE_SUBS(p) and e["t0"] <= t < e["t1"] for e in p["events"])
     shouts = [e for e in p["events"] if e["type"] == "shout"]
     scr, src, k = win_at(p, t)
     T = text_mask(img)
@@ -353,7 +374,7 @@ def frame_hits(p, t, img, step=1.0, min_px=150):
     x0, y0, x1, y1 = int(src[0] / 2), int(src[1] / 2), int((src[0] + src[2]) / 2), int((src[1] + src[3]) / 2)
     gr_vis = oq.graphic_ratio(img[max(0, y0):y1, max(0, x0):x1])  # 장표 0.77~0.95, 카메라 0.43~0.58 (원본 실측)
     if gr_vis >= 0.65:  # 카메라 화면 속 칠판 글씨 등은 뺌
-        hits += [(t, t + step, "crop_clip", c) for c in crop_clips(T, src)]
+        hits += [(t, t + step, "crop_panel" if c["panel"] else "crop_clip", c) for c in crop_clips(T, src, img)]
     raw = {"t": t, "bd": oq.badges(simg), "ov": None, "cl": []}
     hits += [(t, t + step, "badge", b) for _, _, b in oq.hits_of([raw])]
     for e in shouts:
@@ -379,7 +400,7 @@ def check_part(job, s, p, step=1.0, min_px=150, src_frames=True):
     theme, section = p.get("theme"), p.get("style", s)
     L = logo_box(p)
     Lm = poly_mask(L)
-    quiet = lambda t: any(e["type"] in ("punch", "shout", "qcard") and e["t0"] <= t < e["t1"] for e in p["events"])
+    quiet = lambda t: any(e["type"] in HIDE_SUBS(p) and e["t0"] <= t < e["t1"] for e in p["events"])
     # 자막: 로고 겹침·화면 밖 (원본 필요 없음)
     for sb in p["subs"]:
         tm = (sb["t0"] + sb["t1"]) / 2
@@ -449,7 +470,7 @@ def run(job, parts=None, step=1.0, min_px=150, src_frames=True):
         if parts and s not in parts:
             continue
         for c in group(check_part(job, s, p, step, min_px, src_frames)):
-            if c["type"] == "crop_clip" and c["n"] < 2:  # 확대 이동 중 한 샘플만 걸친 것은 버림
+            if c["type"] in ("crop_clip", "crop_panel") and c["n"] < 2:  # 확대 이동 중 한 샘플만 걸친 것은 버림
                 continue
             c.update(part=s, t0=round(c["t0"] + off, 2), t1=round(c["t1"] + off, 2))
             cands.append(c)

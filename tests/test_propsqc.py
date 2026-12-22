@@ -4,12 +4,14 @@
 2) 로고: 로고 자리(logoY=944)에서 긴 cine 카드 글자가 로고 밑으로 → logo, 짧은 글자 → 없음.
 3) 글줄 넘침: 편집기 em 추정보다 실제 글꼴이 넓은 글줄('2~3시간 → 5분', 116px) → overflow, 짧은 글줄 → 없음.
 4) 카드-장표: 원본 장표 아래쪽 글줄 위에 paper 카드 → card_text, 같은 글줄을 위쪽에 두면 → 없음, 카메라(잡음) 원본 → 없음.
-5) 확대 잘림: 원본 제목이 확대 창 양옆에서 잘림 → crop_clip, 창 안에 다 들어감 → 없음.
+5) 확대 잘림: 원본 제목이 확대 창 양옆에서 잘림 → crop_clip, 창 안에 다 들어감 → 없음,
+   창 가장자리 바로 밖에 패널 테두리(시연 창) → crop_panel(의도한 크롭).
 글꼴이 없으면(PROPSQC_FONTS) 건너뛰지 않고 실패한다 — 글자 폭 측정이 이 검사의 핵심이라서.
 """
 import os, sys, tempfile
 from pathlib import Path
 import numpy as np
+import cv2
 from PIL import Image, ImageDraw
 
 LAB = Path(__file__).resolve().parents[1]
@@ -57,6 +59,13 @@ def test_logo():
     assert a >= q.LOGO_PX > b, (a, b)
     hits = q.check_part(None, "body", props(events=[long]), src_frames=False)
     assert [h[2] for h in hits] == ["logo"], hits
+    # 자막이 로고에 겹쳐도 외침이 뜬 동안은 자막이 꺼져 있으니 안 셈. _keep_subs(외침 중 자막 유지 수정안)면 셈
+    sub = {"t0": 0, "t1": 5, "text": "품질도, 가격도, 배송도 공급처에서 정해져요 정말로 그렇습니다"}
+    sh = dict(short, t1=5)
+    n0 = [h for h in q.check_part(None, "body", props(events=[sh], subs=[sub]), src_frames=False) if h[3]["what"] == "sub"]
+    n1 = [h for h in q.check_part(None, "body", props(events=[sh], subs=[sub], _keep_subs=1), src_frames=False) if h[3]["what"] == "sub"]
+    n2 = [h for h in q.check_part(None, "body", props(subs=[sub]), src_frames=False) if h[3]["what"] == "sub"]
+    assert not n0 and n1 and n2, (n0, n1, n2)
     print("logo ok", a, b)
 
 
@@ -93,6 +102,13 @@ def test_crop_clip():
     z = [h for h in q.frame_hits(zoom, 1.0, img) if h[2] == "crop_clip"]
     assert {h[3]["side"] for h in z} == {"left", "right"}, z
     assert not [h for h in q.frame_hits(wide, 1.0, img) if h[2] == "crop_clip"]
+    assert all(not h[3]["panel"] for h in z), z
+    # 시연 창(테두리 있는 패널) 바로 안쪽으로 일부러 자른 확대 → crop_panel (의도한 크롭), crop_clip 아님
+    pan = slide([(240, "윙스팜 AI 라이트로 직접 해 보기", 58)])
+    cv2.rectangle(pan, (100, 60), (860, 480), (60, 60, 60), 2)  # 테두리-글자 틈 16px 이상(실제 녹화 패널과 같음)
+    zoom2 = props(crops=[{"t": 0, "x": 280, "y": 170, "w": 1360, "d": 0, "full": 1}])
+    zp = q.frame_hits(zoom2, 1.0, pan)
+    assert {h[2] for h in zp if h[2].startswith("crop")} == {"crop_panel"}, [(h[2], h[3]) for h in zp]
     print("crop_clip ok")
 
 
