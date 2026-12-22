@@ -1,0 +1,74 @@
+{
+  "id": "DT-116",
+  "name": "지렛대 은유 도식 빌드업 + 지난 단계를 좌측에 축소해 쌓기",
+  "category": "infographic",
+  "status": "분석 완료",
+  "version": "0.1.0",
+  "analyzed_at": "2026-12-23",
+  "agent": "know-1223",
+  "references": [
+    {
+      "channel": "K6Rsy-pHBi0",
+      "video_url": "https://www.youtube.com/watch?v=K6Rsy-pHBi0",
+      "range": {
+        "t0": null,
+        "t1": null,
+        "f0": null,
+        "f1": null
+      }
+    }
+  ],
+  "observed": "도식을 단계별로 쌓고 앞 단계를 줄여 좌측에 남긴다.",
+  "measured": {
+    "evidence": "daily 기록 인용 — K6Rsy-pHBi0 약 35~115초 | 화면 확인: 시소 양 끝 '노력'·'결과', 80초 화살표와 '지렛대의 길이'·'받침의 위치' 라벨 / Gemini 설명만: 점선 타원이 채워지는 움직임·화살표 등장(Gemini 설명만)",
+    "source_entry": "research/daily/2026-12-19.md",
+    "verified_by": "know-1223 은 프레임을 다시 보지 않고 daily 기록을 옮김"
+  },
+  "estimated": {
+    "values": {
+      "channel_fit": "중간",
+      "build_cost": "큼",
+      "shoot": "편집만",
+      "in_progress_tonight": false,
+      "existing_effect_pair": "없음"
+    },
+    "confidence": "가설(시청 효과 미검증, 조회수와는 상관일 뿐)"
+  },
+  "unknown": [
+    "움직임·등장 방식은 정지 프레임이라 확인 못 함 (Gemini 설명만 항목)",
+    "원본 해상도 글자·색 값",
+    "시청 효과",
+    "know-1223 은 원본 프레임을 다시 확인하지 않음"
+  ],
+  "purpose": "추상 개념을 단계별로 비교하며 설명할 때.",
+  "apply_when": [
+    "추상 개념을 단계별로 비교하며 설명할 때."
+  ],
+  "avoid_when": [
+    "[가설, 원본 기록에 없음] 원 영상 구성을 그대로 복제할 때(채널별 고유 스타일), 효과 없이 남발할 때"
+  ],
+  "genres": {},
+  "tools": [],
+  "license": "",
+  "implementation": {
+    "method": "구현 없음(연구 기록만)",
+    "code": "",
+    "preset": ""
+  },
+  "tests": [],
+  "qc": {
+    "report": "",
+    "result": ""
+  },
+  "comparison": "없음",
+  "failures": [],
+  "stable_version": "",
+  "applied_in": [],
+  "performance": "",
+  "history": [
+    {
+      "at": "2026-12-23",
+      "change": "know-1223: daily 12-19 항목을 기술 DB 로 등록. 근거: K6Rsy-pHBi0 약 35~115초"
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "id": "DT-99",
+  "name": "이야기 속 제3자를 일러스트 캐릭터로 대신 등장시키기",
+  "category": "overlay",
+  "status": "분석 완료",
+  "version": "0.1.0",
+  "analyzed_at": "2026-12-23",
+  "agent": "know-1223",
+  "references": [
+    {
+      "channel": "rDih-b6ydRM",
+      "video_url": "https://www.youtube.com/watch?v=rDih-b6ydRM",
+      "range": {
+        "t0": null,
+        "t1": null,
+        "f0": null,
+        "f1": null
+      }
+    }
+  ],
+  "observed": "그 자리에 없는 인물(엄마·직장인)이 2D 캐릭터 스티커로 화면에 나온다.",
+  "measured": {
+    "evidence": "daily 기록 인용 — rDih-b6ydRM 약 15초·25~30초 | 화면 확인: 스톡 영상 옆 정장 남성 일러스트, 코인 든 캐릭터 일러스트 / Gemini 설명만 항목 없음(기록 기준)",
+    "source_entry": "research/daily/2026-12-13.md",
+    "verified_by": "know-1223 은 프레임을 다시 보지 않고 daily 기록을 옮김"
+  },
+  "estimated": {
+    "values": {
+      "channel_fit": "중간",
+      "build_cost": "큼",
+      "shoot": "편집만(캐릭터 일러스트 제작)",
+      "in_progress_tonight": false,
+      "existing_effect_pair": "결과물 캐릭터 누끼(DT-66) 와 비슷: 이쪽은 이야기 속 인물"
+    },
+    "confidence": "가설(시청 효과 미검증, 조회수와는 상관일 뿐)"
+  },
+  "unknown": [
+    "움직임·등장 방식은 정지 프레임이라 확인 못 함 (Gemini 설명만 항목)",
+    "원본 해상도 글자·색 값",
+    "시청 효과",
+    "know-1223 은 원본 프레임을 다시 확인하지 않음"
+  ],
+  "purpose": "'제 어머니가', '첫 고객이' 같은 발언에 캐릭터 스티커를 세우고 같은 인물은 같은 캐릭터를 쓴다.",
+  "apply_when": [
+    "'제 어머니가', '첫 고객이' 같은 발언에 캐릭터 스티커를 세우고 같은 인물은 같은 캐릭터를 쓴다."
+  ],
+  "avoid_when": [
+    "[가설, 원본 기록에 없음] 원 영상 구성을 그대로 복제할 때(채널별 고유 스타일), 효과 없이 남발할 때"
+  ],
+  "genres": {},
+  "tools": [],
+  "license": "",
+  "implementation": {
+    "method": "구현 없음(연구 기록만)",
+    "code": "",
+    "preset": ""
+  },
+  "tests": [],
+  "qc": {
+    "report": "",
+    "result": ""
+  },
+  "comparison": "결과물 캐릭터 누끼(DT-66) 와 비슷: 이쪽은 이야기 속 인물",
+  "failures": [],
+  "stable_version": "",
+  "applied_in": [],
+  "performance": "",
+  "history": [
+    {
+      "at": "2026-12-23",
+      "change": "know-1223: daily 12-13 항목을 기술 DB 로 등록. 근거: rDih-b6ydRM 약 15초·25~30초"
+    }
+  ]
+}

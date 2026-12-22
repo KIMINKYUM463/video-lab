@@ -1,0 +1,74 @@
+{
+  "id": "DT-79",
+  "name": "단색 배경 위에 브라우저 창을 띄워 고객 작업물 보여주기",
+  "category": "layout",
+  "status": "분석 완료",
+  "version": "0.1.0",
+  "analyzed_at": "2026-12-23",
+  "agent": "know-1223",
+  "references": [
+    {
+      "channel": "s60P5s2atrA",
+      "video_url": "https://www.youtube.com/watch?v=s60P5s2atrA",
+      "range": {
+        "t0": null,
+        "t1": null,
+        "f0": null,
+        "f1": null
+      }
+    }
+  ],
+  "observed": "작업물 계정 화면이 브라우저 창째 단색 배경 가운데에 떠 있어 인터뷰 장면과 색으로 구분된다.",
+  "measured": {
+    "evidence": "daily 기록 인용 — s60P5s2atrA 약 70~115초 | 화면 확인: 분홍 단색 배경 가운데 떠 있는 인스타 릴스 계정 브라우저 창, 하단 대사 자막 / Gemini 설명만 항목 없음(기록 기준)",
+    "source_entry": "research/daily/2026-12-12.md",
+    "verified_by": "know-1223 은 프레임을 다시 보지 않고 daily 기록을 옮김"
+  },
+  "estimated": {
+    "values": {
+      "channel_fit": "높음",
+      "build_cost": "작음",
+      "shoot": "편집만(화면 녹화 소재 있음)",
+      "in_progress_tonight": false,
+      "existing_effect_pair": "종이 캔버스(canvas, VJ-01)와 목적이 겹침: 배경이 종이가 아니라 단색·창 틀만 다름"
+    },
+    "confidence": "가설(시청 효과 미검증, 조회수와는 상관일 뿐)"
+  },
+  "unknown": [
+    "움직임·등장 방식은 정지 프레임이라 확인 못 함 (Gemini 설명만 항목)",
+    "원본 해상도 글자·색 값",
+    "시청 효과",
+    "know-1223 은 원본 프레임을 다시 확인하지 않음"
+  ],
+  "purpose": "출연자가 고객 작업물을 보여 줄 때 채널 색 단색 배경 위 약 85% 크기로 올리고 업종이 바뀔 때 화면만 교체한다.",
+  "apply_when": [
+    "출연자가 고객 작업물을 보여 줄 때 채널 색 단색 배경 위 약 85% 크기로 올리고 업종이 바뀔 때 화면만 교체한다."
+  ],
+  "avoid_when": [
+    "[가설, 원본 기록에 없음] 원 영상 구성을 그대로 복제할 때(채널별 고유 스타일), 효과 없이 남발할 때"
+  ],
+  "genres": {},
+  "tools": [],
+  "license": "",
+  "implementation": {
+    "method": "구현 없음(연구 기록만)",
+    "code": "",
+    "preset": ""
+  },
+  "tests": [],
+  "qc": {
+    "report": "",
+    "result": ""
+  },
+  "comparison": "종이 캔버스(canvas, VJ-01)와 목적이 겹침: 배경이 종이가 아니라 단색·창 틀만 다름",
+  "failures": [],
+  "stable_version": "",
+  "applied_in": [],
+  "performance": "",
+  "history": [
+    {
+      "at": "2026-12-23",
+      "change": "know-1223: daily 12-12 항목을 기술 DB 로 등록. 근거: s60P5s2atrA 약 70~115초"
+    }
+  ]
+}

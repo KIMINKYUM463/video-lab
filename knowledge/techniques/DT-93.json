@@ -1,0 +1,74 @@
+{
+  "id": "DT-93",
+  "name": "CCTV처럼 높은 구석에서 찍은 관찰 컷",
+  "category": "shooting",
+  "status": "분석 완료",
+  "version": "0.1.0",
+  "analyzed_at": "2026-12-23",
+  "agent": "know-1223",
+  "references": [
+    {
+      "channel": "bAI-ZOrWRv8",
+      "video_url": "https://www.youtube.com/watch?v=bAI-ZOrWRv8",
+      "range": {
+        "t0": null,
+        "t1": null,
+        "f0": null,
+        "f1": null
+      }
+    }
+  ],
+  "observed": "높은 구석에서 내려다보는 고정 광각 화면에 상황 자막이 붙는다.",
+  "measured": {
+    "evidence": "daily 기록 인용 — bAI-ZOrWRv8 약 5~15초 | 화면 확인: 회의실 천장 구석 고정 광각 화면, 제작진 얼굴 블러, 상황 자막 / Gemini 설명만 항목 없음(기록 기준)",
+    "source_entry": "research/daily/2026-12-13.md",
+    "verified_by": "know-1223 은 프레임을 다시 보지 않고 daily 기록을 옮김"
+  },
+  "estimated": {
+    "values": {
+      "channel_fit": "낮음",
+      "build_cost": "중간",
+      "shoot": "촬영 필요",
+      "in_progress_tonight": false,
+      "existing_effect_pair": "없음(촬영 계획 사항)"
+    },
+    "confidence": "가설(시청 효과 미검증, 조회수와는 상관일 뿐)"
+  },
+  "unknown": [
+    "움직임·등장 방식은 정지 프레임이라 확인 못 함 (Gemini 설명만 항목)",
+    "원본 해상도 글자·색 값",
+    "시청 효과",
+    "know-1223 은 원본 프레임을 다시 확인하지 않음"
+  ],
+  "purpose": "촬영 중 돌발 상황(인터뷰를 멈추고 실습시키기)에 광각 고정캠을 하나 더 두고 끼운다. 다른 카메라에 찍힌 제작진 얼굴은 블러.",
+  "apply_when": [
+    "촬영 중 돌발 상황(인터뷰를 멈추고 실습시키기)에 광각 고정캠을 하나 더 두고 끼운다. 다른 카메라에 찍힌 제작진 얼굴은 블러."
+  ],
+  "avoid_when": [
+    "[가설, 원본 기록에 없음] 원 영상 구성을 그대로 복제할 때(채널별 고유 스타일), 효과 없이 남발할 때"
+  ],
+  "genres": {},
+  "tools": [],
+  "license": "",
+  "implementation": {
+    "method": "구현 없음(연구 기록만)",
+    "code": "",
+    "preset": ""
+  },
+  "tests": [],
+  "qc": {
+    "report": "",
+    "result": ""
+  },
+  "comparison": "없음(촬영 계획 사항)",
+  "failures": [],
+  "stable_version": "",
+  "applied_in": [],
+  "performance": "",
+  "history": [
+    {
+      "at": "2026-12-23",
+      "change": "know-1223: daily 12-13 항목을 기술 DB 로 등록. 근거: bAI-ZOrWRv8 약 5~15초"
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "id": "DT-103",
+  "name": "클레이 미니어처 세트로 사기 구조 재연",
+  "category": "broll",
+  "status": "분석 완료",
+  "version": "0.1.0",
+  "analyzed_at": "2026-12-23",
+  "agent": "know-1223",
+  "references": [
+    {
+      "channel": "O3SszAtinh4",
+      "video_url": "https://www.youtube.com/watch?v=O3SszAtinh4",
+      "range": {
+        "t0": null,
+        "t1": null,
+        "f0": null,
+        "f1": null
+      }
+    }
+  ],
+  "observed": "클레이 인형 디오라마로 피해자와 조직을 대비시키고 구간 제목을 얹는다.",
+  "measured": {
+    "evidence": "daily 기록 인용 — O3SszAtinh4 약 70~75초 | 화면 확인: 핀 조명 어두운 무대, 폰 든 클레이 인형과 후드 인형들, 빨간 글씨 타이틀 / Gemini 설명만 항목 없음(기록 기준)",
+    "source_entry": "research/daily/2026-12-16.md",
+    "verified_by": "know-1223 은 프레임을 다시 보지 않고 daily 기록을 옮김"
+  },
+  "estimated": {
+    "values": {
+      "channel_fit": "낮음",
+      "build_cost": "중간",
+      "shoot": "편집만(AI 이미지 소재)",
+      "in_progress_tonight": false,
+      "existing_effect_pair": "없음"
+    },
+    "confidence": "가설(시청 효과 미검증, 조회수와는 상관일 뿐)"
+  },
+  "unknown": [
+    "움직임·등장 방식은 정지 프레임이라 확인 못 함 (Gemini 설명만 항목)",
+    "원본 해상도 글자·색 값",
+    "시청 효과",
+    "know-1223 은 원본 프레임을 다시 확인하지 않음"
+  ],
+  "purpose": "부업 사기 경고 구간. AI 이미지로 만들고 재연임이 분명해야 한다.",
+  "apply_when": [
+    "부업 사기 경고 구간. AI 이미지로 만들고 재연임이 분명해야 한다."
+  ],
+  "avoid_when": [
+    "[가설, 원본 기록에 없음] 원 영상 구성을 그대로 복제할 때(채널별 고유 스타일), 효과 없이 남발할 때"
+  ],
+  "genres": {},
+  "tools": [],
+  "license": "",
+  "implementation": {
+    "method": "구현 없음(연구 기록만)",
+    "code": "",
+    "preset": ""
+  },
+  "tests": [],
+  "qc": {
+    "report": "",
+    "result": ""
+  },
+  "comparison": "없음",
+  "failures": [],
+  "stable_version": "",
+  "applied_in": [],
+  "performance": "",
+  "history": [
+    {
+      "at": "2026-12-23",
+      "change": "know-1223: daily 12-16 항목을 기술 DB 로 등록. 근거: O3SszAtinh4 약 70~75초"
+    }
+  ]
+}

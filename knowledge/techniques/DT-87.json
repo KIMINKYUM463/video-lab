@@ -1,0 +1,74 @@
+{
+  "id": "DT-87",
+  "name": "주간 플래너에 연필로 동그라미를 치고 도장 찍기",
+  "category": "motion-graphics",
+  "status": "분석 완료",
+  "version": "0.1.0",
+  "analyzed_at": "2026-12-23",
+  "agent": "know-1223",
+  "references": [
+    {
+      "channel": "h0YGx5iPwxA",
+      "video_url": "https://www.youtube.com/watch?v=h0YGx5iPwxA",
+      "range": {
+        "t0": null,
+        "t1": null,
+        "f0": null,
+        "f1": null
+      }
+    }
+  ],
+  "observed": "오른쪽 플래너 카드의 한 요일에 연필 동그라미가 그려지고 핵심 단어가 도장처럼 찍힌다.",
+  "measured": {
+    "evidence": "daily 기록 인용 — h0YGx5iPwxA 약 30~35초 | 화면 확인: 월~일 칸 플래너, 연필이 '목' 칸에 빨간 동그라미, '아파도' 도장, '아파도 올린다' 헤드라인 / Gemini 설명만 항목 없음(기록 기준)",
+    "source_entry": "research/daily/2026-12-12.md",
+    "verified_by": "know-1223 은 프레임을 다시 보지 않고 daily 기록을 옮김"
+  },
+  "estimated": {
+    "values": {
+      "channel_fit": "낮음",
+      "build_cost": "중간",
+      "shoot": "편집만",
+      "in_progress_tonight": false,
+      "existing_effect_pair": "월~일 칸 썸네일 쌓기(DT-10, 연구만)와 칸 틀 공유 가능. 효과 없음"
+    },
+    "confidence": "가설(시청 효과 미검증, 조회수와는 상관일 뿐)"
+  },
+  "unknown": [
+    "움직임·등장 방식은 정지 프레임이라 확인 못 함 (Gemini 설명만 항목)",
+    "원본 해상도 글자·색 값",
+    "시청 효과",
+    "know-1223 은 원본 프레임을 다시 확인하지 않음"
+  ],
+  "purpose": "'매주 ○요일엔 무조건 올린다' 같은 습관·규칙 발언에.",
+  "apply_when": [
+    "'매주 ○요일엔 무조건 올린다' 같은 습관·규칙 발언에."
+  ],
+  "avoid_when": [
+    "[가설, 원본 기록에 없음] 원 영상 구성을 그대로 복제할 때(채널별 고유 스타일), 효과 없이 남발할 때"
+  ],
+  "genres": {},
+  "tools": [],
+  "license": "",
+  "implementation": {
+    "method": "구현 없음(연구 기록만)",
+    "code": "",
+    "preset": ""
+  },
+  "tests": [],
+  "qc": {
+    "report": "",
+    "result": ""
+  },
+  "comparison": "월~일 칸 썸네일 쌓기(DT-10, 연구만)와 칸 틀 공유 가능. 효과 없음",
+  "failures": [],
+  "stable_version": "",
+  "applied_in": [],
+  "performance": "",
+  "history": [
+    {
+      "at": "2026-12-23",
+      "change": "know-1223: daily 12-12 항목을 기술 DB 로 등록. 근거: h0YGx5iPwxA 약 30~35초"
+    }
+  ]
+}

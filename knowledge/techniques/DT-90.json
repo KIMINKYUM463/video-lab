@@ -1,0 +1,74 @@
+{
+  "id": "DT-90",
+  "name": "세로 결과물 위 '직접 만든 쇼츠 클립' 출처 알약 라벨",
+  "category": "overlay",
+  "status": "분석 완료",
+  "version": "0.1.0",
+  "analyzed_at": "2026-12-23",
+  "agent": "know-1223",
+  "references": [
+    {
+      "channel": "DIe-AYHi4hA",
+      "video_url": "https://www.youtube.com/watch?v=DIe-AYHi4hA",
+      "range": {
+        "t0": null,
+        "t1": null,
+        "f0": null,
+        "f1": null
+      }
+    }
+  ],
+  "observed": "지금 영상이 남의 예시가 아니라 출연자 본인 결과물임을 알약 라벨로 표시한다.",
+  "measured": {
+    "evidence": "daily 기록 인용 — DIe-AYHi4hA 약 25~55초 | 화면 확인: 흐림 채움 9:16 영상 위쪽 가운데 검은 반투명 알약 라벨 / Gemini 설명만: 라벨 글자 내용(Gemini 설명 기준)",
+    "source_entry": "research/daily/2026-12-12.md",
+    "verified_by": "know-1223 은 프레임을 다시 보지 않고 daily 기록을 옮김"
+  },
+  "estimated": {
+    "values": {
+      "channel_fit": "중간",
+      "build_cost": "작음",
+      "shoot": "편집만",
+      "in_progress_tonight": false,
+      "existing_effect_pair": "흐림 채움(VN-01) 위에 올리는 라벨, 해설 머리표(DT-34)와 유사. 효과 없음"
+    },
+    "confidence": "가설(시청 효과 미검증, 조회수와는 상관일 뿐)"
+  },
+  "unknown": [
+    "움직임·등장 방식은 정지 프레임이라 확인 못 함 (Gemini 설명만 항목)",
+    "원본 해상도 글자·색 값",
+    "시청 효과",
+    "know-1223 은 원본 프레임을 다시 확인하지 않음"
+  ],
+  "purpose": "본인 결과물에는 '○○님이 직접 만든 영상' 라벨을 위쪽 가운데에 고정하고 남의 예시에는 달지 않는다.",
+  "apply_when": [
+    "본인 결과물에는 '○○님이 직접 만든 영상' 라벨을 위쪽 가운데에 고정하고 남의 예시에는 달지 않는다."
+  ],
+  "avoid_when": [
+    "[가설, 원본 기록에 없음] 원 영상 구성을 그대로 복제할 때(채널별 고유 스타일), 효과 없이 남발할 때"
+  ],
+  "genres": {},
+  "tools": [],
+  "license": "",
+  "implementation": {
+    "method": "구현 없음(연구 기록만)",
+    "code": "",
+    "preset": ""
+  },
+  "tests": [],
+  "qc": {
+    "report": "",
+    "result": ""
+  },
+  "comparison": "흐림 채움(VN-01) 위에 올리는 라벨, 해설 머리표(DT-34)와 유사. 효과 없음",
+  "failures": [],
+  "stable_version": "",
+  "applied_in": [],
+  "performance": "",
+  "history": [
+    {
+      "at": "2026-12-23",
+      "change": "know-1223: daily 12-12 항목을 기술 DB 로 등록. 근거: DIe-AYHi4hA 약 25~55초"
+    }
+  ]
+}

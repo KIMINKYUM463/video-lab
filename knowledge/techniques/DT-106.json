@@ -1,0 +1,74 @@
+{
+  "id": "DT-106",
+  "name": "결과물 전체 화면 → 거실 TV 속 화면으로 빠지는 오프닝",
+  "category": "layout",
+  "status": "분석 완료",
+  "version": "0.1.0",
+  "analyzed_at": "2026-12-23",
+  "agent": "know-1223",
+  "references": [
+    {
+      "channel": "syElqsVWvIc",
+      "video_url": "https://www.youtube.com/watch?v=syElqsVWvIc",
+      "range": {
+        "t0": null,
+        "t1": null,
+        "f0": null,
+        "f1": null
+      }
+    }
+  ],
+  "observed": "결과물을 전체 화면으로 보이다가 TV 속에서 재생되는 장면으로 빠진다.",
+  "measured": {
+    "evidence": "daily 기록 인용 — syElqsVWvIc 약 0~5초(45초 와이드) | 화면 확인: 0초 AI 장면 전체, 5초 같은 장면 가장자리 흰 TV 테두리, 45초 거실 와이드 오른쪽 TV / Gemini 설명만: 줌아웃으로 넘어가는 방식(Gemini 설명만)",
+    "source_entry": "research/daily/2026-12-16.md",
+    "verified_by": "know-1223 은 프레임을 다시 보지 않고 daily 기록을 옮김"
+  },
+  "estimated": {
+    "values": {
+      "channel_fit": "중간",
+      "build_cost": "중간",
+      "shoot": "편집만(또는 촬영)",
+      "in_progress_tonight": false,
+      "existing_effect_pair": "브라운관 TV 틀(DT-22)과 틀 아이디어 공유. 줌아웃 빠짐은 없음"
+    },
+    "confidence": "가설(시청 효과 미검증, 조회수와는 상관일 뿐)"
+  },
+  "unknown": [
+    "움직임·등장 방식은 정지 프레임이라 확인 못 함 (Gemini 설명만 항목)",
+    "원본 해상도 글자·색 값",
+    "시청 효과",
+    "know-1223 은 원본 프레임을 다시 확인하지 않음"
+  ],
+  "purpose": "출연자 AI 영상으로 영상을 열 때. 와이드 샷 뒤 화면에 결과물을 계속 틀어 둘 수도 있다.",
+  "apply_when": [
+    "출연자 AI 영상으로 영상을 열 때. 와이드 샷 뒤 화면에 결과물을 계속 틀어 둘 수도 있다."
+  ],
+  "avoid_when": [
+    "[가설, 원본 기록에 없음] 원 영상 구성을 그대로 복제할 때(채널별 고유 스타일), 효과 없이 남발할 때"
+  ],
+  "genres": {},
+  "tools": [],
+  "license": "",
+  "implementation": {
+    "method": "구현 없음(연구 기록만)",
+    "code": "",
+    "preset": ""
+  },
+  "tests": [],
+  "qc": {
+    "report": "",
+    "result": ""
+  },
+  "comparison": "브라운관 TV 틀(DT-22)과 틀 아이디어 공유. 줌아웃 빠짐은 없음",
+  "failures": [],
+  "stable_version": "",
+  "applied_in": [],
+  "performance": "",
+  "history": [
+    {
+      "at": "2026-12-23",
+      "change": "know-1223: daily 12-16 항목을 기술 DB 로 등록. 근거: syElqsVWvIc 약 0~5초(45초 와이드)"
+    }
+  ]
+}

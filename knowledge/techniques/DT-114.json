@@ -1,0 +1,74 @@
+{
+  "id": "DT-114",
+  "name": "스톡 현장 사진 위에 지시선 라벨을 달아 개념 풀기",
+  "category": "overlay",
+  "status": "분석 완료",
+  "version": "0.1.0",
+  "analyzed_at": "2026-12-23",
+  "agent": "know-1223",
+  "references": [
+    {
+      "channel": "X6o6yYuWvt8",
+      "video_url": "https://www.youtube.com/watch?v=X6o6yYuWvt8",
+      "range": {
+        "t0": null,
+        "t1": null,
+        "f0": null,
+        "f1": null
+      }
+    }
+  ],
+  "observed": "사진 위 지점마다 지시선과 이름 라벨이 붙는다.",
+  "measured": {
+    "evidence": "daily 기록 인용 — X6o6yYuWvt8 약 105초 | 화면 확인: 어두운 배경 기자회견 스톡 사진 위 붉은 글씨 라벨(작아 읽히지 않음) / Gemini 설명만: 지시선·화각 이름이 붙는 순서(Gemini 설명만)",
+    "source_entry": "research/daily/2026-12-18.md",
+    "verified_by": "know-1223 은 프레임을 다시 보지 않고 daily 기록을 옮김"
+  },
+  "estimated": {
+    "values": {
+      "channel_fit": "낮음",
+      "build_cost": "중간",
+      "shoot": "편집만",
+      "in_progress_tonight": false,
+      "existing_effect_pair": "형광펜(marker)·캡처 카드는 박스 위주: 지시선 라벨은 없음"
+    },
+    "confidence": "가설(시청 효과 미검증, 조회수와는 상관일 뿐)"
+  },
+  "unknown": [
+    "움직임·등장 방식은 정지 프레임이라 확인 못 함 (Gemini 설명만 항목)",
+    "원본 해상도 글자·색 값",
+    "시청 효과",
+    "know-1223 은 원본 프레임을 다시 확인하지 않음"
+  ],
+  "purpose": "개념을 사진 위 위치로 풀 때.",
+  "apply_when": [
+    "개념을 사진 위 위치로 풀 때."
+  ],
+  "avoid_when": [
+    "[가설, 원본 기록에 없음] 원 영상 구성을 그대로 복제할 때(채널별 고유 스타일), 효과 없이 남발할 때"
+  ],
+  "genres": {},
+  "tools": [],
+  "license": "",
+  "implementation": {
+    "method": "구현 없음(연구 기록만)",
+    "code": "",
+    "preset": ""
+  },
+  "tests": [],
+  "qc": {
+    "report": "",
+    "result": ""
+  },
+  "comparison": "형광펜(marker)·캡처 카드는 박스 위주: 지시선 라벨은 없음",
+  "failures": [],
+  "stable_version": "",
+  "applied_in": [],
+  "performance": "",
+  "history": [
+    {
+      "at": "2026-12-23",
+      "change": "know-1223: daily 12-18 항목을 기술 DB 로 등록. 근거: X6o6yYuWvt8 약 105초"
+    }
+  ]
+}

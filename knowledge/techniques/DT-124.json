@@ -1,0 +1,74 @@
+{
+  "id": "DT-124",
+  "name": "AI 도구를 슈퍼히어로 캐릭터로 의인화한 풀스크린 일러스트",
+  "category": "broll",
+  "status": "분석 완료",
+  "version": "0.1.0",
+  "analyzed_at": "2026-12-23",
+  "agent": "know-1223",
+  "references": [
+    {
+      "channel": "4fA8EE1FlIM",
+      "video_url": "https://www.youtube.com/watch?v=4fA8EE1FlIM",
+      "range": {
+        "t0": null,
+        "t1": null,
+        "f0": null,
+        "f1": null
+      }
+    }
+  ],
+  "observed": "도구 이름 대신 캐릭터 한 장으로 역할을 보이고 훅 시작과 끝에 같은 그림을 쓴다.",
+  "measured": {
+    "evidence": "daily 기록 인용 — 4fA8EE1FlIM 약 0~5초·65초 | 화면 확인: 로고 머리 3D 히어로 3명이 도시 앞에 선 일러스트, 자막 '클로드, 챗GPT, 그리고 제미나이요.' / Gemini 설명만 항목 없음(기록 기준)",
+    "source_entry": "research/daily/2026-12-21.md",
+    "verified_by": "know-1223 은 프레임을 다시 보지 않고 daily 기록을 옮김"
+  },
+  "estimated": {
+    "values": {
+      "channel_fit": "중간",
+      "build_cost": "중간",
+      "shoot": "편집만(AI 이미지 소재, 로고 권한)",
+      "in_progress_tonight": false,
+      "existing_effect_pair": "로고 팝업(VJ-09)은 로고만: 캐릭터 일러스트는 없음"
+    },
+    "confidence": "가설(시청 효과 미검증, 조회수와는 상관일 뿐)"
+  },
+  "unknown": [
+    "움직임·등장 방식은 정지 프레임이라 확인 못 함 (Gemini 설명만 항목)",
+    "원본 해상도 글자·색 값",
+    "시청 효과",
+    "know-1223 은 원본 프레임을 다시 확인하지 않음"
+  ],
+  "purpose": "도구 3개 소개 훅. 로고 사용 권한 확인 필요.",
+  "apply_when": [
+    "도구 3개 소개 훅. 로고 사용 권한 확인 필요."
+  ],
+  "avoid_when": [
+    "[가설, 원본 기록에 없음] 원 영상 구성을 그대로 복제할 때(채널별 고유 스타일), 효과 없이 남발할 때"
+  ],
+  "genres": {},
+  "tools": [],
+  "license": "",
+  "implementation": {
+    "method": "구현 없음(연구 기록만)",
+    "code": "",
+    "preset": ""
+  },
+  "tests": [],
+  "qc": {
+    "report": "",
+    "result": ""
+  },
+  "comparison": "로고 팝업(VJ-09)은 로고만: 캐릭터 일러스트는 없음",
+  "failures": [],
+  "stable_version": "",
+  "applied_in": [],
+  "performance": "",
+  "history": [
+    {
+      "at": "2026-12-23",
+      "change": "know-1223: daily 12-21 항목을 기술 DB 로 등록. 근거: 4fA8EE1FlIM 약 0~5초·65초"
+    }
+  ]
+}

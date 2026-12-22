@@ -1,0 +1,74 @@
+{
+  "id": "DT-85",
+  "name": "남의 예시 쇼츠는 흐리게 깔고 장르 이름만 크게",
+  "category": "layout",
+  "status": "분석 완료",
+  "version": "0.1.0",
+  "analyzed_at": "2026-12-23",
+  "agent": "know-1223",
+  "references": [
+    {
+      "channel": "EXFX7A70tfQ",
+      "video_url": "https://www.youtube.com/watch?v=EXFX7A70tfQ",
+      "range": {
+        "t0": null,
+        "t1": null,
+        "f0": null,
+        "f1": null
+      }
+    }
+  ],
+  "observed": "다른 채널 세로 쇼츠를 알아볼 수 없게 흐리게 깔고 장르 이름만 얹는다. 특정 채널이 드러나지 않는다.",
+  "measured": {
+    "evidence": "daily 기록 인용 — EXFX7A70tfQ 약 40~45초 | 화면 확인: 출연자 양옆 흐린 세로 쇼츠와 '건축 쇼츠' 굵은 흰 글씨 / Gemini 설명만 항목 없음(기록 기준)",
+    "source_entry": "research/daily/2026-12-12.md",
+    "verified_by": "know-1223 은 프레임을 다시 보지 않고 daily 기록을 옮김"
+  },
+  "estimated": {
+    "values": {
+      "channel_fit": "낮음",
+      "build_cost": "중간",
+      "shoot": "편집만(예시 영상 소재 필요)",
+      "in_progress_tonight": false,
+      "existing_effect_pair": "좌우 예시 쇼츠 3분할(VJ-17)+흐림 채움(VN-01) 을 합치면 근사: 장르 이름 글씨는 없음"
+    },
+    "confidence": "가설(시청 효과 미검증, 조회수와는 상관일 뿐)"
+  },
+  "unknown": [
+    "움직임·등장 방식은 정지 프레임이라 확인 못 함 (Gemini 설명만 항목)",
+    "원본 해상도 글자·색 값",
+    "시청 효과",
+    "know-1223 은 원본 프레임을 다시 확인하지 않음"
+  ],
+  "purpose": "'요즘 ○○ 쇼츠가 많잖아요'처럼 남의 영상 유형을 예로 들 때.",
+  "apply_when": [
+    "'요즘 ○○ 쇼츠가 많잖아요'처럼 남의 영상 유형을 예로 들 때."
+  ],
+  "avoid_when": [
+    "[가설, 원본 기록에 없음] 원 영상 구성을 그대로 복제할 때(채널별 고유 스타일), 효과 없이 남발할 때"
+  ],
+  "genres": {},
+  "tools": [],
+  "license": "",
+  "implementation": {
+    "method": "구현 없음(연구 기록만)",
+    "code": "",
+    "preset": ""
+  },
+  "tests": [],
+  "qc": {
+    "report": "",
+    "result": ""
+  },
+  "comparison": "좌우 예시 쇼츠 3분할(VJ-17)+흐림 채움(VN-01) 을 합치면 근사: 장르 이름 글씨는 없음",
+  "failures": [],
+  "stable_version": "",
+  "applied_in": [],
+  "performance": "",
+  "history": [
+    {
+      "at": "2026-12-23",
+      "change": "know-1223: daily 12-12 항목을 기술 DB 로 등록. 근거: EXFX7A70tfQ 약 40~45초"
+    }
+  ]
+}

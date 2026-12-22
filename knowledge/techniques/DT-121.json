@@ -1,0 +1,74 @@
+{
+  "id": "DT-121",
+  "name": "화면 녹화 위에 인물 누끼를 크게 겹쳤다가 실습이 시작되면 우하단으로 축소",
+  "category": "layout",
+  "status": "분석 완료",
+  "version": "0.1.0",
+  "analyzed_at": "2026-12-23",
+  "agent": "know-1223",
+  "references": [
+    {
+      "channel": "Rq4ot7EOL08",
+      "video_url": "https://www.youtube.com/watch?v=Rq4ot7EOL08",
+      "range": {
+        "t0": null,
+        "t1": null,
+        "f0": null,
+        "f1": null
+      }
+    }
+  ],
+  "observed": "설명 구간엔 인물이 크게, 실습 구간엔 우하단으로 줄어든다.",
+  "measured": {
+    "evidence": "daily 기록 인용 — Rq4ot7EOL08 약 45~65초·70초 이후 | 화면 확인: 어둡게 깔린 앱 화면 위 중앙 큰 인물, 70초 이후 우하단 작은 누끼 / Gemini 설명만: 크기 변하는 움직임(Gemini 설명만)",
+    "source_entry": "research/daily/2026-12-20.md",
+    "verified_by": "know-1223 은 프레임을 다시 보지 않고 daily 기록을 옮김"
+  },
+  "estimated": {
+    "values": {
+      "channel_fit": "중간",
+      "build_cost": "중간",
+      "shoot": "촬영 필요(누끼용 배경)",
+      "in_progress_tonight": false,
+      "existing_effect_pair": "원형 얼굴캠 PIP(VJ-02, DT-76)는 둥근 창: 누끼 축소는 없음"
+    },
+    "confidence": "가설(시청 효과 미검증, 조회수와는 상관일 뿐)"
+  },
+  "unknown": [
+    "움직임·등장 방식은 정지 프레임이라 확인 못 함 (Gemini 설명만 항목)",
+    "원본 해상도 글자·색 값",
+    "시청 효과",
+    "know-1223 은 원본 프레임을 다시 확인하지 않음"
+  ],
+  "purpose": "강의에서 설명→실습으로 넘어갈 때. 누끼 소재(크로마키)가 필요.",
+  "apply_when": [
+    "강의에서 설명→실습으로 넘어갈 때. 누끼 소재(크로마키)가 필요."
+  ],
+  "avoid_when": [
+    "[가설, 원본 기록에 없음] 원 영상 구성을 그대로 복제할 때(채널별 고유 스타일), 효과 없이 남발할 때"
+  ],
+  "genres": {},
+  "tools": [],
+  "license": "",
+  "implementation": {
+    "method": "구현 없음(연구 기록만)",
+    "code": "",
+    "preset": ""
+  },
+  "tests": [],
+  "qc": {
+    "report": "",
+    "result": ""
+  },
+  "comparison": "원형 얼굴캠 PIP(VJ-02, DT-76)는 둥근 창: 누끼 축소는 없음",
+  "failures": [],
+  "stable_version": "",
+  "applied_in": [],
+  "performance": "",
+  "history": [
+    {
+      "at": "2026-12-23",
+      "change": "know-1223: daily 12-20 항목을 기술 DB 로 등록. 근거: Rq4ot7EOL08 약 45~65초·70초 이후"
+    }
+  ]
+}

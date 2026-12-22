@@ -1,0 +1,74 @@
+{
+  "id": "DT-107",
+  "name": "3D 가상 사무실 지도에서 AI 팀 위치 짚기",
+  "category": "infographic",
+  "status": "분석 완료",
+  "version": "0.1.0",
+  "analyzed_at": "2026-12-23",
+  "agent": "know-1223",
+  "references": [
+    {
+      "channel": "XrhmFDonKnE",
+      "video_url": "https://www.youtube.com/watch?v=XrhmFDonKnE",
+      "range": {
+        "t0": null,
+        "t1": null,
+        "f0": null,
+        "f1": null
+      }
+    }
+  ],
+  "observed": "AI 도구를 직원·팀처럼 방 하나씩 주고 말할 때 빨간 박스를 옮긴다.",
+  "measured": {
+    "evidence": "daily 기록 인용 — XrhmFDonKnE 약 5초·10초·95~105초 | 화면 확인: 둥근 광장에서 갈래로 뻗은 3D 미니어처 사무실 지도, 한 구역 빨간 박스 '대본팀, TTS팀' / Gemini 설명만: 박스가 옮겨 다니는 움직임(Gemini 설명만)",
+    "source_entry": "research/daily/2026-12-16.md",
+    "verified_by": "know-1223 은 프레임을 다시 보지 않고 daily 기록을 옮김"
+  },
+  "estimated": {
+    "values": {
+      "channel_fit": "낮음",
+      "build_cost": "큼",
+      "shoot": "편집만(3D 지도 제작)",
+      "in_progress_tonight": false,
+      "existing_effect_pair": "없음"
+    },
+    "confidence": "가설(시청 효과 미검증, 조회수와는 상관일 뿐)"
+  },
+  "unknown": [
+    "움직임·등장 방식은 정지 프레임이라 확인 못 함 (Gemini 설명만 항목)",
+    "원본 해상도 글자·색 값",
+    "시청 효과",
+    "know-1223 은 원본 프레임을 다시 확인하지 않음"
+  ],
+  "purpose": "AI 도구 여러 개를 팀으로 나눠 쓴다고 말할 때.",
+  "apply_when": [
+    "AI 도구 여러 개를 팀으로 나눠 쓴다고 말할 때."
+  ],
+  "avoid_when": [
+    "[가설, 원본 기록에 없음] 원 영상 구성을 그대로 복제할 때(채널별 고유 스타일), 효과 없이 남발할 때"
+  ],
+  "genres": {},
+  "tools": [],
+  "license": "",
+  "implementation": {
+    "method": "구현 없음(연구 기록만)",
+    "code": "",
+    "preset": ""
+  },
+  "tests": [],
+  "qc": {
+    "report": "",
+    "result": ""
+  },
+  "comparison": "없음",
+  "failures": [],
+  "stable_version": "",
+  "applied_in": [],
+  "performance": "",
+  "history": [
+    {
+      "at": "2026-12-23",
+      "change": "know-1223: daily 12-16 항목을 기술 DB 로 등록. 근거: XrhmFDonKnE 약 5초·10초·95~105초"
+    }
+  ]
+}

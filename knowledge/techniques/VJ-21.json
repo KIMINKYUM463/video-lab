@@ -1,78 +1,92 @@
 {
- "id": "VJ-21",
- "name": "단계 아이콘 진행 바",
- "category": "infographic",
- "status": "검수 완료",
- "version": "0.4.0",
- "analyzed_at": "2026-12-05",
- "agent": "frame-analyst(T0051 세션 직접)",
- "references": [
-  {
-   "channel": "유쾌한 케로로의 AI 개골",
-   "video_url": "https://www.youtube.com/watch?v=HcmWo88rwPQ",
-   "range": {
-    "t0": 87,
-    "t1": 102,
-    "f0": null,
-    "f1": null
-   }
-  }
- ],
- "observed": "어두운 남색 배경 가운데 둥근 사각 카드 4개(기획→가사·음악→자막·이미지→영상·썸네일)와 화살표, 말하는 단계 카드만 밝고 나머지 흐림. 약 15s 동안 단계 이동.",
- "measured": {
-  "frame_evidence": "../lab-work/T0051/sheet_<ID>.jpg (0~120s 1fps), ../lab-work/T0051/evidence.jpg",
-  "uses_in_5_videos": 1,
-  "qc_verdict": "PASS (v040_effects_qc2). ep7_full_qc: 결론 단계 바 '신청'이 0.5초 일찍 켜져 FAIL(데이터)"
- },
- "estimated": {
-  "values": {},
-  "confidence": "시각은 1fps 시트 기준 ±1s"
- },
- "unknown": [
-  "0~120s 만 봄: 본론 사용 빈도 미측정",
-  "시청 지속률 효과 미확인"
- ],
- "purpose": "가설: 긴 강의의 전체 흐름을 먼저 보여 줘 '어디까지 왔나'를 알게 한다.",
- "apply_when": [
-  "강의 도입 로드맵, 단계형 설명"
- ],
- "avoid_when": [
-  "단계 5개 초과"
- ],
- "genres": {
-  "부업 강의·인터뷰": "관찰"
- },
- "tools": [
-  "Remotion"
- ],
- "license": "",
- "implementation": {
-  "method": "Wings.tsx 이벤트/props `stepbar`, scripts/install_effects.py 로 설치",
-  "code": "effects/wings-effects.patch (Wings.tsx 패치, v0.6.0 기준)",
-  "preset": ""
- },
- "tests": [
-  "tests/check_flash.py"
- ],
- "qc": {
-  "report": "quality-control/2026-12-08_v040_effects_qc2.md",
-  "result": "PASS (v040_effects_qc2). ep7_full_qc: 결론 단계 바 '신청'이 0.5초 일찍 켜져 FAIL(데이터)"
- },
- "comparison": "",
- "failures": [
-  "ep7_full_qc: 결론 '신청' 268.07초에 켜졌으나 실제 '신청하시고'는 ~268.6초(STT 가 무음을 단어에 붙여 30.08로 잘못 잡음) — T0065"
- ],
- "stable_version": "",
- "applied_in": [],
- "performance": "",
- "history": [
-  {
-   "at": "2026-12-05",
-   "change": "T0051 프레임 확인 후 등록"
+  "id": "VJ-21",
+  "name": "단계 아이콘 진행 바",
+  "category": "infographic",
+  "status": "검수 완료",
+  "version": "0.4.0",
+  "analyzed_at": "2026-12-05",
+  "agent": "frame-analyst(T0051 세션 직접)",
+  "references": [
+    {
+      "channel": "유쾌한 케로로의 AI 개골",
+      "video_url": "https://www.youtube.com/watch?v=HcmWo88rwPQ",
+      "range": {
+        "t0": 87,
+        "t1": 102,
+        "f0": null,
+        "f1": null
+      }
+    },
+    {
+      "channel": "HNK_ePxRdwQ",
+      "video_url": "https://www.youtube.com/watch?v=HNK_ePxRdwQ",
+      "range": {
+        "t0": null,
+        "t1": null,
+        "f0": null,
+        "f1": null
+      }
+    }
+  ],
+  "observed": "어두운 남색 배경 가운데 둥근 사각 카드 4개(기획→가사·음악→자막·이미지→영상·썸네일)와 화살표, 말하는 단계 카드만 밝고 나머지 흐림. 약 15s 동안 단계 이동.",
+  "measured": {
+    "frame_evidence": "../lab-work/T0051/sheet_<ID>.jpg (0~120s 1fps), ../lab-work/T0051/evidence.jpg",
+    "uses_in_5_videos": 1,
+    "qc_verdict": "PASS (v040_effects_qc2). ep7_full_qc: 결론 단계 바 '신청'이 0.5초 일찍 켜져 FAIL(데이터)"
   },
-  {
-   "at": "2026-12-09",
-   "change": "v0.4.0 에서 Wings.tsx 효과 `stepbar` 로 구현·독립 검수 PASS → 상태 '검수 완료'"
-  }
- ]
+  "estimated": {
+    "values": {},
+    "confidence": "시각은 1fps 시트 기준 ±1s"
+  },
+  "unknown": [
+    "0~120s 만 봄: 본론 사용 빈도 미측정",
+    "시청 지속률 효과 미확인"
+  ],
+  "purpose": "가설: 긴 강의의 전체 흐름을 먼저 보여 줘 '어디까지 왔나'를 알게 한다.",
+  "apply_when": [
+    "강의 도입 로드맵, 단계형 설명"
+  ],
+  "avoid_when": [
+    "단계 5개 초과"
+  ],
+  "genres": {
+    "부업 강의·인터뷰": "관찰"
+  },
+  "tools": [
+    "Remotion"
+  ],
+  "license": "",
+  "implementation": {
+    "method": "Wings.tsx 이벤트/props `stepbar`, scripts/install_effects.py 로 설치",
+    "code": "effects/wings-effects.patch (Wings.tsx 패치, v0.6.0 기준)",
+    "preset": ""
+  },
+  "tests": [
+    "tests/check_flash.py"
+  ],
+  "qc": {
+    "report": "quality-control/2026-12-08_v040_effects_qc2.md",
+    "result": "PASS (v040_effects_qc2). ep7_full_qc: 결론 단계 바 '신청'이 0.5초 일찍 켜져 FAIL(데이터)"
+  },
+  "comparison": "",
+  "failures": [
+    "ep7_full_qc: 결론 '신청' 268.07초에 켜졌으나 실제 '신청하시고'는 ~268.6초(STT 가 무음을 단어에 붙여 30.08로 잘못 잡음) — T0065"
+  ],
+  "stable_version": "",
+  "applied_in": [],
+  "performance": "",
+  "history": [
+    {
+      "at": "2026-12-05",
+      "change": "T0051 프레임 확인 후 등록"
+    },
+    {
+      "at": "2026-12-09",
+      "change": "v0.4.0 에서 Wings.tsx 효과 `stepbar` 로 구현·독립 검수 PASS → 상태 '검수 완료'"
+    },
+    {
+      "at": "2026-12-23",
+      "change": "know-1223: 중복 합침. 근거: HNK_ePxRdwQ, 12-12 약 30~115초, 화면 확인. 변형: 01~08 번호 원 스테퍼에서 켜진 단계 아래 그 단계 도구 카드(GPT·Midjourney 등)가 펼쳐짐. 효과 stepbar 는 단계만 있고 도구 목록은 없음"
+    }
+  ]
 }

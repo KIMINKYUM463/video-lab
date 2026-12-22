@@ -1,0 +1,74 @@
+{
+  "id": "DT-126",
+  "name": "손가락 꼽는 동작에 맞춰 번호 목록이 한 줄씩 쌓이는 자막",
+  "category": "subtitle",
+  "status": "구현 진행 중",
+  "version": "0.1.0",
+  "analyzed_at": "2026-12-23",
+  "agent": "know-1223",
+  "references": [
+    {
+      "channel": "im7qOpYMa6M",
+      "video_url": "https://www.youtube.com/watch?v=im7qOpYMa6M",
+      "range": {
+        "t0": null,
+        "t1": null,
+        "f0": null,
+        "f1": null
+      }
+    }
+  ],
+  "observed": "개수를 세며 말할 때 번호와 항목만 있는 단순 글자가 한 줄씩 쌓인다.",
+  "measured": {
+    "evidence": "daily 기록 인용 — im7qOpYMa6M 약 110~115초 | 화면 확인: 손가락 3개, 왼쪽 위 '1. 상가임대인' → '2. 원룸임대인' 추가 / Gemini 설명만: 줄이 하나씩 나타나는 움직임과 손동작 타이밍(Gemini 설명만)",
+    "source_entry": "research/daily/2026-12-22.md",
+    "verified_by": "know-1223 은 프레임을 다시 보지 않고 daily 기록을 옮김"
+  },
+  "estimated": {
+    "values": {
+      "channel_fit": "높음",
+      "build_cost": "작음",
+      "shoot": "편집만",
+      "in_progress_tonight": true,
+      "existing_effect_pair": "누적 타이포(VJ-18)와 체크리스트 사이: 오늘 밤 제작 중"
+    },
+    "confidence": "가설(시청 효과 미검증, 조회수와는 상관일 뿐)"
+  },
+  "unknown": [
+    "움직임·등장 방식은 정지 프레임이라 확인 못 함 (Gemini 설명만 항목)",
+    "원본 해상도 글자·색 값",
+    "시청 효과",
+    "know-1223 은 원본 프레임을 다시 확인하지 않음"
+  ],
+  "purpose": "인터뷰에서 개수를 세어 말하는 순간.",
+  "apply_when": [
+    "인터뷰에서 개수를 세어 말하는 순간."
+  ],
+  "avoid_when": [
+    "[가설, 원본 기록에 없음] 원 영상 구성을 그대로 복제할 때(채널별 고유 스타일), 효과 없이 남발할 때"
+  ],
+  "genres": {},
+  "tools": [],
+  "license": "",
+  "implementation": {
+    "method": "구현 없음(연구 기록만)",
+    "code": "",
+    "preset": ""
+  },
+  "tests": [],
+  "qc": {
+    "report": "",
+    "result": ""
+  },
+  "comparison": "누적 타이포(VJ-18)와 체크리스트 사이: 오늘 밤 제작 중",
+  "failures": [],
+  "stable_version": "",
+  "applied_in": [],
+  "performance": "",
+  "history": [
+    {
+      "at": "2026-12-23",
+      "change": "know-1223: daily 12-22 항목을 기술 DB 로 등록. 근거: im7qOpYMa6M 약 110~115초 / 오늘 밤 다른 직원이 효과 제작 중(진행 중)"
+    }
+  ]
+}

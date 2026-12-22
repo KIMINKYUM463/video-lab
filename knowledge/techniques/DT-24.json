@@ -16,6 +16,16 @@
         "f0": null,
         "f1": null
       }
+    },
+    {
+      "channel": "4QLWlcneJig",
+      "video_url": "https://www.youtube.com/watch?v=4QLWlcneJig",
+      "range": {
+        "t0": null,
+        "t1": null,
+        "f0": null,
+        "f1": null
+      }
     }
   ],
   "observed": "흰 화면 한가운데에 출연자가 예전에 직접 찍은 저화질 셀카 영상이 작게 떠 있고, 그 위에 \"Keep shipping.\" 자막이 얹혀 있다. 지금의 깔끔한 인터뷰 화면과 화질·크기가 대비된다.",
@@ -66,6 +76,10 @@
     {
       "at": "2026-12-16",
       "change": "품질 마무리: purpose 를 daily 항목 '넣는 법'의 첫 완결 문장으로 교체, 원본에 없는 avoid_when 에 가설 표시(DT-01 은 원본 주의로 교체)"
+    },
+    {
+      "at": "2026-12-23",
+      "change": "know-1223: 중복 합침. 근거: 4QLWlcneJig, 12-17 약 45~50초, 화면 확인(모양) / 줌인은 Gemini 설명만. 변형: 어린 시절 집·소년 사진을 색 바랜 톤+위아래 흐림+비스듬한 액자로 회상 연출"
     }
   ]
 }

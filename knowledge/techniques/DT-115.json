@@ -1,0 +1,74 @@
+{
+  "id": "DT-115",
+  "name": "빈 손글씨 원에 시청자 유형을 하나씩 채워 분류하기",
+  "category": "infographic",
+  "status": "분석 완료",
+  "version": "0.1.0",
+  "analyzed_at": "2026-12-23",
+  "agent": "know-1223",
+  "references": [
+    {
+      "channel": "tuH1ZTl9s9Q",
+      "video_url": "https://www.youtube.com/watch?v=tuH1ZTl9s9Q",
+      "range": {
+        "t0": null,
+        "t1": null,
+        "f0": null,
+        "f1": null
+      }
+    }
+  ],
+  "observed": "빈 원 위에 유형 이름을 먼저 쓰고 안을 그림으로 채우며 말투 예시 한 줄을 붙인다.",
+  "measured": {
+    "evidence": "daily 기록 인용 — tuH1ZTl9s9Q 약 60~90초 | 화면 확인: 검은 칠판 손으로 그린 빈 원 3개와 유형 이름 '코딩경험✕'·'코딩입문'·'애니프사', 원 안 밈 얼굴 / Gemini 설명만: 원이 그려지는 움직임(Gemini 설명만)",
+    "source_entry": "research/daily/2026-12-18.md",
+    "verified_by": "know-1223 은 프레임을 다시 보지 않고 daily 기록을 옮김"
+  },
+  "estimated": {
+    "values": {
+      "channel_fit": "중간",
+      "build_cost": "중간",
+      "shoot": "편집만(그림 소재)",
+      "in_progress_tonight": false,
+      "existing_effect_pair": "없음"
+    },
+    "confidence": "가설(시청 효과 미검증, 조회수와는 상관일 뿐)"
+  },
+  "unknown": [
+    "움직임·등장 방식은 정지 프레임이라 확인 못 함 (Gemini 설명만 항목)",
+    "원본 해상도 글자·색 값",
+    "시청 효과",
+    "know-1223 은 원본 프레임을 다시 확인하지 않음"
+  ],
+  "purpose": "도입부 '누구를 위한 영상인지' 분류.",
+  "apply_when": [
+    "도입부 '누구를 위한 영상인지' 분류."
+  ],
+  "avoid_when": [
+    "[가설, 원본 기록에 없음] 원 영상 구성을 그대로 복제할 때(채널별 고유 스타일), 효과 없이 남발할 때"
+  ],
+  "genres": {},
+  "tools": [],
+  "license": "",
+  "implementation": {
+    "method": "구현 없음(연구 기록만)",
+    "code": "",
+    "preset": ""
+  },
+  "tests": [],
+  "qc": {
+    "report": "",
+    "result": ""
+  },
+  "comparison": "없음",
+  "failures": [],
+  "stable_version": "",
+  "applied_in": [],
+  "performance": "",
+  "history": [
+    {
+      "at": "2026-12-23",
+      "change": "know-1223: daily 12-18 항목을 기술 DB 로 등록. 근거: tuH1ZTl9s9Q 약 60~90초"
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "id": "DT-130",
+  "name": "부족한 자릿수를 점선 빈 원으로 표시한 숫자 카드",
+  "category": "overlay",
+  "status": "구현 진행 중",
+  "version": "0.1.0",
+  "analyzed_at": "2026-12-23",
+  "agent": "know-1223",
+  "references": [
+    {
+      "channel": "6cZXfueIlN8",
+      "video_url": "https://www.youtube.com/watch?v=6cZXfueIlN8",
+      "range": {
+        "t0": null,
+        "t1": null,
+        "f0": null,
+        "f1": null
+      }
+    }
+  ],
+  "observed": "숫자 옆 빈 점선 원으로 '자릿수가 모자란 격차'를 보인다.",
+  "measured": {
+    "evidence": "daily 기록 인용 — 6cZXfueIlN8 약 110초 | 화면 확인: 어두운 배경 큰 '18,100'과 오른쪽 주황 점선 빈 원 4개, 제목 '수익 회? 동그라미가 네 개 모자라요'(일부 글자 불확실) / Gemini 설명만: 숫자 컷이 팝업되는 방식(Gemini 설명만)",
+    "source_entry": "research/daily/2026-12-20.md",
+    "verified_by": "know-1223 은 프레임을 다시 보지 않고 daily 기록을 옮김"
+  },
+  "estimated": {
+    "values": {
+      "channel_fit": "중간",
+      "build_cost": "작음",
+      "shoot": "편집만",
+      "in_progress_tonight": true,
+      "existing_effect_pair": "거대 글씨(bigtype)는 있음: 빈 원 자릿수 카드는 오늘 밤 제작 중"
+    },
+    "confidence": "가설(시청 효과 미검증, 조회수와는 상관일 뿐)"
+  },
+  "unknown": [
+    "움직임·등장 방식은 정지 프레임이라 확인 못 함 (Gemini 설명만 항목)",
+    "원본 해상도 글자·색 값",
+    "시청 효과",
+    "know-1223 은 원본 프레임을 다시 확인하지 않음"
+  ],
+  "purpose": "'기대와 현실의 격차'를 숫자 하나로.",
+  "apply_when": [
+    "'기대와 현실의 격차'를 숫자 하나로."
+  ],
+  "avoid_when": [
+    "[가설, 원본 기록에 없음] 원 영상 구성을 그대로 복제할 때(채널별 고유 스타일), 효과 없이 남발할 때"
+  ],
+  "genres": {},
+  "tools": [],
+  "license": "",
+  "implementation": {
+    "method": "구현 없음(연구 기록만)",
+    "code": "",
+    "preset": ""
+  },
+  "tests": [],
+  "qc": {
+    "report": "",
+    "result": ""
+  },
+  "comparison": "거대 글씨(bigtype)는 있음: 빈 원 자릿수 카드는 오늘 밤 제작 중",
+  "failures": [],
+  "stable_version": "",
+  "applied_in": [],
+  "performance": "",
+  "history": [
+    {
+      "at": "2026-12-23",
+      "change": "know-1223: daily 12-20 항목을 기술 DB 로 등록. 근거: 6cZXfueIlN8 약 110초 / 오늘 밤 다른 직원이 효과 제작 중(진행 중)"
+    }
+  ]
+}

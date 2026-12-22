@@ -1,0 +1,74 @@
+{
+  "id": "DT-98",
+  "name": "짧은 맞장구를 '/'로 한 줄에 합친 문답 자막",
+  "category": "subtitle",
+  "status": "분석 완료",
+  "version": "0.1.0",
+  "analyzed_at": "2026-12-23",
+  "agent": "know-1223",
+  "references": [
+    {
+      "channel": "bVcorS6VYBE",
+      "video_url": "https://www.youtube.com/watch?v=bVcorS6VYBE",
+      "range": {
+        "t0": null,
+        "t1": null,
+        "f0": null,
+        "f1": null
+      }
+    }
+  ],
+  "observed": "한두 글자 대답은 새 자막을 띄우지 않고 질문 줄 끝에 ' / 네'로 붙이고 색만 바꾼다.",
+  "measured": {
+    "evidence": "daily 기록 인용 — bVcorS6VYBE 약 55초 | 화면 확인: '맞아요, 인스타 많이 보시나요? / 네' 한 줄, 대답 '네'만 노랑 / Gemini 설명만 항목 없음(기록 기준)",
+    "source_entry": "research/daily/2026-12-13.md",
+    "verified_by": "know-1223 은 프레임을 다시 보지 않고 daily 기록을 옮김"
+  },
+  "estimated": {
+    "values": {
+      "channel_fit": "중간",
+      "build_cost": "작음",
+      "shoot": "편집만",
+      "in_progress_tonight": false,
+      "existing_effect_pair": "진행자 자막 색(hostsubs)은 줄 단위 색: 같은 줄 합치기는 없음"
+    },
+    "confidence": "가설(시청 효과 미검증, 조회수와는 상관일 뿐)"
+  },
+  "unknown": [
+    "움직임·등장 방식은 정지 프레임이라 확인 못 함 (Gemini 설명만 항목)",
+    "원본 해상도 글자·색 값",
+    "시청 효과",
+    "know-1223 은 원본 프레임을 다시 확인하지 않음"
+  ],
+  "purpose": "인터뷰의 '네', '맞아요' 짧은 대답에.",
+  "apply_when": [
+    "인터뷰의 '네', '맞아요' 짧은 대답에."
+  ],
+  "avoid_when": [
+    "[가설, 원본 기록에 없음] 원 영상 구성을 그대로 복제할 때(채널별 고유 스타일), 효과 없이 남발할 때"
+  ],
+  "genres": {},
+  "tools": [],
+  "license": "",
+  "implementation": {
+    "method": "구현 없음(연구 기록만)",
+    "code": "",
+    "preset": ""
+  },
+  "tests": [],
+  "qc": {
+    "report": "",
+    "result": ""
+  },
+  "comparison": "진행자 자막 색(hostsubs)은 줄 단위 색: 같은 줄 합치기는 없음",
+  "failures": [],
+  "stable_version": "",
+  "applied_in": [],
+  "performance": "",
+  "history": [
+    {
+      "at": "2026-12-23",
+      "change": "know-1223: daily 12-13 항목을 기술 DB 로 등록. 근거: bVcorS6VYBE 약 55초"
+    }
+  ]
+}

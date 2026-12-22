@@ -1,0 +1,74 @@
+{
+  "id": "DT-108",
+  "name": "후보 화면에 원형 번호 배지를 달아 시청자에게 고르게 하기",
+  "category": "overlay",
+  "status": "분석 완료",
+  "version": "0.1.0",
+  "analyzed_at": "2026-12-23",
+  "agent": "know-1223",
+  "references": [
+    {
+      "channel": "VIPG9sRSpBA",
+      "video_url": "https://www.youtube.com/watch?v=VIPG9sRSpBA",
+      "range": {
+        "t0": null,
+        "t1": null,
+        "f0": null,
+        "f1": null
+      }
+    }
+  ],
+  "observed": "후보마다 번호 배지를 붙이고 '몇 번이 눈에 들어오나요?'를 먼저 묻는다.",
+  "measured": {
+    "evidence": "daily 기록 인용 — VIPG9sRSpBA 약 110~115초 | 화면 확인: 숙소 이미지 여러 장 위 빨간 원형 번호 ①②③④, 오른쪽 아래 진행자 원형 캠 / Gemini 설명만: 배지가 차례로 붙는 방식(Gemini 설명만)",
+    "source_entry": "research/daily/2026-12-16.md",
+    "verified_by": "know-1223 은 프레임을 다시 보지 않고 daily 기록을 옮김"
+  },
+  "estimated": {
+    "values": {
+      "channel_fit": "중간",
+      "build_cost": "작음",
+      "shoot": "편집만",
+      "in_progress_tonight": false,
+      "existing_effect_pair": "형광펜(marker)·동그라미(ring) 는 한 곳 표시: 번호 배지 다발은 없음"
+    },
+    "confidence": "가설(시청 효과 미검증, 조회수와는 상관일 뿐)"
+  },
+  "unknown": [
+    "움직임·등장 방식은 정지 프레임이라 확인 못 함 (Gemini 설명만 항목)",
+    "원본 해상도 글자·색 값",
+    "시청 효과",
+    "know-1223 은 원본 프레임을 다시 확인하지 않음"
+  ],
+  "purpose": "썸네일·상품·소재 후보 고르기 강의.",
+  "apply_when": [
+    "썸네일·상품·소재 후보 고르기 강의."
+  ],
+  "avoid_when": [
+    "[가설, 원본 기록에 없음] 원 영상 구성을 그대로 복제할 때(채널별 고유 스타일), 효과 없이 남발할 때"
+  ],
+  "genres": {},
+  "tools": [],
+  "license": "",
+  "implementation": {
+    "method": "구현 없음(연구 기록만)",
+    "code": "",
+    "preset": ""
+  },
+  "tests": [],
+  "qc": {
+    "report": "",
+    "result": ""
+  },
+  "comparison": "형광펜(marker)·동그라미(ring) 는 한 곳 표시: 번호 배지 다발은 없음",
+  "failures": [],
+  "stable_version": "",
+  "applied_in": [],
+  "performance": "",
+  "history": [
+    {
+      "at": "2026-12-23",
+      "change": "know-1223: daily 12-16 항목을 기술 DB 로 등록. 근거: VIPG9sRSpBA 약 110~115초"
+    }
+  ]
+}

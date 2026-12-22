@@ -1,0 +1,74 @@
+{
+  "id": "DT-118",
+  "name": "저서·교재 표지 카드를 말하는 사람 옆에 띄우기",
+  "category": "overlay",
+  "status": "분석 완료",
+  "version": "0.1.0",
+  "analyzed_at": "2026-12-23",
+  "agent": "know-1223",
+  "references": [
+    {
+      "channel": "AH1aF43iz0Y",
+      "video_url": "https://www.youtube.com/watch?v=AH1aF43iz0Y",
+      "range": {
+        "t0": null,
+        "t1": null,
+        "f0": null,
+        "f1": null
+      }
+    }
+  ],
+  "observed": "인물 샷은 그대로 두고 책 표지 카드만 얹는다.",
+  "measured": {
+    "evidence": "daily 기록 인용 — AH1aF43iz0Y 약 15~20초 | 화면 확인: 진행자 왼쪽 위 책 표지 이미지와 작은 제목 '처음이라면?' / Gemini 설명만: 슬라이드 인 방식(Gemini 설명만)",
+    "source_entry": "research/daily/2026-12-20.md",
+    "verified_by": "know-1223 은 프레임을 다시 보지 않고 daily 기록을 옮김"
+  },
+  "estimated": {
+    "values": {
+      "channel_fit": "중간",
+      "build_cost": "작음",
+      "shoot": "편집만(표지 이미지 필요)",
+      "in_progress_tonight": false,
+      "existing_effect_pair": "캡처 카드(capture)로 근사 가능"
+    },
+    "confidence": "가설(시청 효과 미검증, 조회수와는 상관일 뿐)"
+  },
+  "unknown": [
+    "움직임·등장 방식은 정지 프레임이라 확인 못 함 (Gemini 설명만 항목)",
+    "원본 해상도 글자·색 값",
+    "시청 효과",
+    "know-1223 은 원본 프레임을 다시 확인하지 않음"
+  ],
+  "purpose": "저서·교재를 언급할 때.",
+  "apply_when": [
+    "저서·교재를 언급할 때."
+  ],
+  "avoid_when": [
+    "[가설, 원본 기록에 없음] 원 영상 구성을 그대로 복제할 때(채널별 고유 스타일), 효과 없이 남발할 때"
+  ],
+  "genres": {},
+  "tools": [],
+  "license": "",
+  "implementation": {
+    "method": "구현 없음(연구 기록만)",
+    "code": "",
+    "preset": ""
+  },
+  "tests": [],
+  "qc": {
+    "report": "",
+    "result": ""
+  },
+  "comparison": "캡처 카드(capture)로 근사 가능",
+  "failures": [],
+  "stable_version": "",
+  "applied_in": [],
+  "performance": "",
+  "history": [
+    {
+      "at": "2026-12-23",
+      "change": "know-1223: daily 12-20 항목을 기술 DB 로 등록. 근거: AH1aF43iz0Y 약 15~20초"
+    }
+  ]
+}

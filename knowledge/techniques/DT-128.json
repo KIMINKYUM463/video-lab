@@ -1,0 +1,74 @@
+{
+  "id": "DT-128",
+  "name": "화면 속 입력값만 다른 색 알약 자막으로 읽어주기",
+  "category": "subtitle",
+  "status": "구현 진행 중",
+  "version": "0.1.0",
+  "analyzed_at": "2026-12-23",
+  "agent": "know-1223",
+  "references": [
+    {
+      "channel": "WftKqHFwVDM",
+      "video_url": "https://www.youtube.com/watch?v=WftKqHFwVDM",
+      "range": {
+        "t0": null,
+        "t1": null,
+        "f0": null,
+        "f1": null
+      }
+    }
+  ],
+  "observed": "따라 칠 입력값과 진행자 대사를 자막 색·박스 모양만으로 구분한다.",
+  "measured": {
+    "evidence": "daily 기록 인용 — WftKqHFwVDM 약 85~110초 | 화면 확인: 입력 프롬프트만 연두색 둥근 박스 자막, 진행자 대사는 흰 박스 자막 / Gemini 설명만 항목 없음(기록 기준)",
+    "source_entry": "research/daily/2026-12-22.md",
+    "verified_by": "know-1223 은 프레임을 다시 보지 않고 daily 기록을 옮김"
+  },
+  "estimated": {
+    "values": {
+      "channel_fit": "높음",
+      "build_cost": "작음",
+      "shoot": "편집만",
+      "in_progress_tonight": true,
+      "existing_effect_pair": "진행자 자막 색(hostsubs)은 화자 구분: 입력값 알약은 오늘 밤 제작 중"
+    },
+    "confidence": "가설(시청 효과 미검증, 조회수와는 상관일 뿐)"
+  },
+  "unknown": [
+    "움직임·등장 방식은 정지 프레임이라 확인 못 함 (Gemini 설명만 항목)",
+    "원본 해상도 글자·색 값",
+    "시청 효과",
+    "know-1223 은 원본 프레임을 다시 확인하지 않음"
+  ],
+  "purpose": "강의 실습 구간에서 입력 프롬프트를 읽을 때.",
+  "apply_when": [
+    "강의 실습 구간에서 입력 프롬프트를 읽을 때."
+  ],
+  "avoid_when": [
+    "[가설, 원본 기록에 없음] 원 영상 구성을 그대로 복제할 때(채널별 고유 스타일), 효과 없이 남발할 때"
+  ],
+  "genres": {},
+  "tools": [],
+  "license": "",
+  "implementation": {
+    "method": "구현 없음(연구 기록만)",
+    "code": "",
+    "preset": ""
+  },
+  "tests": [],
+  "qc": {
+    "report": "",
+    "result": ""
+  },
+  "comparison": "진행자 자막 색(hostsubs)은 화자 구분: 입력값 알약은 오늘 밤 제작 중",
+  "failures": [],
+  "stable_version": "",
+  "applied_in": [],
+  "performance": "",
+  "history": [
+    {
+      "at": "2026-12-23",
+      "change": "know-1223: daily 12-22 항목을 기술 DB 로 등록. 근거: WftKqHFwVDM 약 85~110초 / 오늘 밤 다른 직원이 효과 제작 중(진행 중)"
+    }
+  ]
+}

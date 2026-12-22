@@ -1,0 +1,74 @@
+{
+  "id": "DT-80",
+  "name": "격자로 같은 화자 클립을 증식시키는 '양산' 풍자 컷",
+  "category": "motion-graphics",
+  "status": "분석 완료",
+  "version": "0.1.0",
+  "analyzed_at": "2026-12-23",
+  "agent": "know-1223",
+  "references": [
+    {
+      "channel": "OYiVUkbB49o",
+      "video_url": "https://www.youtube.com/watch?v=OYiVUkbB49o",
+      "range": {
+        "t0": null,
+        "t1": null,
+        "f0": null,
+        "f1": null
+      }
+    }
+  ],
+  "observed": "출연자 화면이 4분할에서 16분할 이상으로 늘어 같은 얼굴이 격자를 채운다.",
+  "measured": {
+    "evidence": "daily 기록 인용 — OYiVUkbB49o 약 150초 | Gemini 설명만: 4분할→16분할 이상 증식 전체(Gemini 설명만)",
+    "source_entry": "research/daily/2026-12-12.md",
+    "verified_by": "know-1223 은 프레임을 다시 보지 않고 daily 기록을 옮김"
+  },
+  "estimated": {
+    "values": {
+      "channel_fit": "낮음",
+      "build_cost": "중간",
+      "shoot": "편집만",
+      "in_progress_tonight": false,
+      "existing_effect_pair": "없음(화면 분할 VN-05 은 자료 1~2개용)"
+    },
+    "confidence": "가설(시청 효과 미검증, 조회수와는 상관일 뿐)"
+  },
+  "unknown": [
+    "움직임·등장 방식은 정지 프레임이라 확인 못 함 (Gemini 설명만 항목)",
+    "원본 해상도 글자·색 값",
+    "시청 효과",
+    "know-1223 은 원본 프레임을 다시 확인하지 않음"
+  ],
+  "purpose": "'다들 똑같은 AI 영상을 찍어낸다'를 말하는 순간에만 짧게. 1→4→16→64 칸으로 0.3초 간격 증식 후 한 칸으로 복귀.",
+  "apply_when": [
+    "'다들 똑같은 AI 영상을 찍어낸다'를 말하는 순간에만 짧게. 1→4→16→64 칸으로 0.3초 간격 증식 후 한 칸으로 복귀."
+  ],
+  "avoid_when": [
+    "[가설, 원본 기록에 없음] 원 영상 구성을 그대로 복제할 때(채널별 고유 스타일), 효과 없이 남발할 때"
+  ],
+  "genres": {},
+  "tools": [],
+  "license": "",
+  "implementation": {
+    "method": "구현 없음(연구 기록만)",
+    "code": "",
+    "preset": ""
+  },
+  "tests": [],
+  "qc": {
+    "report": "",
+    "result": ""
+  },
+  "comparison": "없음(화면 분할 VN-05 은 자료 1~2개용)",
+  "failures": [],
+  "stable_version": "",
+  "applied_in": [],
+  "performance": "",
+  "history": [
+    {
+      "at": "2026-12-23",
+      "change": "know-1223: daily 12-12 항목을 기술 DB 로 등록. 근거: OYiVUkbB49o 약 150초"
+    }
+  ]
+}

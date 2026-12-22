@@ -1,0 +1,74 @@
+{
+  "id": "DT-78",
+  "name": "손이 펜으로 직접 써 나가는 화이트보드 애니메이션",
+  "category": "motion-graphics",
+  "status": "분석 완료",
+  "version": "0.1.0",
+  "analyzed_at": "2026-12-23",
+  "agent": "know-1223",
+  "references": [
+    {
+      "channel": "ItiZqL2EHpU",
+      "video_url": "https://www.youtube.com/watch?v=ItiZqL2EHpU",
+      "range": {
+        "t0": null,
+        "t1": null,
+        "f0": null,
+        "f1": null
+      }
+    }
+  ],
+  "observed": "흰 바탕에 실제 손이 펜을 들고 들어와 글자와 체크박스 목록을 차례로 쓴다. 사람 없이 손과 글씨만으로 설명한다.",
+  "measured": {
+    "evidence": "daily 기록 인용 — ItiZqL2EHpU 약 15·25·60·110초 | 화면 확인: 손과 글씨 장면 전체(손이 펜으로 글자·체크박스를 쓰고 110초쯤 자주색 X를 그림) / Gemini 설명만 항목 없음(기록 기준)",
+    "source_entry": "research/daily/2026-12-12.md",
+    "verified_by": "know-1223 은 프레임을 다시 보지 않고 daily 기록을 옮김"
+  },
+  "estimated": {
+    "values": {
+      "channel_fit": "중간",
+      "build_cost": "큼",
+      "shoot": "편집만(손 PNG 소재 필요)",
+      "in_progress_tonight": false,
+      "existing_effect_pair": "없음(손그림 동그라미 ring 은 한 곳 표시용이라 다름)"
+    },
+    "confidence": "가설(시청 효과 미검증, 조회수와는 상관일 뿐)"
+  },
+  "unknown": [
+    "움직임·등장 방식은 정지 프레임이라 확인 못 함 (Gemini 설명만 항목)",
+    "원본 해상도 글자·색 값",
+    "시청 효과",
+    "know-1223 은 원본 프레임을 다시 확인하지 않음"
+  ],
+  "purpose": "강의에서 '수익 구조 3가지' 같은 개념 목록을 5~10초 정리할 때. 손 그림 PNG 를 펜 끝에 맞춰 따라가게 하고 글자는 그 단어를 말하는 순간에 쓴다.",
+  "apply_when": [
+    "강의에서 '수익 구조 3가지' 같은 개념 목록을 5~10초 정리할 때. 손 그림 PNG 를 펜 끝에 맞춰 따라가게 하고 글자는 그 단어를 말하는 순간에 쓴다."
+  ],
+  "avoid_when": [
+    "[가설, 원본 기록에 없음] 원 영상 구성을 그대로 복제할 때(채널별 고유 스타일), 효과 없이 남발할 때"
+  ],
+  "genres": {},
+  "tools": [],
+  "license": "",
+  "implementation": {
+    "method": "구현 없음(연구 기록만)",
+    "code": "",
+    "preset": ""
+  },
+  "tests": [],
+  "qc": {
+    "report": "",
+    "result": ""
+  },
+  "comparison": "없음(손그림 동그라미 ring 은 한 곳 표시용이라 다름)",
+  "failures": [],
+  "stable_version": "",
+  "applied_in": [],
+  "performance": "",
+  "history": [
+    {
+      "at": "2026-12-23",
+      "change": "know-1223: daily 12-12 항목을 기술 DB 로 등록. 근거: ItiZqL2EHpU 약 15·25·60·110초"
+    }
+  ]
+}

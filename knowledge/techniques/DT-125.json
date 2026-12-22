@@ -1,0 +1,74 @@
+{
+  "id": "DT-125",
+  "name": "마트료시카 중첩 인형으로 개념 위계 풀기",
+  "category": "infographic",
+  "status": "분석 완료",
+  "version": "0.1.0",
+  "analyzed_at": "2026-12-23",
+  "agent": "know-1223",
+  "references": [
+    {
+      "channel": "koIBMQGQv8U",
+      "video_url": "https://www.youtube.com/watch?v=koIBMQGQv8U",
+      "range": {
+        "t0": null,
+        "t1": null,
+        "f0": null,
+        "f1": null
+      }
+    }
+  ],
+  "observed": "큰 것 안에 작은 것의 포함 관계를 인형 하나로 보여 준다.",
+  "measured": {
+    "evidence": "daily 기록 인용 — koIBMQGQv8U 약 75~115초 | 화면 확인: '러시아 인형 · 마트료시카' 제목, 인형 1→5개, 배에 'AI'·'머신러닝'·'딥러닝'·'생성형 AI'·'LLM', 115초 LLM 확대 / Gemini 설명만: 인형이 하나씩 열리는 움직임(Gemini 설명만)",
+    "source_entry": "research/daily/2026-12-22.md",
+    "verified_by": "know-1223 은 프레임을 다시 보지 않고 daily 기록을 옮김"
+  },
+  "estimated": {
+    "values": {
+      "channel_fit": "중간",
+      "build_cost": "큼",
+      "shoot": "편집만(인형 일러스트)",
+      "in_progress_tonight": false,
+      "existing_effect_pair": "없음"
+    },
+    "confidence": "가설(시청 효과 미검증, 조회수와는 상관일 뿐)"
+  },
+  "unknown": [
+    "움직임·등장 방식은 정지 프레임이라 확인 못 함 (Gemini 설명만 항목)",
+    "원본 해상도 글자·색 값",
+    "시청 효과",
+    "know-1223 은 원본 프레임을 다시 확인하지 않음"
+  ],
+  "purpose": "'AI 도구→자동화→에이전트' 같은 포함 관계 용어 정리.",
+  "apply_when": [
+    "'AI 도구→자동화→에이전트' 같은 포함 관계 용어 정리."
+  ],
+  "avoid_when": [
+    "[가설, 원본 기록에 없음] 원 영상 구성을 그대로 복제할 때(채널별 고유 스타일), 효과 없이 남발할 때"
+  ],
+  "genres": {},
+  "tools": [],
+  "license": "",
+  "implementation": {
+    "method": "구현 없음(연구 기록만)",
+    "code": "",
+    "preset": ""
+  },
+  "tests": [],
+  "qc": {
+    "report": "",
+    "result": ""
+  },
+  "comparison": "없음",
+  "failures": [],
+  "stable_version": "",
+  "applied_in": [],
+  "performance": "",
+  "history": [
+    {
+      "at": "2026-12-23",
+      "change": "know-1223: daily 12-22 항목을 기술 DB 로 등록. 근거: koIBMQGQv8U 약 75~115초"
+    }
+  ]
+}

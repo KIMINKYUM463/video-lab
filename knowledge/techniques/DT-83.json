@@ -1,0 +1,74 @@
+{
+  "id": "DT-83",
+  "name": "훅 한 문단을 장소를 바꿔 가며 이어 말하기",
+  "category": "shooting",
+  "status": "분석 완료",
+  "version": "0.1.0",
+  "analyzed_at": "2026-12-23",
+  "agent": "know-1223",
+  "references": [
+    {
+      "channel": "gueAKCWZFT4",
+      "video_url": "https://www.youtube.com/watch?v=gueAKCWZFT4",
+      "range": {
+        "t0": null,
+        "t1": null,
+        "f0": null,
+        "f1": null
+      }
+    }
+  ],
+  "observed": "미리보기 30초 동안 같은 바스트 구도로 장소만 바뀌고 문장이 끊기지 않는다.",
+  "measured": {
+    "evidence": "daily 기록 인용 — gueAKCWZFT4 약 0~30초 | 화면 확인: 부스 앞·상가 길·공원 벤치·횡단보도로 장소가 바뀌며 말이 이어짐 / Gemini 설명만 항목 없음(기록 기준)",
+    "source_entry": "research/daily/2026-12-12.md",
+    "verified_by": "know-1223 은 프레임을 다시 보지 않고 daily 기록을 옮김"
+  },
+  "estimated": {
+    "values": {
+      "channel_fit": "중간",
+      "build_cost": "중간",
+      "shoot": "촬영 필요",
+      "in_progress_tonight": false,
+      "existing_effect_pair": "없음(촬영 계획 사항)"
+    },
+    "confidence": "가설(시청 효과 미검증, 조회수와는 상관일 뿐)"
+  },
+  "unknown": [
+    "움직임·등장 방식은 정지 프레임이라 확인 못 함 (Gemini 설명만 항목)",
+    "원본 해상도 글자·색 값",
+    "시청 효과",
+    "know-1223 은 원본 프레임을 다시 확인하지 않음"
+  ],
+  "purpose": "야외 인터뷰에서 훅 대사를 장소 3~4곳에서 같은 구도로 한 번씩 찍고 문장 단위로 붙인다. 본편은 첫 장소로 돌아간다.",
+  "apply_when": [
+    "야외 인터뷰에서 훅 대사를 장소 3~4곳에서 같은 구도로 한 번씩 찍고 문장 단위로 붙인다. 본편은 첫 장소로 돌아간다."
+  ],
+  "avoid_when": [
+    "[가설, 원본 기록에 없음] 원 영상 구성을 그대로 복제할 때(채널별 고유 스타일), 효과 없이 남발할 때"
+  ],
+  "genres": {},
+  "tools": [],
+  "license": "",
+  "implementation": {
+    "method": "구현 없음(연구 기록만)",
+    "code": "",
+    "preset": ""
+  },
+  "tests": [],
+  "qc": {
+    "report": "",
+    "result": ""
+  },
+  "comparison": "없음(촬영 계획 사항)",
+  "failures": [],
+  "stable_version": "",
+  "applied_in": [],
+  "performance": "",
+  "history": [
+    {
+      "at": "2026-12-23",
+      "change": "know-1223: daily 12-12 항목을 기술 DB 로 등록. 근거: gueAKCWZFT4 약 0~30초"
+    }
+  ]
+}

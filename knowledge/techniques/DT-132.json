@@ -1,0 +1,76 @@
+{
+  "id": "DT-132",
+  "name": "작업 화면 전체 조망 후 구역별 확대·패닝",
+  "category": "layout",
+  "status": "구현 완료",
+  "version": "0.1.0",
+  "analyzed_at": "2026-12-23",
+  "agent": "know-1223",
+  "references": [
+    {
+      "channel": "8nML6B7poHM",
+      "video_url": "https://www.youtube.com/watch?v=8nML6B7poHM",
+      "range": {
+        "t0": null,
+        "t1": null,
+        "f0": null,
+        "f1": null
+      }
+    }
+  ],
+  "observed": "복잡한 작업 캔버스 전체를 먼저 보이고 설명하는 구역만 확대해 옆으로 밀며 이동한다.",
+  "measured": {
+    "evidence": "daily 기록 인용 — 8nML6B7poHM 약 60~100초 | 화면 확인: 60~70초 전체 캔버스, 75~95초 확대 구역, 100초 이후 다른 구역, 좌하단 얼굴 캠 / Gemini 설명만: 확대·이동하는 움직임(Gemini 설명만)",
+    "source_entry": "research/daily/2026-12-18.md",
+    "verified_by": "know-1223 은 프레임을 다시 보지 않고 daily 기록을 옮김"
+  },
+  "estimated": {
+    "values": {
+      "channel_fit": "높음",
+      "build_cost": "중간",
+      "shoot": "편집만",
+      "in_progress_tonight": false,
+      "existing_effect_pair": "구역별 확대(engine/zone_zoom.py). 구역 자동 찾기는 오늘 밤 제작 중"
+    },
+    "confidence": "가설(시청 효과 미검증, 조회수와는 상관일 뿐)"
+  },
+  "unknown": [
+    "움직임·등장 방식은 정지 프레임이라 확인 못 함 (Gemini 설명만 항목)",
+    "원본 해상도 글자·색 값",
+    "시청 효과",
+    "know-1223 은 원본 프레임을 다시 확인하지 않음"
+  ],
+  "purpose": "복잡한 화면 녹화 강의에서 지금 설명하는 위치를 안내.",
+  "apply_when": [
+    "복잡한 화면 녹화 강의에서 지금 설명하는 위치를 안내."
+  ],
+  "avoid_when": [
+    "[가설, 원본 기록에 없음] 원 영상 구성을 그대로 복제할 때(채널별 고유 스타일), 효과 없이 남발할 때"
+  ],
+  "genres": {},
+  "tools": [],
+  "license": "",
+  "implementation": {
+    "method": "편집 프로그램 효과로 있음",
+    "code": "engine/zone_zoom.py",
+    "preset": ""
+  },
+  "tests": [
+    "tests/test_zone_zoom.py"
+  ],
+  "qc": {
+    "report": "",
+    "result": ""
+  },
+  "comparison": "구역별 확대(engine/zone_zoom.py). 구역 자동 찾기는 오늘 밤 제작 중",
+  "failures": [],
+  "stable_version": "",
+  "applied_in": [],
+  "performance": "",
+  "history": [
+    {
+      "at": "2026-12-23",
+      "change": "know-1223: daily 12-18 항목을 기술 DB 로 등록. 근거: 8nML6B7poHM 약 60~100초"
+    }
+  ]
+}
