@@ -14,7 +14,8 @@
   python analyze/overlapqc.py VIDEO --logo 0.06                 # 로고-자막 접촉 후보 켜기(기본 꺼짐)
   python analyze/overlapqc.py VIDEO --at 290.0                  # 한 시각만 진단(검출기별 수치 출력)
 설정: --min-score 3(경계를 가로지른 획 수) --min-spread 8(그 획이 퍼진 16px 칸 수) --max-gap 2(배지-글자 빈칸 px)
-출력 json: candidates[{type, t0, t1, n, score, at, frame, ...}], settings, count. 원자료 overlapqc_raw.jsonl.
+출력 json: candidates[{type, t0, t1, n, score, at, frame, ...}], settings, count. 원자료 overlapqc_raw.jsonl
+      (샘플마다 ov·bd·cl·cam. cam 이 없는 예전 raw 를 --regroup 하면 카메라 제외는 적용 안 됨).
 
 방법 (CPU, 960x540 으로 줄여 0.5초 간격, 23분 영상 약 6분):
   overlap  시간 전후 비교. 바뀐 영역 M(화면 아래쪽, 폭 0.2W 이상, 높이 0.3H 이하) 경계를 가로지르는 획 중
@@ -28,6 +29,11 @@
            border: 보이는 패널 세로 테두리(150px 이상)에 같은 글줄이 양쪽 다 잘려 붙음(12-24 13:43 시연 제목).
   logo     (선택) 화면 왼쪽 아래 로고 둘레 1~4px 에 닿은 획 비율 ≥ 문턱. 12-24 로고가 자막 첫 글자를 덮은 곳 0.08~0.14.
   같은 종류 후보가 3초 안에 이어지면 한 구간으로 묶는다. overlap 외에는 2샘플(1초) 미만 구간을 버린다.
+  제외 규칙(2026-12-23 3차, 업로드된 4편 재검수 틀림 원인):
+    overlap  가로지른 획 중 바깥 부분이 두 프레임 모두에 있는 것의 퍼짐(spread2) ≥ 5 → 빈 곳 위에서 페이드로 나타나고 사라지는 배너 제외
+    badge    같은 반지름 원이 같은 줄에서 6r 안에 붙어 나란하면(앞뒤 10초 안 한 번이라도) 탭·칩·체크박스 줄 → 제외
+    clip     카메라 장면(camera_scene: graphic_ratio<0.65 이고 살색 덩어리 ≥4%) 샘플은 clip 검사 제외(책장 책등·판서 글씨).
+             하단 흐르는 글 띠는 아래 8% 를 검사하지 않아 원래 제외된다(12-21-07 속보 띠 0.955~0.985H).
 
 적용 조건: 16:9 설명·강의 영상(장표+카드+자막), AI윙스랩 렌더 형식. 다른 템플릿은 로고 위치·자막 띠 높이를 다시 재야 한다.
 한계: 덮개와 장표가 같은 프레임에 함께 나타나 끝까지 같이 있으면 overlap 을 못 잡는다. 화면 녹화 내용 변화·자막 교체가
@@ -123,15 +129,33 @@ def overlap_event(prev, cur, diff_thr=18, ring=4, min_graphic=0.65, max_h=0.3):
             # E0 프레임에서: 안쪽 경계 획이 다른 프레임엔 없음(바뀜) + 바로 바깥에 이어지는 획(안 바뀜)
             gone = (E0 & in_r & ~(cv2.dilate(E1.astype(np.uint8), k(1)) > 0)).astype(np.uint8)
             cross = E0 & out_r & (cv2.dilate(gone, k(5)) > 0)
-            nc, cl, cst, _ = cv2.connectedComponentsWithStats(cross.astype(np.uint8), connectivity=8)
-            # 퍼짐: 가로지른 조각이 놓인 서로 다른 16px(960 기준) 칸 수. 자막 띠 양 끝처럼 한두 곳만 닿으면 작다
-            res[name] = (int(nc - 1), len({(int(c[0]) // 8, int(c[1]) // 8) for c in cst[1:, :2] + cst[1:, 2:4] // 2}))
+            sp = []
+            # 두 번째 값: 바깥 획이 두 프레임 모두에 있는 것만(덮인 글줄의 안 덮인 부분). 빈 곳 위에서 배너가 페이드로 나타나거나
+            # 사라질 때 배너 자기 글자 끝이 바뀐 영역 밖으로 살짝 나온 것은 한 프레임에만 있어 0~1 이 된다 (12-22 실측 11건)
+            for cr in (cross, cross & (cv2.dilate(E1.astype(np.uint8), k(1)) > 0)):
+                nc, cl, cst, _ = cv2.connectedComponentsWithStats(cr.astype(np.uint8), connectivity=8)
+                # 퍼짐: 가로지른 조각이 놓인 서로 다른 16px(960 기준) 칸 수. 자막 띠 양 끝처럼 한두 곳만 닿으면 작다
+                sp += [int(nc - 1), len({(int(c[0]) // 8, int(c[1]) // 8) for c in cst[1:, :2] + cst[1:, 2:4] // 2})]
+            res[name] = tuple(sp)
         kind = max(res, key=lambda q: res[q][1])
         if best is None or res[kind][1] > best["spread"]:
-            best = {"kind": kind, "score": res[kind][0], "spread": res[kind][1],
+            best = {"kind": kind, "score": res[kind][0], "spread": res[kind][1], "spread2": res[kind][3],
                     "other": res["revealed" if kind == "covered" else "covered"][0],
                     "frac": round(float(frac), 4), "bbox": [int(x) * 2, int(y) * 2, int(x + ww) * 2, int(y + hh) * 2]}
     return best
+
+
+def camera_scene(bgr, max_graphic=0.65, min_skin=0.04):
+    """카메라(사람) 장면인가: 평평한 그래픽이 아니고(graphic_ratio<0.65) 살색 덩어리가 화면의 4% 이상.
+    살색 = YCrCb 피부 범위 + HSV 채도 25~140 (빨간 사과처럼 채도 높은 녹화 화면 거르기, 12-23 17:29 사과 0.026).
+    실측: 앵커·판서 카메라 0.036~0.16, 녹화·장표 0~0.026 (2026-12-21~27 9편 clip 후보 프레임). 화면 녹화 속 얼굴이 크면 오판할 수 있다."""
+    if graphic_ratio(bgr) >= max_graphic:
+        return False
+    m = (cv2.inRange(cv2.cvtColor(bgr, cv2.COLOR_BGR2YCrCb), (40, 138, 80), (235, 172, 125))
+         & cv2.inRange(cv2.cvtColor(bgr, cv2.COLOR_BGR2HSV), (0, 25, 60), (25, 140, 255)))
+    m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
+    n, _, st, _ = cv2.connectedComponentsWithStats(m, 8)
+    return n > 1 and st[1:, 4].max() >= min_skin * m.size
 
 
 # ---------- (c) badge ----------
@@ -221,7 +245,7 @@ def edge_clip(bgr, edge_runs=3, cut_runs=4):
     g = cv2.cvtColor(bgr, cv2.COLOR_BGR2GRAY)
     T = (np.abs(g.astype(np.int16) - cv2.medianBlur(g, 31).astype(np.int16)) > 40).astype(np.uint8)
     T[:int(0.06 * H)] = 0
-    T[int(0.92 * H):] = 0  # 로고·진행 막대 줄 제외
+    T[int(0.92 * H):] = 0  # 로고·진행 막대·하단 흐르는 글 띠(12-21-07 속보 띠 0.955~0.985H) 줄 제외
     out = []
     for side, xs in (("left", slice(0, 2)), ("right", slice(W - 2, W))):
         col = T[:, xs].any(1)
@@ -316,7 +340,8 @@ def scan(video, fps=2.0, t0=0.0, t1=0.0, raw_path=None):
         same = prev is not None and (cv2.absdiff(_small(prev), _small(f)) > 18).mean() < 0.0005  # 정지 장표: 앞 샘플 결과 재사용
         raw.append({"t": t, "ov": overlap_event(prev, f) if prev is not None and not same else None,
                     "bd": raw[-1]["bd"] if same else badges(f),
-                    "cl": raw[-1]["cl"] if same else edge_clip(f)})
+                    "cl": raw[-1]["cl"] if same else edge_clip(f),
+                    "cam": raw[-1]["cam"] if same else bool(camera_scene(f))})
         crops.append(cv2.cvtColor(f[y0:y1, x0:x1], cv2.COLOR_BGR2GRAY))
         prev = f
     for r, v in zip(raw, logo_contact(crops) if crops else []):
@@ -326,19 +351,37 @@ def scan(video, fps=2.0, t0=0.0, t1=0.0, raw_path=None):
     return raw
 
 
-def hits_of(raw, min_score=3, max_gap=2, min_spread=8, logo_thr=None):
+def tab_rows(raw, near=6.0):
+    """[(t, y, r)] 같은 반지름 원이 같은 줄에서 near*r 안에 붙어 나란한 곳 = 단계 탭·칩·체크박스 줄 (12-21-19 탭 '✓숙소' 칩 오탐 8).
+    번호 배지는 카드마다 하나라 이웃 배지가 10r 이상 떨어진다(정답 5곳 10.1~27r)."""
+    out = []
+    for r in raw:
+        for b in r["bd"]:
+            if any(o is not b and abs(o["c"][2] - b["c"][2]) <= 2 and abs(o["c"][1] - b["c"][1]) <= 6
+                   and abs(o["c"][0] - b["c"][0]) <= near * b["c"][2] for o in r["bd"]):
+                out.append((r["t"], b["c"][1], b["c"][2]))
+    return out
+
+
+def hits_of(raw, min_score=3, max_gap=2, min_spread=8, logo_thr=None, tab_window=10.0, min_spread2=5):
     hits = []
+    tabs = tab_rows(raw)
+    # 탭 줄은 샘플마다 원이 다 잡히지 않아(띄엄띄엄 2배 간격) 앞뒤 tab_window 초 안에 한 번이라도 탭으로 보인 줄이면 뺀다
+    in_tab = lambda t, b: any(abs(tt - t) <= tab_window and abs(ty - b["c"][1]) <= 6 and abs(tr - b["c"][2]) <= 2 for tt, ty, tr in tabs)
     for r in raw:
         if logo_thr is not None and r.get("lg", 0) >= logo_thr:  # 기본 꺼짐: 12-23 배너가 로고를 덮는 것까지 잡혀 영상당 17개
             hits.append((r["t"], "logo", {"contact": r["lg"]}))
-        if r["ov"] and r["ov"]["score"] >= min_score and r["ov"].get("spread", 99) >= min_spread:
+        # spread2: 두 프레임 모두에 있는 바깥 획만 센 퍼짐. 페이드 배너 0~1, 배너가 면책 문구를 덮고 걷힘(12-26 13:51) 5~6
+        if r["ov"] and r["ov"]["score"] >= min_score and r["ov"].get("spread", 99) >= min_spread and r["ov"].get("spread2", 99) >= min_spread2:
             hits.append((r["t"], "overlap", r["ov"]))
         # 아래 자막 띠(y>0.78H)의 원은 외곽선 자막 글자('ㅇ','0')가 대부분이라 뺀다 (12-26 실측 18개 중 14개)
         # 번호 배지는 단계 카드에 2개 이상 같은 크기로 줄(같은 y) 또는 열(같은 x)을 이룬다 → 짝 없는 원(이모지·글자)은 버림
         sib = lambda b: any(o is not b and abs(o["c"][2] - b["c"][2]) <= 2 and
                             (abs(o["c"][1] - b["c"][1]) <= 6 or abs(o["c"][0] - b["c"][0]) <= 6) for o in r["bd"])
-        hits += [(r["t"], "badge", b) for b in r["bd"] if b["gap"] <= max_gap and b["c"][1] <= 0.78 * H and sib(b)]
-        hits += [(r["t"], "clip", c) for c in r["cl"]]
+        hits += [(r["t"], "badge", b) for b in r["bd"] if b["gap"] <= max_gap and b["c"][1] <= 0.78 * H and sib(b) and not in_tab(r["t"], b)]
+        # 카메라 장면의 화면 끝 글자(책장 책등·판서 손글씨)는 연출이지 잘린 자막이 아니다 (12-21-07 7건, 12-25·26 판서 4건)
+        if not r.get("cam"):
+            hits += [(r["t"], "clip", c) for c in r["cl"]]
     return hits
 
 
@@ -419,7 +462,7 @@ def run(video, fps=2.0, t0=0.0, t1=0.0, with_frames=True, regroup=False, min_sco
     for s in segs:
         s["time"] = f"{mmss(s['t0'])}~{mmss(s['t1'])}"
     res = {"video": str(Path(video).resolve()), "fps": fps, "range": [t0, t1], "samples": len(raw),
-           "settings": {"min_score": min_score, "min_spread": min_spread, "logo_thr": logo_thr, "max_gap": max_gap, "min_len": min_len}, "candidates": segs,
+           "settings": {"min_score": min_score, "min_spread": min_spread, "min_spread2": 5, "logo_thr": logo_thr, "max_gap": max_gap, "min_len": min_len}, "candidates": segs,
            "count": {k: sum(s["type"] == k for s in segs) for k in ("overlap", "badge", "clip", "logo")}}
     (d / "overlapqc.json").write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
     return res

@@ -8,9 +8,12 @@
               안 보이는 패널 끝 잘림(가로선 2개가 같은 열에서 끝남) → 후보, 가로선 없음 → 없음,
               보이는 패널 양쪽 테두리에서 같은 제목 잘림 → border 후보, 한쪽만·안 잘림 → 없음
    - logo:    로고 밑으로 들어간 자막 첫 글자 → 접촉값 >0, 떨어진 글자 → 0
-   - group:   3초 안 후보 묶기, 1샘플 badge 버리기, 배지 짝·자막 띠 규칙
+   - group:   3초 안 후보 묶기, 1샘플 badge 버리기, 배지 짝·자막 띠 규칙, 탭 줄(같은 크기 원 4r 간격) 배지 제외, 카메라 장면 clip 제외
+   - camera:  잡음 바탕+살색 덩어리 → 카메라, 장표·살색 없음·빨간 사과 → 아님
+   - ticker:  하단 흐르는 글 띠가 화면 양끝에서 잘려도 clip 아님
 2) OVERLAPQC_SRC(완성본 폴더, <날짜>/<날짜>_최종.mp4) 가 있으면 12-23~26 검수 high 13건을 ±6초 잘라 돌려
-   종류가 맞는 후보가 나오는지 assert. 없으면 건너뜀. 끄기: OVERLAPQC_REAL=0
+   종류가 맞는 후보가 나오는지 assert. 틀림으로 판정된 실제 후보 7곳(REAL_NEG: 배너 페이드·책장·탭)은 다시 안 나오는지 assert.
+   없으면 건너뜀. 끄기: OVERLAPQC_REAL=0
 """
 import os, sys, tempfile
 from pathlib import Path
@@ -184,12 +187,58 @@ def test_group():
            {"t": 2.0, "ov": None, "cl": [], "bd": [{"c": [60, 134, 17], "gap": 0}]},
            {"t": 3.0, "ov": None, "cl": [], "bd": [{"c": [60, 470, 17], "gap": 0}, {"c": [300, 470, 17], "gap": 0}]}]
     assert [t for t, k, _ in oq.hits_of(raw)] == [1.0], oq.hits_of(raw)
+    # (3차) 같은 크기 원이 4r 간격으로 나란한 탭 줄(12-21-19 '1숙소 2사진 3영상…' 칩)은 배지 아님.
+    # 탭 줄이 한 샘플에서만 촘촘히 보이고 다음 샘플엔 띄엄띄엄 잡혀도 10초 안이면 뺀다. 카드마다 하나인 번호 배지(13r 간격)는 그대로
+    tab = lambda t, xs: {"t": t, "ov": None, "cl": [], "bd": [{"c": [x, 122, 13], "gap": 0} for x in xs]}
+    raw = [tab(1.0, [524, 582, 639, 697, 754]), tab(1.5, [524, 639, 754]), tab(30.0, [60, 290, 520])]
+    assert [t for t, k, _ in oq.hits_of(raw) if k == "badge"] == [30.0] * 3, oq.hits_of(raw)
+    # (3차) 바깥 획이 두 프레임 모두에 있는 퍼짐(spread2)이 5 미만이면 페이드 배너로 보고 버린다. spread2 없는 예전 raw 는 통과
+    ev = lambda sp2: {"score": 12, "spread": 12, "spread2": sp2, "kind": "covered", "bbox": [0, 0, 1, 1]}
+    raw = [{"t": 1.0, "ov": ev(0), "bd": [], "cl": []}, {"t": 2.0, "ov": ev(5), "bd": [], "cl": []},
+           {"t": 3.0, "ov": {k: v for k, v in ev(0).items() if k != "spread2"}, "bd": [], "cl": []}]
+    assert [t for t, k, _ in oq.hits_of(raw)] == [2.0, 3.0], oq.hits_of(raw)
+    # (3차) 카메라 장면(cam) 샘플의 clip 은 버린다(책장 책등·판서 글씨). 그래픽 장면 clip 은 그대로
+    cl = [{"where": "frame", "side": "right", "x": 959, "y0": 200, "y1": 260, "runs": 3}]
+    raw = [{"t": 1.0, "ov": None, "bd": [], "cl": cl, "cam": True}, {"t": 2.0, "ov": None, "bd": [], "cl": cl, "cam": False},
+           {"t": 3.0, "ov": None, "bd": [], "cl": cl}]  # cam 없는 예전 raw 는 그래픽으로 본다
+    assert [t for t, k, _ in oq.hits_of(raw)] == [2.0, 3.0], oq.hits_of(raw)
     print("group ok")
+
+
+def test_camera():
+    """camera_scene: 잡음 바탕(카메라) + 살색 얼굴 덩어리 → True. 평평한 장표, 살색 없는 잡음, 채도 높은 빨강(사과 녹화) → False."""
+    rng = np.random.default_rng(5)
+    noise = np.clip(rng.normal(110, 14, (H, W, 3)), 0, 255).astype(np.uint8)
+    face = noise.copy()
+    cv2.ellipse(face, (480, 200), (70, 95), 0, 0, 360, (120, 150, 205), -1)  # BGR 살색
+    face = np.clip(face.astype(np.int16) + rng.integers(-3, 4, face.shape), 0, 255).astype(np.uint8)
+    assert oq.camera_scene(face), "카메라+얼굴"
+    assert not oq.camera_scene(noise), "살색 없음"
+    assert not oq.camera_scene(bgr(slide())), "장표"
+    apple = noise.copy()
+    cv2.ellipse(apple, (480, 200), (70, 95), 0, 0, 360, (40, 40, 210), -1)  # 채도 높은 빨강
+    assert not oq.camera_scene(apple), "빨간 사과"
+    print("camera ok")
+
+
+def test_ticker():
+    """하단 흐르는 글 띠(12-21-07 속보 띠, 0.955~0.985H)가 화면 양끝에서 잘려도 clip 후보가 아니다 (아래 8% 는 검사 안 함)."""
+    im = Image.new("RGB", (W, H), (235, 238, 240))
+    ImageDraw.Draw(im).rectangle((0, int(0.95 * H), W, H), fill=(220, 40, 40))
+    text(im, (-30, int(0.952 * H)), "● AI 여행숏폼 프로그램 무료 공개  ● 숙소 링크 하나로 대본·목소리·자막까지  ● 여행 숏폼 계정 31곳 조사", 15, (255, 255, 255))
+    assert not oq.edge_clip(bgr(im)), oq.edge_clip(bgr(im))
+    print("ticker ok")
 
 
 REAL = [("2026-12-23", 290.0, "a"), ("2026-12-23", 484.0, "a"), ("2026-12-23", 378.0, "c"), ("2026-12-23", 560.0, "c"),
         ("2026-12-23", 922.0, "b"), ("2026-12-25", 228.0, "a"), ("2026-12-25", 330.0, "c"), ("2026-12-25", 359.0, "a"),
         ("2026-12-24", 826.0, "b"), ("2026-12-26", 117.0, "b"), ("2026-12-26", 212.0, "a"), ("2026-12-26", 393.8, "a"), ("2026-12-26", 470.0, "a")]
+
+
+# (3차) 틀림으로 판정된 실제 후보: 이 시각 ±0.5초에 해당 종류 후보가 다시 나오면 안 된다 (pub-1223 재검수·tune-1223 판정)
+REAL_NEG = [("2026-12-22", 268.5, "a"), ("2026-12-22", 365.0, "a"), ("2026-12-22", 447.5, "a"),     # 빈 곳 위 배너 페이드
+            ("2026-12-21-07", 40.0, "b"), ("2026-12-21-07", 395.0, "b"),                         # 카메라 장면 책장
+            ("2026-12-21-19", 280.0, "c"), ("2026-12-21-19", 300.0, "c")]                        # 단계 탭 줄
 
 
 def test_real():
@@ -210,6 +259,15 @@ def test_real():
         hit += bool(got)
     print(f"real 재현 {hit}/{len(REAL)}")
     assert hit >= 0.8 * len(REAL), hit
+    for day, t, typ in REAL_NEG:
+        v = src / day / f"{day}_최종.mp4"
+        if not v.exists():
+            continue
+        segs = oq.group(oq.hits_of(oq.scan(v, 2.0, max(0.0, t - 6), t + 6)), 2.0)
+        fam = {"a": {"overlap"}, "b": {"clip"}, "c": {"badge"}}[typ]
+        bad = [(s["type"], s["t0"], s["t1"]) for s in segs if s["type"] in fam and s["t0"] - 0.5 <= t <= s["t1"] + 0.5]
+        print(f"real-neg {day} {t:7.1f} {typ} → {bad or '없음'}")
+        assert not bad, (day, t, bad)
 
 
 if __name__ == "__main__":
@@ -219,5 +277,7 @@ if __name__ == "__main__":
     test_clip()
     test_logo()
     test_group()
+    test_camera()
+    test_ticker()
     test_real()
     print("ALL OK")

@@ -44,6 +44,18 @@ def main():
     # (2차) 어두운 팝업: 모양 그대로 어두워지면 dip 이 아니다
     w = g.copy(); w[200:208] = a * 0.35 + 5
     assert not any("dip" in t for t, _, _ in kinds(w.astype(np.uint8))), kinds(w.astype(np.uint8))
+    # (3차) 하드 컷(카메라 프레이밍 바꾸기): 말하는 사람 정도의 작은 움직임(d≈1.2) 뒤 한 프레임에 다른 화면으로 바뀌고 그대로
+    # -> pop 아님 (12-21-07 1:00.90·6:33.03 실측 오탐). 같은 잡음 위 진짜 확대 pop 은 그대로 잡혀야 한다
+    rng = np.random.default_rng(3)
+    jit = rng.uniform(-2.2, 2.2, g.shape).astype(np.float32)
+    h = g + jit; h[150:] = b + jit[150:]
+    assert not any("pop" in t for t, _, _ in kinds(np.clip(h, 0, 255).astype(np.uint8))), kinds(np.clip(h, 0, 255).astype(np.uint8))
+    x = g.copy()
+    for k in range(1, 13):
+        al = 0.8 * (k / 12) ** 2
+        x[100 + k] = a * (1 - al) + b * al
+    x = x + jit
+    assert any("pop" in t for t, _, _ in kinds(np.clip(x, 0, 255).astype(np.uint8))), kinds(np.clip(x, 0, 255).astype(np.uint8))
     print("ok")
 
 if __name__ == "__main__":
