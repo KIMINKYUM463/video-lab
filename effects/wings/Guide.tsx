@@ -1,3 +1,20 @@
+/*
+ * Guide.tsx — 화면 녹화 강의용 설명 라벨(callout, DT-119) · 입력값 알약(typed, DT-128)
+ * 입력(props.events 항목, 시각은 섹션 타임라인 초):
+ *  callout {type:'callout', t0, t1, x, y, w, h (원본 녹화 px, 확대 전 좌표), text (12자 안팎), side?:'right'|'left'|'below'|'above', track?:[{t, dx, dy}]}
+ *          track = 스크롤 이동량(원본 px, analyze/track_callouts.py 가 만듦).
+ *  typed   {type:'typed', t0, t1, text (25자 안쪽), tag?:'입력', bottom?:176 (hook 250)}
+ *  props.textRects = [{t, r:[[x,y,w,h],...]}] (선택, analyze/add_textrects.py) → 라벨·알약이 녹화 글자를 피한다.
+ *  derive 가 붙이는 값: _calls(같은 장면 callout 전부)·_i(내 번호)·_text(textRects), typed 는 _bars·_body·bottom 도.
+ * 출력: React 요소. callout 은 카메라(cams) 확대·이동을 따라간다. 설정: 위 필드뿐, 상수 SAFE(라벨 안전 구역)·KEEP(로고·얼굴 원).
+ * 검사(렌더를 멈춤): 필수값 누락, 라벨 자리가 없음·자기 상자/로고·얼굴 원/다른 callout 과 겹침, typed 알약이 피할 자리가 없음.
+ *   녹화 글자를 네 쪽 모두 덮을 때는 멈추지 않고 경고(console.warn)만 한다.
+ * 쓰는 때: 강사가 버튼·칸을 가리키며 기능을 말할 때(callout) / 시청자가 그대로 입력할 문장·값을 말할 때(typed).
+ * 안 쓰는 때: 인물만 나오는 구간, 한 화면 callout 3개 이상, 상자가 얼굴 원·자막 줄 높이(먼저 확대), typed 에 개인정보·실제 키 값.
+ * 사용 예: {"type":"callout","t0":1.0,"t1":6.5,"x":115,"y":185,"w":210,"h":50,"text":"이 칸 = 대본 입력"}
+ *         {"type":"typed","t0":3.5,"t1":6.5,"text":"무대 위 햄스터"}
+ * 시험: WINGS_NODE_MODULES=<편집기 node_modules> node tests/test_guide.cjs, python tests/test_textrects.py, python tests/test_track.py
+ */
 // 화면 녹화 강의용 안내 2종 (연구: lab/research/findings/2026-12-23_guide_effects.md)
 // callout = 버튼·칸을 상자로 짚고 바깥 빈 쪽에 검은 설명 라벨 (daily 2026-12-20 AH1aF43iz0Y)
 // typed  = 따라 칠 입력값만 대사 자막과 다른 연두 알약으로 (daily 2026-12-22 WftKqHFwVDM)

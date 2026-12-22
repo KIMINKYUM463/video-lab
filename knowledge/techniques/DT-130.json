@@ -2,7 +2,7 @@
   "id": "DT-130",
   "name": "부족한 자릿수를 점선 빈 원으로 표시한 숫자 카드",
   "category": "overlay",
-  "status": "구현 진행 중",
+  "status": "구현 완료",
   "version": "0.1.0",
   "analyzed_at": "2026-12-23",
   "agent": "know-1223",
@@ -51,11 +51,15 @@
   "tools": [],
   "license": "",
   "implementation": {
-    "method": "구현 없음(연구 기록만)",
-    "code": "",
-    "preset": ""
+    "method": "편집 프로그램 효과 digits (effects/wings/Count.tsx Digits): 말한 숫자 뒤 채운 원(fill)·점선 빈 원(miss), 빈 원은 tm 부터 0.12초 간격",
+    "code": "effects/wings/Count.tsx",
+    "preset": "",
+    "doc": "research/findings/2026-12-23_count_list.md",
+    "install": "effects/wings-effects.patch + scripts/install_effects.py (c4136c0, 효과 39개). 회귀: 기존 효과 정지 화면 12장 score_ed 대비 픽셀 차이 0, 설치 시험 강제 종료 35지점·예전 설치본 6개 통과 (D:/video-lab-work/night1223/integ-1223/README.md)"
   },
-  "tests": [],
+  "tests": [
+    "tests/test_count.mjs (같은 파일 countLayout; Digits 는 정지 화면 확인만)"
+  ],
   "qc": {
     "report": "",
     "result": ""
@@ -69,6 +73,10 @@
     {
       "at": "2026-12-23",
       "change": "know-1223: daily 12-20 항목을 기술 DB 로 등록. 근거: 6cZXfueIlN8 약 110초 / 오늘 밤 다른 직원이 효과 제작 중(진행 중)"
+    },
+    {
+      "at": "2026-12-23",
+      "change": "list-1223: 효과로 구현, 정지 화면 확인 (research/findings/2026-12-23_count_list.md). integ-1223: 편집 프로그램 패치·설치기에 통합, tsc 0, 시험 통과. 실제 출연자 영상 qc 전"
     }
   ]
 }

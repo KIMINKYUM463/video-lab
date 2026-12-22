@@ -1,3 +1,19 @@
+/*
+ * Count.tsx — 번호 목록(countlist, DT-126) · 빈 자릿수 숫자 카드(digits, DT-130)
+ * 입력(props.events 항목, 시각은 섹션 타임라인 초):
+ *  countlist {type:'countlist', t0, t1, items:[{text, t}] (2~5개), title?, side?:'left'|'right', top?:170, x?:90, w?:600}
+ *            items[i].t = 그 항목 핵심어를 말한 시각(t0~t1 안). text = 말한 말에서 조사·어미만 뗀 글(한 줄 12자 안팎).
+ *            derive 가 _style(hook/intro/body/outro)을 붙인다 → 아래 끝(hook 690, body+right 680, 그 밖 840) 결정.
+ *  digits    {type:'digits', t0, t1, num, miss (1 이상), fill?:0 (fill+miss ≤ 8), tm, label?, side?, top?:170, x?:90, w?:640}
+ *            num = 말한 숫자 그대로, tm = "모자라다"고 말한 시각(빈 원이 0.12초 간격으로 나옴).
+ * 출력: React 요소(1920x1080 절대 좌표, 카메라 안 따라감). 설정: 위 필드뿐, 색은 이 파일 상수(YEL·ORG).
+ * 검사(렌더를 멈춤): items 수·시각이 틀림, 34px 로도 칸에 안 들어감(countLayout.fits=false), digits 필드 누락·원 9개 이상.
+ * 쓰는 때: 출연자가 종류·단계를 이름 대며 셀 때 / 기대 대비 모자람("0이 네 개 모자라요")을 말할 때.
+ * 안 쓰는 때: 항목 1개·6개 이상, 항목 사이 30초 넘음, 같은 시각 다른 옆 패널(checklist·stack·numswap 등), 원 개수를 지어내야 할 때.
+ * 사용 예: {"type":"countlist","t0":109.3,"t1":121.6,"items":[{"text":"상가 임대인","t":109.42},{"text":"원룸 임대인","t":111.96}]}
+ *         {"type":"digits","t0":106.8,"t1":110.5,"num":"18,100","miss":4,"tm":107.6,"label":"합계 수량"}
+ * 시험: WINGS_NODE_MODULES=<편집기 node_modules> node tests/test_count.mjs (countLayout). 화면은 정지 화면으로 눈 확인.
+ */
 // 세는 말에 맞춰 쌓이는 번호 목록 (research/daily/2026-12-22.md im7qOpYMa6M) · 모자란 자릿수 빈 원 숫자 카드 (2026-12-20.md 6cZXfueIlN8)
 // 규칙·근거: lab/research/findings/2026-12-23_count_list.md
 import React from 'react';
