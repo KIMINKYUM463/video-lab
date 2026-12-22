@@ -8,6 +8,9 @@ python analyze/vlab.py all     VIDEO                  # 위 전부 + cutqc 리�
 python analyze/vlab.py cutqc   VIDEO                  # 컷 경계 검수 (frames/audio/words 결과 사용)
 
 결과: <work>/<영상이름>/ 아래 JSON·CSV·PNG. work 기본값은 lab/../lab-work (git 밖).
+메모리 (2026-12-23): audio·frames 는 조각씩 읽어 영상 길이와 상관없이 프로세스 약 0.7GB, words 의 log-mel 은 ChunkedMel 로 조각 계산
+(2시간 21분 실측 mel 1.5GB, 원래 방식은 70분에 4.8GB). 값은 한 번에 계산할 때와 같다.
+테스트: python tests/test_vlab.py ; python tests/test_vlab_memory.py
 """
 import argparse, json, os, re, subprocess, sys
 from pathlib import Path
@@ -182,10 +185,38 @@ def read_audio(video, sr=48000, mono=True):
     return np.frombuffer(r.stdout, np.float32), sr
 
 
+def iter_audio(video, sr=48000, mono=True, block=1 << 24):
+    """read_audio 와 같은 표본을 block 바이트씩 낸다. 긴 영상도 메모리가 일정하다
+    (2시간 스테레오를 한 번에 읽다 subprocess 버퍼에서 MemoryError, 2026-12-19 C6xlOsQFyOQ)."""
+    p = subprocess.Popen(["ffmpeg", "-v", "error", "-i", str(video), *(["-ac", "1"] if mono else []), "-ar", str(sr), "-f", "f32le", "-"],
+                         stdout=subprocess.PIPE)
+    rest = b""
+    while b := p.stdout.read(block):
+        b = rest + b
+        k = len(b) // 4 * 4
+        rest = b[k:]
+        yield np.frombuffer(b[:k], np.float32)
+    if p.wait():
+        raise subprocess.CalledProcessError(p.returncode, "ffmpeg")
+
+
+class Windows:
+    """조각으로 들어오는 표본을 원본 sliding_window_view(x, size)[::step] 과 같은 창으로 자른다 (경계에 걸친 창은 다음 조각에서)."""
+    def __init__(self, size, step):
+        self.size, self.step, self.buf = size, step, np.zeros(0, np.float32)
+
+    def push(self, b):
+        buf = np.concatenate([self.buf, b])
+        n = max(0, (len(buf) - self.size) // self.step + 1)
+        self.buf = buf[n * self.step:]
+        if not n:
+            return np.zeros((0, self.size), np.float32)
+        return np.lib.stride_tricks.sliding_window_view(buf, self.size)[::self.step][:n]
+
+
 def clipped_samples(video):
     # 원래 채널 그대로 센다. 모노 다운믹스 값으로 세면 없는 클리핑이 잡힌다 (wingsfarm-e20: 다운믹스 3개, 실제 0개).
-    x, _ = read_audio(video, mono=False)
-    return int((np.abs(x) >= 0.999).sum())
+    return int(sum((np.abs(x) >= 0.999).sum() for x in iter_audio(video, mono=False)))
 
 
 def loudness(video):
@@ -204,8 +235,23 @@ def rms_db(x, sr, win_ms=10):
 
 
 def audio(video):
-    x, sr = read_audio(video)
-    db, hop = rms_db(x, sr)
+    sr, nfft = 48000, 1024
+    hop = int(sr * 10 / 1000)  # rms_db 의 10ms 창
+    # 조각씩 읽어 계산: 전체를 한 번에 올리면 2시간 영상에서 수 GB 를 써서 측정이 죽었다 (2026-12-06, 12-19). 값은 한 번에 할 때와 같다 (tests/test_vlab_memory.py).
+    rw, fw = Windows(hop, hop), Windows(nfft, hop)
+    han = np.hanning(nfft).astype(np.float32)
+    dbs, parts, prev = [], [], None
+    for x in iter_audio(video, sr):
+        dbs.append(rms_db(rw.push(x).ravel(), sr)[0])
+        w = fw.push(x)
+        if not len(w):
+            continue
+        s = np.log1p(np.abs(np.fft.rfft(w * han, axis=1)))  # 효과음/타격 후보: spectral flux
+        if prev is not None:
+            s = np.vstack([prev, s])
+        parts.append(np.maximum(np.diff(s, axis=0), 0).sum(1))
+        prev = s[-1:]
+    db = np.concatenate(dbs)
     t = lambda i: round(i * hop / sr, 3)
     speech = float(np.percentile(db, 90))
     floor = speech - 35
@@ -228,18 +274,6 @@ def audio(video):
             abrupt.append({"t": t(k), "kind": "abrupt_end", "from_db": round(float(db[k - 1]), 1), "to_db": round(float(db[k]), 1)})
         elif db[k] > speech - 20 and db[k - 1] < db[k] - 30:
             abrupt.append({"t": t(k), "kind": "abrupt_start", "from_db": round(float(db[k - 1]), 1), "to_db": round(float(db[k]), 1)})
-    # 효과음/타격 후보: spectral flux 피크
-    nfft = 1024
-    # 2만 창씩 나눠 계산: 한 번에 하면 1시간 영상에서 약 5GB 를 써서 측정이 죽었다 (2026-12-06 매일 분석)
-    win = np.lib.stride_tricks.sliding_window_view(x, nfft)[::hop]
-    han = np.hanning(nfft).astype(np.float32)
-    parts, prev = [], None
-    for i in range(0, len(win), 20000):
-        s = np.log1p(np.abs(np.fft.rfft(win[i:i + 20000] * han, axis=1)))
-        if prev is not None:
-            s = np.vstack([prev, s])
-        parts.append(np.maximum(np.diff(s, axis=0), 0).sum(1))
-        prev = s[-1:]
     flux = np.concatenate(parts)
     fmed, fmad = np.median(flux), np.median(np.abs(flux - np.median(flux))) + 1e-9
     onsets = [{"t": t(k + 1), "strength": round(float((flux[k] - fmed) / fmad), 1)}
@@ -264,6 +298,44 @@ def _cuda_dlls():
             os.environ["PATH"] = c + os.pathsep + os.environ["PATH"]
 
 
+class ChunkedMel:
+    """faster-whisper FeatureExtractor 를 감싸 같은 log-mel 을 block 프레임씩 계산한다.
+    원본은 영상 전체 STFT 를 한 번에 만들어 2시간 영상에서 2GB 넘는 배열 할당에 실패했다
+    (2026-12-18 4PvOQJsgFCg "Unable to allocate 2.06 GiB ... (1, 691218, 400)"). STFT 는 원본과 비트 단위로 같고, mel 행렬곱만 BLAS 덧셈 순서 차이로 float32 반올림(1e-6 이하)이 다르다 (tests/test_vlab_memory.py)."""
+    def __init__(self, fe, block=20000):
+        self.fe, self.block = fe, block
+
+    def __getattr__(self, k):
+        return getattr(self.fe, k)
+
+    def __call__(self, waveform, padding=160, chunk_length=None):
+        fe = self.fe
+        if chunk_length is not None:
+            fe.n_samples = chunk_length * fe.sampling_rate
+            fe.nb_max_frames = fe.n_samples // fe.hop_length
+        x = np.asarray(waveform, np.float32)
+        h, L = fe.n_fft // 2, len(x) + (padding or 0)  # 원본: 뒤에 0 을 padding 개 붙이고 양쪽 h 개 reflect 패딩 (전체 복사본은 만들지 않는다)
+        n = (L + 2 * h - fe.n_fft) // fe.hop_length  # 원본 stft 프레임 수 - 1 (원본은 마지막 프레임을 버린다)
+        if n <= self.block:
+            return fe(waveform, padding, chunk_length)
+        window = np.hanning(fe.n_fft + 1)[:-1].astype("float32")
+        parts = []
+        for f0 in range(0, n, self.block):
+            f1 = min(n, f0 + self.block)
+            idx = np.arange(f0 * fe.hop_length, (f1 - 1) * fe.hop_length + fe.n_fft) - h
+            idx = np.abs(idx)  # 앞쪽 reflect
+            idx = np.where(idx >= L, 2 * (L - 1) - idx, idx)  # 뒤쪽 reflect
+            seg = np.where(idx < len(x), x[np.minimum(idx, len(x) - 1)], np.float32(0))
+            st = fe.stft(seg, fe.n_fft, fe.hop_length, window=window, center=False, return_complex=True).astype("complex64")
+            parts.append(np.log10(np.clip(fe.mel_filters @ (np.abs(st) ** 2), a_min=1e-10, a_max=None)))
+        log_spec = np.concatenate(parts, axis=1)
+        del parts
+        np.maximum(log_spec, log_spec.max() - 8.0, out=log_spec)
+        log_spec += 4.0
+        log_spec /= 4.0
+        return log_spec
+
+
 def words(video, model="large-v3", lang="ko"):
     _cuda_dlls()
     from faster_whisper import WhisperModel
@@ -271,6 +343,7 @@ def words(video, model="large-v3", lang="ko"):
     for dev, ct in (("cuda", "float16"), ("cpu", "int8")):
         try:
             m = WhisperModel(model, device=dev, compute_type=ct)
+            m.feature_extractor = ChunkedMel(m.feature_extractor)
             segs, info = m.transcribe(pcm, language=lang, word_timestamps=True, vad_filter=False)
             segs = list(segs)
             break
