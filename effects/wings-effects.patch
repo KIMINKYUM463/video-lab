@@ -55,10 +55,10 @@ index ed2e359..2b36476 100644
 +  if (fs.readdirSync(myTmp).length === 1) fs.rmSync(myTmp, {recursive: true, force: true});
  }
 diff --git a/editor/src/wings/Wings.tsx b/editor/src/wings/Wings.tsx
-index 7f4fe6d..85db64b 100644
+index 7f4fe6d..e5e85cc 100644
 --- a/editor/src/wings/Wings.tsx
 +++ b/editor/src/wings/Wings.tsx
-@@ -1,14 +1,18 @@
+@@ -1,14 +1,21 @@
  // AI윙스스쿨 인터뷰 편집 (1920×1080·30fps)
  // 구간마다 편집법이 다름: hook / intro / body / outro (props.style)
 -import React, {useEffect, useState} from 'react';
@@ -72,15 +72,18 @@ index 7f4fe6d..85db64b 100644
 +import {fitText} from './fit';
 +import {Capture, Ring} from './Evidence';
 +import {ScoreBar} from './Score';
++import {CapChip, Myth, wordsCheck, yellowCheck} from './Myth';
++import {CountList, Digits} from './Count';
++import {Callout, Typed} from './Guide';
  
  export type Clip = {src: string; srcStart: number; start: number; dur: number; face?: string; faceMask?: string};
  export type Cam = {t: number; s: number; x: number; y: number; d: number};
 -export type Sub = {t0: number; t1: number; text: string; hi: string[]};
-+export type Sub = {t0: number; t1: number; text: string; hi: string[]; who?: 'host' | 'guest'};
++export type Sub = {t0: number; t1: number; text: string; hi: string[]; who?: 'host' | 'guest'; box?: 'yellow'};
  export type Ev = {type: string; t0: number; t1: number; [k: string]: any};
  export type WProps = {
    fps: number; width: number; height: number; durationInFrames: number; dur: number;
-@@ -34,7 +38,7 @@ const useFonts = () => {
+@@ -34,7 +41,7 @@ const useFonts = () => {
  };
  
  // 외곽선 글자 (text-shadow 여러 겹)
@@ -89,7 +92,7 @@ index 7f4fe6d..85db64b 100644
    const s: string[] = [];
    for (let a = 0; a < 360; a += 30) {
      const r = (a * Math.PI) / 180;
-@@ -47,7 +51,7 @@ const easeOut = Easing.bezier(0.16, 1, 0.3, 1);
+@@ -47,7 +54,7 @@ const easeOut = Easing.bezier(0.16, 1, 0.3, 1);
  const easeIO = Easing.bezier(0.65, 0, 0.35, 1);
  
  // 등장/퇴장 진행도
@@ -98,7 +101,7 @@ index 7f4fe6d..85db64b 100644
    const f = useCurrentFrame();
    const {fps} = useVideoConfig();
    const t = f / fps;
-@@ -76,7 +80,7 @@ const Hi: React.FC<{text: string; hi: string[]; color: string}> = ({text, hi, co
+@@ -76,7 +83,7 @@ const Hi: React.FC<{text: string; hi: string[]; color: string}> = ({text, hi, co
  };
  
  // ───────── 카메라 ─────────
@@ -107,7 +110,7 @@ index 7f4fe6d..85db64b 100644
    let cur = {s: 1, x: 960, y: 540};
    for (const k of cams) {
      if (t < k.t) break;
-@@ -96,7 +100,7 @@ const clampCam = (c: {s: number; x: number; y: number}) => {
+@@ -96,7 +103,7 @@ const clampCam = (c: {s: number; x: number; y: number}) => {
  const camCss = (c: {s: number; x: number; y: number}): React.CSSProperties => ({
    transform: `translate(${960 - c.x * c.s}px, ${540 - c.y * c.s}px) scale(${c.s})`, transformOrigin: '0 0',
  });
@@ -116,7 +119,7 @@ index 7f4fe6d..85db64b 100644
  
  // ───────── 영상 층 ─────────
  const VideoLayer: React.FC<{p: WProps}> = ({p}) => {
-@@ -111,7 +115,8 @@ const VideoLayer: React.FC<{p: WProps}> = ({p}) => {
+@@ -111,7 +118,8 @@ const VideoLayer: React.FC<{p: WProps}> = ({p}) => {
          if (to <= from) return null;
          return (
            <Sequence key={i} from={from} durationInFrames={to - from}>
@@ -126,7 +129,7 @@ index 7f4fe6d..85db64b 100644
                style={{width: 1920, height: 1080}} />
            </Sequence>
          );
-@@ -136,7 +141,7 @@ const FaceLayer: React.FC<{p: WProps}> = ({p}) => {
+@@ -136,7 +144,7 @@ const FaceLayer: React.FC<{p: WProps}> = ({p}) => {
          return (
            <Sequence key={i} from={from} durationInFrames={to - from}>
              <div style={{position: 'absolute', left: L, top: T, width: S, height: S, filter: 'drop-shadow(0 10px 24px rgba(0,0,0,.35))'}}>
@@ -135,7 +138,7 @@ index 7f4fe6d..85db64b 100644
                  style={{width: S, height: S, clipPath: clip}} />
                <div style={{position: 'absolute', inset: 0, borderRadius: '50%', boxShadow: `inset 0 0 0 6px ${YEL}`, clipPath: clip}} />
              </div>
-@@ -148,15 +153,19 @@ const FaceLayer: React.FC<{p: WProps}> = ({p}) => {
+@@ -148,15 +156,19 @@ const FaceLayer: React.FC<{p: WProps}> = ({p}) => {
  };
  
  // ───────── 로고 (좌측 상단) ─────────
@@ -158,7 +161,7 @@ index 7f4fe6d..85db64b 100644
  
  // ───────── 자막 ─────────
  const Subs: React.FC<{p: WProps}> = ({p}) => {
-@@ -166,31 +175,43 @@ const Subs: React.FC<{p: WProps}> = ({p}) => {
+@@ -166,34 +178,50 @@ const Subs: React.FC<{p: WProps}> = ({p}) => {
    const s = p.subs.find((x) => t >= x.t0 && t < x.t1);
    if (!s) return null;
    const k = (t - s.t0) * fps; // 등장 후 프레임
@@ -169,9 +172,13 @@ index 7f4fe6d..85db64b 100644
 +  const onPaper = (e: Ev) => e.type === 'canvas' ? t >= e.t0 + 0.15 && t < e.t1 - 0.15
 +    : e.type === 'split' && splitK(e, t) >= 0.92 && !p.events.some((b) => b.type === 'blurfill' && t >= b.t0 && t < b.t1);
 +  const paper = p.events.some(onPaper);
-+  const fg = paper ? INK : host ? YEL : '#fff';
-+  const hc = paper ? '#0d6b3d' : host ? '#fff' : YEL;
-+  const ts = (o: string) => (paper ? 'none' : o);
++  // DT-91: box:'yellow' = 결론 한 줄. 자리·크기는 그대로, 노란 바탕 + 검은 글씨 (padding 만큼 음수 margin 이라 글자 위치가 안 바뀐다)
++  const yb = s.box === 'yellow';
++  const fg = yb || paper ? INK : host ? YEL : '#fff';
++  const hc = yb ? INK : paper ? '#0d6b3d' : host ? '#fff' : YEL;
++  const ts = (o: string) => (yb || paper ? 'none' : o);
++  const ybox: React.CSSProperties = yb ? {background: YEL, padding: '2px 18px 6px', margin: '-2px -18px -6px', borderRadius: 6, boxDecorationBreak: 'clone',
++    WebkitBoxDecorationBreak: 'clone', boxShadow: '0 8px 24px rgba(0,0,0,.35)'} : {};
 +  // 화면 분할 중에는 올리지 않는다: 인물 칸 아래 끝(920px)과 질문 바(1026px) 사이가 자막 자리라, 올리면 검은 글씨가 어두운 인물 칸에 걸쳐 안 읽힌다
 +  const lift = qbarLift(p.events, t) * (1 - Math.max(0, ...p.events.filter((e) => e.type === 'split' && t >= e.t0 && t < e.t1).map((e) => splitK(e, t))));
    if (p.style === 'hook') {
@@ -183,7 +190,7 @@ index 7f4fe6d..85db64b 100644
 -          <Hi text={s.text} hi={s.hi} color={YEL} />
 +      <div style={{position: 'absolute', left: 0, right: 0, bottom: 120 + lift, textAlign: 'center'}}>
 +        <span style={{display: 'inline-block', transform: `scale(${sc})`, fontFamily: F, fontWeight: 900, fontSize: 84, color: fg,
-+          textShadow: ts(outline(7) + ',0 10px 30px rgba(0,0,0,.6)'), letterSpacing: -1.5, lineHeight: 1.2}}>
++          textShadow: ts(outline(7) + ',0 10px 30px rgba(0,0,0,.6)'), letterSpacing: -1.5, lineHeight: 1.2, ...ybox}}>
 +          <Hi text={s.text} hi={s.hi} color={hc} />
          </span>
        </div>
@@ -193,10 +200,11 @@ index 7f4fe6d..85db64b 100644
      return (
 -      <div style={{position: 'absolute', left: 0, right: 0, bottom: 74, textAlign: 'center'}}>
 -        <span style={{fontFamily: F, fontWeight: 800, fontSize: 62, color: '#fff', textShadow: outline(5) + ',0 6px 18px rgba(0,0,0,.5)',
+-          letterSpacing: -1}}>
+-          <Hi text={s.text} hi={s.hi} color={YEL} />
 +      <div style={{position: 'absolute', left: 0, right: 0, bottom: 74 + lift, textAlign: 'center'}}>
 +        <span style={{fontFamily: F, fontWeight: 800, fontSize: 62, color: fg, textShadow: ts(outline(5) + ',0 6px 18px rgba(0,0,0,.5)'),
-           letterSpacing: -1}}>
--          <Hi text={s.text} hi={s.hi} color={YEL} />
++          letterSpacing: -1, ...ybox}}>
 +          <Hi text={s.text} hi={s.hi} color={hc} />
          </span>
        </div>
@@ -207,11 +215,15 @@ index 7f4fe6d..85db64b 100644
 -      <div style={{position: 'absolute', left: 0, right: 0, bottom: 56, textAlign: 'center'}}>
 -        <span style={{display: 'inline-block', fontFamily: F, fontWeight: 800, fontSize: 52, color: '#111', background: 'rgba(255,255,255,.96)',
 +      <div style={{position: 'absolute', left: 0, right: 0, bottom: 56 + lift, textAlign: 'center'}}>
-+        <span style={{display: 'inline-block', fontFamily: F, fontWeight: 800, fontSize: 52, color: '#111', background: host ? 'rgba(255,241,168,.97)' : 'rgba(255,255,255,.96)',
++        <span style={{display: 'inline-block', fontFamily: F, fontWeight: 800, fontSize: 52, color: '#111', background: yb ? YEL : host ? 'rgba(255,241,168,.97)' : 'rgba(255,255,255,.96)',
            padding: '12px 30px 14px', borderRadius: 18, boxShadow: '0 8px 26px rgba(0,0,0,.28)', letterSpacing: -1,
            borderBottom: `6px solid ${BLUE}`}}>
-           <Hi text={s.text} hi={s.hi} color={BLUE} />
-@@ -201,11 +222,11 @@ const Subs: React.FC<{p: WProps}> = ({p}) => {
+-          <Hi text={s.text} hi={s.hi} color={BLUE} />
++          <Hi text={s.text} hi={s.hi} color={yb ? '#111' : BLUE} />
+         </span>
+       </div>
+     );
+@@ -201,11 +229,11 @@ const Subs: React.FC<{p: WProps}> = ({p}) => {
    // outro: 왼쪽 정렬 하단
    const x = interpolate(k, [0, 5], [-24, 0], {extrapolateRight: 'clamp', easing: easeOut});
    return (
@@ -219,14 +231,15 @@ index 7f4fe6d..85db64b 100644
 +    <div style={{position: 'absolute', left: 120, bottom: 86 + lift, display: 'flex', alignItems: 'stretch', transform: `translateX(${x}px)`}}>
        <div style={{width: 10, background: YEL, borderRadius: 6, marginRight: 22}} />
 -      <span style={{fontFamily: F, fontWeight: 700, fontSize: 56, color: '#fff', textShadow: outline(4) + ',0 6px 20px rgba(0,0,0,.6)',
-+      <span style={{fontFamily: F, fontWeight: 700, fontSize: 56, color: fg, textShadow: ts(outline(4) + ',0 6px 20px rgba(0,0,0,.6)'),
-         letterSpacing: -1, lineHeight: 1.25}}>
+-        letterSpacing: -1, lineHeight: 1.25}}>
 -        <Hi text={s.text} hi={s.hi} color={YEL} />
++      <span style={{fontFamily: F, fontWeight: 700, fontSize: 56, color: fg, textShadow: ts(outline(4) + ',0 6px 20px rgba(0,0,0,.6)'),
++        letterSpacing: -1, lineHeight: 1.25, ...ybox}}>
 +        <Hi text={s.text} hi={s.hi} color={hc} />
        </span>
      </div>
    );
-@@ -312,6 +333,14 @@ const Title: React.FC<{e: Ev}> = ({e}) => {
+@@ -312,6 +340,14 @@ const Title: React.FC<{e: Ev}> = ({e}) => {
    const q = spring({frame: Math.max(0, (t - e.t0) * 30), fps: 30, config: {damping: 12, stiffness: 180}});
    const center = e.pos === 'center';
    const side = e.side === 'right';
@@ -241,7 +254,7 @@ index 7f4fe6d..85db64b 100644
    return (
      <div style={{position: 'absolute', left: side ? 960 : 0, right: side ? 40 : 0, top: side ? 360 : center ? 380 : 120, textAlign: 'center', opacity: p}}>
        <div style={{display: 'inline-block', transform: `scale(${0.8 + 0.2 * q}) skewX(-6deg)`, background: '#111', padding: '14px 40px 18px',
-@@ -470,17 +499,19 @@ const Chapter: React.FC<{e: Ev}> = ({e}) => {
+@@ -470,17 +506,19 @@ const Chapter: React.FC<{e: Ev}> = ({e}) => {
    const {t} = useInOut(e.t0, e.t1);
    const a = interpolate(t, [e.t0, e.t0 + 0.35], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: easeOut});
    const b = interpolate(t, [e.t1 - 0.35, e.t1], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: easeIO});
@@ -264,7 +277,7 @@ index 7f4fe6d..85db64b 100644
        </AbsoluteFill>
      </AbsoluteFill>
    );
-@@ -488,6 +519,13 @@ const Chapter: React.FC<{e: Ev}> = ({e}) => {
+@@ -488,6 +526,13 @@ const Chapter: React.FC<{e: Ev}> = ({e}) => {
  
  const Badge: React.FC<{e: Ev}> = ({e}) => {
    const {t, p} = useInOut(e.t0, e.t1, 0.3, 0.25);
@@ -278,7 +291,7 @@ index 7f4fe6d..85db64b 100644
    return (
      <div style={{position: 'absolute', left: 0, right: 0, top: 36, textAlign: 'center', opacity: p}}>
        <span style={{display: 'inline-flex', alignItems: 'center', gap: 14, fontFamily: F, fontWeight: 800, fontSize: 38, color: '#fff',
-@@ -601,7 +639,7 @@ const Subscribe: React.FC<{e: Ev}> = ({e}) => {
+@@ -601,7 +646,7 @@ const Subscribe: React.FC<{e: Ev}> = ({e}) => {
          <div style={{display: 'flex', alignItems: 'center', gap: 16, background: '#fff', borderRadius: 60, padding: '14px 30px 14px 16px',
            boxShadow: '0 14px 30px rgba(0,0,0,.4)'}}>
            <Img src={staticFile('emblem.png')} style={{height: 64}} />
@@ -287,7 +300,7 @@ index 7f4fe6d..85db64b 100644
          </div>
          <div style={{background: clicked ? '#E5E5E5' : RED, color: clicked ? '#333' : '#fff', fontWeight: 900, fontSize: 44, borderRadius: 60,
            padding: '22px 46px', boxShadow: '0 14px 30px rgba(0,0,0,.4)', transform: `scale(${clicked && t < e.t0 + 1.05 ? 0.92 : 1})`}}>
-@@ -659,41 +697,639 @@ const Emoji: React.FC<{e: Ev}> = ({e}) => {
+@@ -659,41 +704,647 @@ const Emoji: React.FC<{e: Ev}> = ({e}) => {
    );
  };
  
@@ -688,10 +701,17 @@ index 7f4fe6d..85db64b 100644
 +  if (p.style === 'body') add.forEach((e) => { if (e.type === 'qbar') e.right = 376; });
 +  const bars = add.filter((e) => e.type === 'qbar');
 +  const xfs = p.events.filter((e) => e.type === 'xfade');
++  // callout·typed 는 같은 장면의 callout 전부를 보고 서로 겹치지 않게 자리를 잡는다 (Guide.tsx)
++  const calls = p.events.filter((e) => e.type === 'callout');
 +  const evs = p.events.map((e) => e.type === 'aside' || e.type === 'namecard' ? {...e, _bars: bars}
-+    : e.type === 'scorebar' ? {...e, _bars: bars, _body: p.style === 'body', bottom: e.bottom ?? (p.style === 'hook' ? 250 : 176)}
++    : e.type === 'callout' ? {...e, _calls: calls, _i: calls.indexOf(e), _text: o.textRects}
++    : e.type === 'scorebar' || e.type === 'typed' ? {...e, _bars: bars, _body: p.style === 'body', bottom: e.bottom ?? (p.style === 'hook' ? 250 : 176), ...(e.type === 'typed' ? {_calls: calls, _text: o.textRects} : {})}
 +    : e.type === 'sumtype' ? {...e, _bars: bars, _body: p.style === 'body', bottom: e.bottom ?? (p.style === 'hook' ? 230 : 160)}
-+    : e.type === 'redact' ? {...e, t0: e.t0 ?? 0, t1: e.t1 ?? p.dur, _xf: xfs} : e);
++    : e.type === 'countlist' ? {...e, _style: p.style}
++    : e.type === 'redact' ? {...e, t0: e.t0 ?? 0, t1: e.t1 ?? p.dur, _xf: xfs}
++    : e.type === 'capchip' ? {...e, _cap: p.events.find((c) => c.type === 'capture' && e.t0 >= c.t0 && e.t0 < c.t1)} : e);
++  yellowCheck(p.subs, p.events, p.style);
++  wordsCheck(p.events, o.words, p.subs);
 +  const clips = o.holds ? p.clips.flatMap((k) => holdClip(k, o.holds[k.src] ?? [], p.fps)) : p.clips;
 +  return {...p, clips, events: [...evs, ...add]};
 +};
@@ -861,12 +881,13 @@ index 7f4fe6d..85db64b 100644
 +  canvas: Canvas, marker: Marker, brand: Brand,
 +  qbar: QBar, aside: Aside, sumtype: SumType, redact: Redact, disclaimer: Disclaimer,
 +  xmark: XMark, titlecard: TitleCard, timecall: TimeCall, numswap: NumSwap, krw: Krw, hookline: HookLine,
-+  capture: Capture, ring: Ring, scorebar: ScoreBar,
++  capture: Capture, ring: Ring, scorebar: ScoreBar, myth: Myth, capchip: CapChip,
++  countlist: CountList, digits: Digits, callout: Callout, typed: Typed,
  };
  
  // 장면 위에 그리는 순서: B롤 → (얼굴) → 박스 → 패널류 → 자막 → 로고 → 장 카드·플래시
 -const ORDER = ['box', 'panel', 'compare', 'flow', 'gift', 'cta', 'counter', 'proof', 'chips', 'title', 'step', 'badge', 'nametag', 'stamp', 'emoji', 'subscribe'];
-+const ORDER = ['redact', 'canvas', 'marker', 'box', 'capture', 'ring', 'panel', 'compare', 'flow', 'table', 'gift', 'cta', 'counter', 'proof', 'stack', 'checklist', 'bigtype', 'chips', 'title', 'step', 'stepbar', 'scorebar', 'badge', 'nametag', 'namecard', 'brand', 'timecall', 'xmark', 'numswap', 'krw', 'hookline', 'stamp', 'emoji', 'subscribe', 'aside', 'sumtype', 'qbar', 'disclaimer', 'question'];
++const ORDER = ['redact', 'canvas', 'marker', 'box', 'capture', 'capchip', 'ring', 'callout', 'panel', 'compare', 'flow', 'table', 'gift', 'cta', 'counter', 'proof', 'stack', 'checklist', 'countlist', 'digits', 'bigtype', 'chips', 'title', 'step', 'stepbar', 'scorebar', 'badge', 'nametag', 'namecard', 'brand', 'timecall', 'xmark', 'myth', 'numswap', 'krw', 'hookline', 'stamp', 'emoji', 'subscribe', 'aside', 'typed', 'sumtype', 'qbar', 'disclaimer', 'question'];
 +
 +// 모든 시각(t·t0·t1·tw)을 프레임 격자에 맞춘다: 초 비교(t >= x)와 Math.round(x*fps) 가 같은 프레임을 가리키게 (batch2 QC #A, T0057)
 +const TKEYS = new Set(['t', 't0', 't1', 'tw']);

@@ -2,7 +2,7 @@
   "id": "DT-82",
   "name": "'흔한 오해' 문장 취소선 → '핵심은 ○○' 정답 칩",
   "category": "overlay",
-  "status": "분석 완료",
+  "status": "구현 완료",
   "version": "0.1.0",
   "analyzed_at": "2026-12-23",
   "agent": "know-1223",
@@ -51,11 +51,17 @@
   "tools": [],
   "license": "",
   "implementation": {
-    "method": "구현 없음(연구 기록만)",
-    "code": "",
-    "preset": ""
+    "method": "편집 프로그램 효과 myth (effects/wings/Myth.tsx Myth): 오해 칩을 말한 시각마다, 부정어 시각(tx)에 빨간 취소선, 정답 시각에 같은 자리 정답 칩. mythCheck 가 시각 순서·한 줄 폭을 검사해 어기면 렌더를 멈춤",
+    "code": "effects/wings/Myth.tsx",
+    "preset": "",
+    "doc": "research/findings/2026-12-23_myth_effects.md",
+    "install": "Wings.tsx 연결 diff: D:/video-lab-work/night1223/fx-1223/wings_myth.diff (메인 세션이 effects/wings-effects.patch 에 반영)"
   },
-  "tests": [],
+  "tests": [
+    "tests/test_myth.mjs (순수 함수: 시각 검사·상태·capRect·chipText·yellowCheck)",
+    "정지 화면 측정: D:/video-lab-work/night1223/fx-1223/check_stills.py (시험 소재, 실제 영상 아님)",
+    "tests/test_myth.mjs (3차: 글자 검사·겹침 0 포함)"
+  ],
   "qc": {
     "report": "",
     "result": ""
@@ -69,6 +75,18 @@
     {
       "at": "2026-12-23",
       "change": "know-1223: daily 12-12 항목을 기술 DB 로 등록. 근거: _HItvmtIDpY 약 85~100초"
+    },
+    {
+      "at": "2026-12-23",
+      "change": "fx-1223: 효과로 구현, tsc 통과, test_myth ok, 정지 화면 측정 (research/findings/2026-12-23_myth_effects.md). 실제 출연자 영상 적용·qc 전"
+    },
+    {
+      "at": "2026-12-23",
+      "change": "fx-1223 2차: 실제 인터뷰(project4 대화A, 296~314.6초) 구간 렌더: 칩 등장 지연 93~147ms, 줄 13ms, 정답 280ms(설계). 정답 교체 때 2~3프레임 반투명 겹침 (research/findings/2026-12-23_myth_effects.md §7)"
+    },
+    {
+      "at": "2026-12-23",
+      "change": "fx-1223 3차: 정답 칩을 오해 칩이 다 사라진 뒤 시작(실제 렌더 겹침 0 프레임), 글자 검사 wordsCheck(받아쓰기·자막 ±3초 연속 조각, 아니면 렌더 멈춤) (research/findings/2026-12-23_myth_effects.md §8)"
     }
   ]
 }
