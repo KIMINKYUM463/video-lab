@@ -1,4 +1,5 @@
-# 대기열이 20편 밑으로 내려가면 이 검색어로 유튜브를 찾아 조회수 순으로 30편 채운다 (한 줄에 하나, #은 무시)
+# 형식|검색어 (형식 없으면 '주제'). 대기열이 20편 밑이면 검색어마다 20건 찾고, 형식 × 조회수 상·중·하 층을 돌아가며 30편 채운다 (한 채널 2편까지)
+# 아래 10개는 기존 AI 부업 주제어 (형식 '주제')
 AI 부업 인터뷰
 AI 유튜브 수익 인터뷰
 AI 쇼츠 수익화 방법
@@ -9,3 +10,18 @@ N잡 인터뷰 월 천만원 직장인 부업
 AI 숏폼 수익 인터뷰 주부
 AI 음악 부업 수익 인터뷰
 클로드 코드 따라하기 강의
+# 형식별: 인터뷰·토크 (주제 무관: 편집이 좋은 인터뷰 형식 자체를 본다)
+인터뷰|창업가 인터뷰 대표 풀영상
+인터뷰|웹예능 토크 인터뷰 게스트
+interview|founder interview full episode podcast
+interview|how I built my business interview
+# 형식별: 강의·화면 녹화 튜토리얼
+강의|엑셀 자동화 강의 따라하기
+강의|노션 따라하기 입문
+screen|screen recording tutorial step by step automation
+screen|n8n automation tutorial for beginners
+screen|Claude Code tutorial build an app
+# 형식별: 편집 잘하는 다른 장르
+다큐|다큐멘터리 인터뷰 사람 이야기
+essay|video essay motion graphics explainer
+essay|how to make money online documentary
