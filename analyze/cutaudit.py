@@ -1,0 +1,326 @@
+"""소리 편집점 검사 (말끝 잘림 · 앞말 조각 · 첫소리 잘림) — 원본 파형으로 판정하고 고칠 원본 초를 제안한다. 읽기만 한다.
+
+왜: 편집 목록의 원본 초를 받아쓰기(Whisper) 단어 끝에서 바로 쓰면 실제 소리는 중앙값 0.31초 늦게 끝나 어미가 잘린다
+    (research/findings/2026-12-23_cut_audit.md, 5편 high 44건). 완성본만 보는 급단절 검사(vlab QC-001)는 페이드·배경음악 때문에
+    이것을 0건 잡는다 → 원본 소리로 잰다.
+
+입력 (어댑터가 모두 같은 클립 목록으로 바꾼다: dict(sec, key, src=원본 경로, a=원본 시작 초, b=원본 끝 초, T=완성본 시작 초))
+  - from_jobs(job_dir)        AI윙스랩 하루 편집 시스템: <시스템>/jobs/<날짜>/build/{hook,intro,body,outro}/{audio,props}.json
+                              (edit.py → ed/lay 가 만드는 것. clips[src,srcStart,start,dur], 원본 = <시스템>/../원본/<catalog path>)
+  - from_build(build_dir, sections, srcmap|src_dir)
+                              인터뷰 편집 프로그램(ai-wings-interview-edit, studio.py): work/build/<구간>/{audio,props}.json,
+                              src 이름("본론.mp4", "s3_본론.mp4") → 원본 경로는 srcmap JSON 또는 src_dir 아래 같은 이름. .wav(질문 음성) 클립은 건너뛴다.
+  - from_edl(path)            일반 JSON: {"clips":[{"src":"a.mp4","in":1.0,"out":3.5}, ...]} 또는 [["a.mp4",1.0,3.5], ...]
+                              (src 상대 경로는 JSON 파일 기준). 렌더 전 검사용 최소 형식.
+출력: audit() → dict(cuts=[이음마다 out(앞 클립 끝)·in(뒤 클립 시작) 판정], end=마지막 클립 끝 판정, final=완성본 검사(있으면))
+  판정 sev: high / medium / low / ok, mode: 나감 A=말끝 잘림 B=다음 말 조각을 물고 나감 / 들어옴 A=첫소리 잘림 B=앞말 조각
+  fix: 고칠 원본 초. 나감 = 소리가 바닥에 닿은 때 + 0.03초. 들어옴 B = 다음 말 커지기 0.10초 전(쉼 시작 +0.03 보다 앞으로는 안 감),
+       들어옴 A = 그 음절이 커지기 시작한 때 − 0.02초.
+설정(모듈 상수): SR 16000, 10ms 칸. 바닥 thr = max(말소리(90퍼센타일) − 35dB, 5퍼센타일 + 6dB).
+적용 조건: 사람 말 원본(인터뷰·강의). 원본 소리 파일이 있어야 한다. GPU 필요 없음(받아쓰기 --asr 는 선택, CPU faster-whisper).
+  쓰지 말 것: 배경음악이 깔린 원본(바닥이 안 내려감 → 나감 tail 이 0.6 상한에 걸림), 원본 자체에 컷이 많은 화면녹화 구간.
+사용 예
+  렌더 전:  python analyze/cutaudit.py jobs  "D:/AI윙스랩_새소스/시스템/jobs/2026-12-23"
+  렌더 후:  python analyze/cutaudit.py jobs  <job_dir> --final <완성.mp4>       (완성본 이음 크기·클릭·목록-완성본 어긋남 lag 추가)
+  인터뷰:   python analyze/cutaudit.py build <work/build> --sections hook,intro,body,outro --src-map srcmap.json
+  일반:     python analyze/cutaudit.py edl edl.json [--final out.mp4] [--json 결과.json] [--asr]
+  코드:     from cutaudit import from_jobs, audit; r = audit(from_jobs(p)); [c for c in r["cuts"] if c["worst"] in ("high","medium")]
+테스트: python tests/test_cutaudit.py  (합성 신호 정답 + 어댑터 + 렌더 후 검사. CUTAUDIT_SYS·CUTAUDIT_TRUTH 를 주면 12-23~27 5편 실측 일치율)
+판정 규칙 출처: cut-1223 의 cutaudit.py 를 옮기고, 들어옴 쉼에 보조 문턱(CUTAUDIT_SOFT, 말소리 −20dB 0.08초)을 더함.
+  사람 정답 51곳: medium 이상 51/51, 고칠 값 ±0.05초 48/51 (research/findings/2026-12-23_cutaudit_tool.md).
+"""
+import json, os, pathlib, re, subprocess, sys
+import numpy as np
+
+SR = 16000
+SECS = ["hook", "intro", "body", "outro"]
+SOFT = float(os.environ.get("CUTAUDIT_SOFT", 20))   # 들어옴 쉼 보조 문턱(말소리 기준 dB 아래)
+SEV = {"ok": 0, "low": 1, "medium": 2, "high": 3}
+
+
+def pcm(path, sr=SR):
+    r = subprocess.run(["ffmpeg", "-v", "error", "-i", str(path), "-vn", "-ac", "1", "-ar", str(sr), "-f", "f32le", "-"], capture_output=True, check=True).stdout
+    return np.frombuffer(r, np.float32)
+
+
+def db10(x, sr=SR):
+    h = sr // 100
+    p = (x[:len(x) // h * h].reshape(-1, h).astype(np.float64) ** 2).mean(1) + 1e-12
+    return 10 * np.log10(p)
+
+
+def load_words(stt):
+    """AI윙스랩 stt/<키>.json ([{words:[{w,s,e}]}]) → 단어 목록. 없으면 []"""
+    p = pathlib.Path(stt) if stt else None
+    if not p or not p.exists(): return []
+    return [dict(w=w["w"].strip(), s=w["s"], e=w["e"]) for s in json.loads(p.read_text(encoding="utf-8")) for w in s.get("words", []) if w["w"].strip()]
+
+
+class Src:
+    """원본 소리 10ms dB 줄. x = 경로 또는 16kHz float 배열"""
+    def __init__(self, x, words=()):
+        self.path = None if isinstance(x, np.ndarray) else str(x)
+        self.x = x if isinstance(x, np.ndarray) else pcm(x)
+        self.lv = db10(self.x)
+        self.top = float(np.percentile(self.lv, 90)); self.floor = float(np.percentile(self.lv, 5))
+        self.thr = max(self.top - 35, self.floor + 6)   # 말소리 −35dB, 잡음 바닥이 높으면 바닥+6
+        self.words = list(words)
+
+    def mean(self, a, b):
+        i, j = max(0, round(a * 100)), max(round(a * 100) + 1, round(b * 100))
+        return float(10 * np.log10(np.mean(10 ** (self.lv[i:j] / 10)) + 1e-12))
+
+    def word_at(self, t, pad=0.02):
+        return next((w for w in self.words if w["s"] < t - pad and w["e"] > t + pad), None)
+
+    def last_before(self, t):
+        ws = [w for w in self.words if w["s"] < t]; return ws[-1] if ws else None
+
+    def first_after(self, t):
+        return next((w for w in self.words if w["e"] > t), None)
+
+
+def run_below(lv, i0, i1, q, run=3):
+    """i0 에서 i1 쪽으로(앞이나 뒤로) 가며 lv 가 q 아래인 칸이 run 개 이어지는 첫 자리(칸 번호), 없으면 None"""
+    step = 1 if i1 >= i0 else -1
+    for k in range(i0, i1, step):
+        seg = lv[k:k + run] if step > 0 else lv[k - run + 1:k + 1]
+        if len(seg) == run and (seg < q).all(): return k
+    return None
+
+
+def judge_out(src, x):
+    """나가는 점 x (앞 클립의 원본 끝). chop = x 때 크기보다 12dB 작아지기까지(음절 끝), tail = 바닥(thr)까지.
+    고칠 시각 = tail(0.6초 안) + 0.03, 없으면 chop + 0.03 (실측 5편에서 '다음 말 직전' 대안보다 사람 값에 더 가까웠다). x 앞 0.4초 안에 0.08초 넘는 쉼이 있고 x 가 말소리면
+    x 의 소리는 다음 문장 첫머리(조각) → mode=B, 고칠 시각 = 그 쉼 + 0.05(앞으로 당김)."""
+    lv, top = src.lv, src.top; i = round(x * 100); n = len(lv)
+    if i >= n - 2: return dict(sev="ok", mode="", fix=None, note="원본 끝")   # 더 늘릴 소리가 없음
+    lx = src.mean(x - .03, x) - top
+    e = run_below(lv, i, min(n, i + 100), max(lx + top - 12, top - 30), 2); chop = (e - i) / 100 if e is not None else 1.0
+    q = run_below(lv, i, min(n, i + 60), src.thr, 5); tail = (q - i) / 100 if q is not None else .6
+    p = run_below(lv, i - 1, max(8, i - 40), src.thr, 8)   # x 앞 진짜 쉼(0.08초)
+    mode = "B" if p is not None and lx >= -20 else "A"
+    if lx >= -15 and chop >= .05: sev = "high"
+    elif lx >= -25 and (tail >= .06 or chop >= .03): sev = "medium"
+    elif lx >= -30 and tail >= .03: sev = "low"
+    else: sev = "ok"
+    fix = None
+    if sev != "ok":
+        fix = round(p / 100 + .05, 2) if mode == "B" else round(min(n / 100, x + (tail if tail < .6 else chop) + .03), 2)
+    w = src.word_at(x)
+    return dict(lx=round(lx, 1), mode=mode, chop=chop, tail=tail, fix=fix, word=w and w["w"], last=(src.last_before(x) or {}).get("w"), sev=sev)
+
+
+def judge_in(src, y):
+    """들어오는 점 y (뒤 클립의 원본 시작). A(첫소리 잘림): y 에서 이미 소리 중이고 바로 뒤에 진짜 쉼이 없음 → lost = y 때 크기보다
+    12dB 작았던 마지막 때까지. B(앞말 조각): y 뒤 0.4초 안에 진짜 쉼(바닥 0.08초)이 있고 그 뒤 다시 말함 → frag = 쉼 시작까지."""
+    if y <= .05: return dict(sev="ok", mode="", fix=None, note="원본 시작")
+    lv, top = src.lv, src.top; i = round(y * 100)
+    lp = src.mean(y - .03, y) - top; ly = src.mean(y, y + .03) - top
+    q = run_below(lv, i, i + 40, src.thr, 8)
+    if q is None:   # 방 소음·숨 때문에 바닥까지 안 내려가는 쉼(말소리 −SOFT dB 아래 0.08초)도 쉼으로 본다 (12-25 275.0, 12-26 162.8, 12-27 29.133)
+        q = run_below(lv, i, i + 40, top - SOFT, 8)
+    rise = q is not None and (lv[q:q + 80] > top - 20).any()
+    frag = (q - i) / 100 if q is not None else None
+    s = run_below(lv, i - 1, max(2, i - 50), max(ly + top - 12, top - 30), 2); lost = (i - 1 - s) / 100 if s is not None else .5
+    if ly <= -20:   # 들어오는 자리가 이미 조용한 틈
+        mode, sev, fix = "", "low" if lp >= -20 else "ok", None
+    elif rise and frag >= .03:
+        mode = "B"; sev = "high" if ly >= -15 and frag >= .08 else "medium" if frag >= .04 else "low"
+        e = next((k for k in range(q, min(len(lv), q + 80)) if lv[k] > top - 20), q)   # 다음 말 시작
+        fix = round(max(q / 100 + .03, e / 100 - .10), 2)   # 다음 말 0.1초 앞(쉼은 남긴다)
+    elif lp >= -25 and lost >= .03:
+        mode = "A"; sev = "high" if lp >= -15 and lost >= .05 else "medium"
+        fix = round(max(0, y - lost - .02), 2)
+    else:
+        mode, sev, fix = "", "ok", None
+    w = src.word_at(y)
+    return dict(lp=round(lp, 1), ly=round(ly, 1), mode=mode, frag=frag, lost=lost, fix=fix, word=w and w["w"], first=(src.first_after(y) or {}).get("w"), sev=sev)
+
+
+def click(fx, T, sr=48000):
+    """편집점 ±3ms 안 표본 차이 최대 / ±200ms 표본 차이 99퍼센타일 (1 넘으면 '딱' 의심)"""
+    i = round(T * sr); a = np.abs(np.diff(fx[max(0, i - sr // 5):i + sr // 5]))
+    if len(a) < 100: return 0.0
+    c = len(a) // 2; near = a[max(0, c - 144):c + 144].max(); base = np.percentile(a, 99) + 1e-9
+    return round(float(near / base), 2)
+
+
+def lag(flv, slv, T, a, dur, span=3.0, maxlag=25):
+    """완성본이 편집 목록대로 이어졌는지: 클립 첫 span 초의 10ms 크기 줄을 원본과 맞춰 본 어긋남(초, +면 완성본이 늦음).
+    말이 거의 없는 구간(표준편차 < 3dB)은 None. shortcut: 배경음악이 말보다 크면 틀릴 수 있다, 그때는 corr 값을 같이 본다."""
+    n = int(min(span, dur - .1) * 100)
+    i, j = round(a * 100), round(T * 100)
+    if n < 50 or i + n > len(slv) or j + n + maxlag > len(flv): return None, None
+    s = np.maximum(slv[i:i + n], slv[i:i + n].max() - 40)
+    if s.std() < 3: return None, None
+    best = max((float(np.corrcoef(s, np.maximum(flv[j + d:j + d + n], flv[j + d:j + d + n].max() - 40))[0, 1]), d) for d in range(max(-maxlag, -j), maxlag + 1))
+    return best[1] / 100, round(best[0], 2)
+
+
+# ---------------- 어댑터: 모두 [dict(sec, key, src, a, b, T)] 를 돌려준다 ----------------
+
+def _build_clips(build_dir, sections, resolve):
+    out, off = [], 0.0
+    for sec in sections:
+        d = pathlib.Path(build_dir) / sec
+        if not (d / "audio.json").exists(): continue
+        A = json.loads((d / "audio.json").read_text(encoding="utf-8"))
+        P = json.loads((d / "props.json").read_text(encoding="utf-8")) if (d / "props.json").exists() else {}
+        for c in sorted(A["clips"], key=lambda c: c["start"]):
+            path = resolve(c["src"])
+            if path is None: continue   # 질문 음성(.wav) 등 원본이 아닌 소리
+            out.append(dict(sec=sec, key=c["src"], src=str(path), a=float(c["srcStart"]), b=float(c["srcStart"] + c["dur"]), T=round(off + c["start"], 3)))
+        off += P["durationInFrames"] / P.get("fps", 30) if P else max(c["start"] + c["dur"] for c in A["clips"])
+    return out
+
+
+def from_jobs(job_dir, sysdir=None, sections=SECS):
+    """AI윙스랩 시스템 jobs/<날짜>. 원본 = <시스템>/../원본/<catalog path>, 받아쓰기 = <시스템>/stt/<키>.json (라벨용)"""
+    job = pathlib.Path(job_dir); sysdir = pathlib.Path(sysdir or job.parents[1])
+    cat = {e["key"]: e for e in json.loads((sysdir / "catalog.json").read_text(encoding="utf-8"))}
+    root = sysdir.parent / "원본"
+    clips = _build_clips(job / "build", sections, lambda s: root / cat[s[:-4]]["path"] if s[:-4] in cat else None)
+    for c in clips: c["key"] = c["key"][:-4]; c["stt"] = str(sysdir / "stt" / f"{c['key']}.json")
+    return clips
+
+
+def from_build(build_dir, sections, srcmap=None, src_dir=None):
+    """인터뷰 편집 프로그램 work/build. srcmap = {이름: 경로} dict 또는 JSON 파일, 없으면 src_dir 아래 같은 파일 이름(첫 번째).
+    이름 앞 's<숫자>_'(studio.py 접두사)는 떼고 찾는다. .wav 는 질문 음성이라 건너뛴다."""
+    m = json.loads(pathlib.Path(srcmap).read_text(encoding="utf-8")) if isinstance(srcmap, (str, pathlib.Path)) else (srcmap or {})
+
+    def resolve(name):
+        if name.lower().endswith(".wav"): return None
+        for n in (name, re.sub(r"^s\d+_", "", name)):
+            if n in m: return pathlib.Path(m[n])
+            if src_dir:
+                f = next(pathlib.Path(src_dir).rglob(n), None)
+                if f: return f
+        raise FileNotFoundError(f"원본을 못 찾음: {name} (--src-map 에 넣으세요)")
+    return _build_clips(build_dir, sections, resolve)
+
+
+def from_edl(path):
+    """{"clips":[{"src","in","out"[,"sec"]}]} 또는 [[src, in, out], ...]. T 는 클립 길이를 차례로 더한 값"""
+    p = pathlib.Path(path); d = json.loads(p.read_text(encoding="utf-8"))
+    rows = d["clips"] if isinstance(d, dict) else d
+    out, T = [], 0.0
+    for r in rows:
+        s, a, b = (r["src"], r["in"], r["out"]) if isinstance(r, dict) else r
+        if b <= a: raise ValueError(f"끝이 시작보다 앞: {r}")
+        f = pathlib.Path(s); f = f if f.is_absolute() else p.parent / f
+        out.append(dict(sec=r.get("sec", "") if isinstance(r, dict) else "", key=f.stem, src=str(f), a=float(a), b=float(b), T=round(T, 3)))
+        T += b - a
+    return out
+
+
+# ---------------- 검사 ----------------
+
+def audit(clips, final=None, srcs=None):
+    """clips(어댑터 출력) → 이음마다 판정. final(완성 mp4) 을 주면 렌더 후 검사(이음 앞뒤 60ms 크기, 클릭, lag)도 붙인다.
+    같은 원본·이어지는 구간(앞 끝 = 뒤 시작 ±0.05)은 진짜 컷이 아니므로 contiguous=True, 판정 안 함."""
+    srcs = {} if srcs is None else srcs
+    S = lambda c: srcs.get(c["src"]) or srcs.setdefault(c["src"], Src(c["src"], load_words(c.get("stt"))))
+    if final:
+        f16 = pcm(final); flv = db10(f16); ftop = float(np.percentile(flv, 90)); f48 = pcm(final, 48000)
+        def fmean(a, b):
+            v = flv[max(0, round(a * 100)):max(round(a * 100) + 1, round(b * 100))]
+            return round(float(10 * np.log10(np.mean(10 ** (v / 10)) + 1e-12)) - ftop, 1) if len(v) else None
+    cuts = []
+    for k, c in enumerate(clips):
+        prev = clips[k - 1] if k else None
+        it = dict(sec=c["sec"], T=c["T"], in_key=c["key"], in_y=round(c["a"], 3))
+        if prev:
+            it.update(out_key=prev["key"], out_x=round(prev["b"], 3), contiguous=prev["src"] == c["src"] and abs(prev["b"] - c["a"]) < .05)
+            if not it["contiguous"]: it["out"] = judge_out(S(prev), prev["b"])
+        if not it.get("contiguous"): it["in"] = judge_in(S(c), c["a"])
+        it["worst"] = max((it.get(s, {}).get("sev", "ok") for s in ("out", "in")), key=SEV.get)
+        if final:
+            T = c["T"]; it["final"] = dict(pre60=fmean(T - .06, T), post60=fmean(T, T + .06), click=click(f48, T))
+            it["final"]["lag"], it["final"]["corr"] = lag(flv, S(c).lv, T, c["a"], c["b"] - c["a"])
+        cuts.append(it)
+    last = clips[-1]
+    end = judge_out(S(last), last["b"]) | dict(key=last["key"], x=round(last["b"], 3))
+    res = dict(cuts=cuts, end=end, srcs={k: dict(top=round(s.top, 1), floor=round(s.floor, 1), thr=round(s.thr, 1)) for k, s in srcs.items()})
+    if final:
+        build = last["T"] + last["b"] - last["a"]
+        res["final"] = dict(path=str(final), len=round(len(f16) / SR, 3), edl_len=round(build, 3))
+    return res
+
+
+def suggest(clips, res):
+    """판정에서 medium 이상인 끝·시작을 고칠 값으로 바꾼 새 클립 목록(원본 초). 같은 순서·같은 키. 렌더 전 고치기용"""
+    out = [dict(c) for c in clips]
+    for k, it in enumerate(res["cuts"]):
+        if SEV[it.get("in", {}).get("sev", "ok")] >= 2 and it["in"]["fix"] is not None: out[k]["a"] = it["in"]["fix"]
+        if k and SEV[it.get("out", {}).get("sev", "ok")] >= 2 and it["out"]["fix"] is not None: out[k - 1]["b"] = it["out"]["fix"]
+    if SEV[res["end"]["sev"]] >= 2 and res["end"]["fix"] is not None: out[-1]["b"] = res["end"]["fix"]
+    return out
+
+
+def asr_check(res, clips, model="small", device="cpu"):
+    """선택: 걸린 자리의 [x−2초, x] 와 [x−2초, 고칠 시각] 을 받아써 끝말 비교(faster-whisper, CPU int8). 없으면 ImportError"""
+    from faster_whisper import WhisperModel
+    m = WhisperModel(model, device=device, compute_type="int8" if device == "cpu" else "float16"); cache = {}
+
+    def say(src, a, b):
+        x = cache.setdefault(src, pcm(src))[max(0, round(a * SR)):round(b * SR)]
+        x = np.concatenate([np.zeros(SR // 5, np.float32), x, np.zeros(SR // 5, np.float32)])   # 앞뒤 무음: 끝말을 억지로 잇지 않게
+        segs, _ = m.transcribe(x, language="ko", word_timestamps=True, vad_filter=False, beam_size=5, condition_on_previous_text=False)
+        return [(w.word.strip(), round(w.probability, 2)) for s in segs for w in s.words]
+    for k, it in enumerate(res["cuts"]):
+        o = it.get("out")
+        if o and SEV[o["sev"]] >= 2 and o["fix"]:
+            p = clips[k - 1]; o["asr_used"] = say(p["src"], p["b"] - 2, p["b"])[-3:]; o["asr_fixed"] = say(p["src"], p["b"] - 2, o["fix"])[-3:]
+        i = it.get("in")
+        if i and SEV[i["sev"]] >= 2 and i["fix"]:
+            c = clips[k]; i["asr_used"] = say(c["src"], c["a"], c["a"] + 2)[:3]; i["asr_fixed"] = say(c["src"], i["fix"], c["a"] + 2)[:3]
+    return res
+
+
+def mmss(t):
+    return f"{int(t // 60)}:{t % 60:05.2f}"
+
+
+def report(res):
+    L = []
+    for it in res["cuts"]:
+        for side in ("out", "in"):
+            j = it.get(side)
+            if not j or j["sev"] in ("ok",): continue
+            at = f"{it['out_key']}@{it['out_x']}" if side == "out" else f"{it['in_key']}@{it['in_y']}"
+            num = f"lx{j['lx']} chop{j['chop']} tail{j['tail']}" if side == "out" else f"ly{j['ly']} frag{j['frag']} lost{j['lost']}"
+            L.append(f"{mmss(it['T'])}  {it['sec']:6s} {'나감' if side == 'out' else '들어옴'}{j['mode']:1s} {j['sev']:6s} {at}  → {j['fix']}  ({num})")
+        if "final" in it and it["final"].get("lag") not in (None, 0.0) and abs(it["final"]["lag"]) > .04:
+            L.append(f"{mmss(it['T'])}  완성본이 편집 목록과 {it['final']['lag']:+.2f}초 어긋남(corr {it['final']['corr']})")
+    e = res["end"]
+    if e["sev"] != "ok": L.append(f"끝     나감{e['mode']} {e['sev']:6s} {e['key']}@{e['x']}  → {e['fix']}")
+    n = sum(SEV[it["worst"]] >= 2 for it in res["cuts"]) + (SEV[e["sev"]] >= 2)
+    L.append(f"이음 {len(res['cuts'])}곳 중 medium 이상 {n}곳" + (f" | 완성본 {res['final']['len']}초 / 목록 {res['final']['edl_len']}초" if "final" in res else ""))
+    return "\n".join(L)
+
+
+def main(argv=None):
+    import argparse
+    ap = argparse.ArgumentParser(description="소리 편집점 검사 (원본 파형)")
+    ap.add_argument("kind", choices=["jobs", "build", "edl"]); ap.add_argument("path")
+    ap.add_argument("--sys", default=os.environ.get("CUTAUDIT_SYS"), help="jobs: 시스템 폴더(기본 job_dir/../..)")
+    ap.add_argument("--sections", default=",".join(SECS)); ap.add_argument("--src-map"); ap.add_argument("--src-dir")
+    ap.add_argument("--final", help="완성 mp4 (렌더 후 검사)"); ap.add_argument("--json", help="결과 JSON 저장")
+    ap.add_argument("--asr", action="store_true", help="걸린 자리 받아쓰기 비교 (CPU faster-whisper small)")
+    a = ap.parse_args(argv)
+    secs = a.sections.split(",")
+    clips = from_jobs(a.path, a.sys, secs) if a.kind == "jobs" else from_build(a.path, secs, a.src_map, a.src_dir) if a.kind == "build" else from_edl(a.path)
+    if not clips: sys.exit("클립이 없음")
+    r = audit(clips, a.final)
+    if a.asr: asr_check(r, clips)
+    r["suggest"] = [dict(sec=c["sec"], key=c["key"], a=c["a"], b=round(c["b"], 3)) for c in suggest(clips, r)]
+    if a.json: pathlib.Path(a.json).write_text(json.dumps(r, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(report(r))
+    return r
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
+    main()
