@@ -42,6 +42,11 @@ def features(g):
         d[s0 + 1:s0 + len(f)] = np.abs(f[1:] - f[:-1]).mean((1, 2))
     return mean, std, d
 
+def cells(a, b):
+    """두 프레임의 3x3 칸별 평균 절대차 (3x3 배열)."""
+    d = np.abs(np.asarray(a).astype(np.int16) - np.asarray(b).astype(np.int16)).astype(np.float32)
+    return d.reshape(3, H // 3, 3, W // 3).mean((1, 3))
+
 def runs(mask):
     out, i, n = [], 0, len(mask)
     while i < n:
@@ -79,7 +84,10 @@ def detect(g, fps=30.0, cut=12.0, minmass=12.0):
         if (3 <= L <= 14 or (L == 2 and min(m0, m1) >= 30)) and min(m0, m1) >= minmass and not (mean[b0 + 1:a1] < 24).all():
             x = np.abs(g[b0 + 1].astype(np.int16) - g[max(a0 - 1, 0)].astype(np.int16)).mean()
             y = np.abs(g[min(b1 + 1, n - 1)].astype(np.int16) - g[max(a0 - 1, 0)].astype(np.int16)).mean()
-            res.append(dict(type="flash", f0=b0 + 1, f1=a1 - 1, n=L, score=min(m0, m1), away=float(x), back=float(y)))
+            ref, mid, aft = g[max(b0 + 1 - 14, 0)], g[(b0 + a1) // 2], g[min(a1 - 1 + 6, n - 1)]
+            ca, cb = cells(mid, ref), cells(aft, ref)
+            nb = int(((ca > 8) & (cb < 0.4 * ca)).sum())   # 번쩍인 뒤 원래대로 돌아온 칸 수(카드 번쩍 = 3칸 이상)
+            res.append(dict(type="flash", f0=b0 + 1, f1=a1 - 1, n=L, score=min(m0, m1), away=float(x), back=float(y), cellback=nb))
     cuts = [i for i in range(1, n) if d[i] > cut]
     # dip: 어두운 판 (밝기 골짜기)
     # 골짜기: mean < min(앞 15프레임 중앙값, 뒤 15프레임 중앙값) - 35, 길이 3~15, 완전 검은 것(<24) 제외
@@ -91,6 +99,9 @@ def detect(g, fps=30.0, cut=12.0, minmass=12.0):
         L = b - a + 1
         if 3 <= L <= 15 and a > 20 and b < n - 21:
             lo, hi = np.median(mean[a - 20:a - 2]), np.median(mean[b + 3:b + 21])
+            cc = np.corrcoef(np.asarray(g[a - 2]).ravel().astype(np.float32), np.asarray(g[(a + b) // 2]).ravel().astype(np.float32))[0, 1]
+            if cc > 0.9:   # 모양이 그대로 어두워짐 = 어두운 팝업(모달), 빈 판이 아님
+                continue
             if mean[a:b + 1].min() >= 24 and mean[a:b + 1].mean() < min(lo, hi) - 35:
                 res.append(dict(type="dip", f0=a, f1=b, n=L, score=float(min(lo, hi) - mean[a:b + 1].mean())))
     # pop: 정지 상태에서 시작한 부드러운 확대(d 가 0 에서 서서히 커져 8프레임 이상)가 한 프레임에 앞 최대의 1.3배 넘게 튐.
@@ -101,12 +112,14 @@ def detect(g, fps=30.0, cut=12.0, minmass=12.0):
         r = d[c - 14:c]
         if r[:3].max() < 1.5 and (r[5:] > 0.9).all() and d[c] > 1.3 * r.max() \
                 and all(r[i + 1] <= 2.6 * max(r[i], 1) + 1 for i in range(13)):
-            res.append(dict(type="pop", f0=c - 1, f1=c, n=1, score=float(d[c])))
+            m = cells(g[c], g[c - 1])
+            if np.median(m) / max(m.mean(), 1e-6) >= 0.7:   # 화면 전체가 고르게 바뀜(확대). 얼굴 움직임은 한쪽만 바뀐다
+                res.append(dict(type="pop", f0=c - 1, f1=c, n=1, score=float(d[c])))
     res.sort(key=lambda r: r["f0"])
     return merge(res)
 
 def merge(res):
-    """겹치거나 6프레임 안에 붙은 후보를 하나로 묶고 종류를 합친다. tier: A 높음(black·pop·dip), B 중간(되돌아오는 짧은 장면·큰 짧은 장면), C 약함."""
+    """겹치거나 6프레임 안에 붙은 후보를 하나로 묶고 종류를 합친다. tier: A 높음(black·pop·dip), A2 카드·밀기 번쩍(3x3 칸 3개 이상이 번쩍 뒤 되돌아옴), B 중간(되돌아오는 짧은 장면·큰 짧은 장면), C 약함."""
     out = []
     for r in res:
         if out and r["f0"] <= out[-1]["f1"] + 6:
@@ -114,13 +127,13 @@ def merge(res):
             o["types"] = sorted(set(o["types"]) | {r["type"]}); o["f1"] = max(o["f1"], r["f1"])
             o["n"] = o["f1"] - o["f0"] + 1; o["score"] = max(o["score"], r["score"])
             o["bounce"] = o["bounce"] or (r.get("away", 0) > 12 and r.get("back", 1e9) < 0.4 * r["away"])
-            o["away"] = max(o["away"], r.get("away", 0))
+            o["away"] = max(o["away"], r.get("away", 0)); o["cellback"] = max(o.get("cellback", 0), r.get("cellback", 0))
         else:
-            out.append(dict(r, types=[r["type"]], away=r.get("away", 0),
+            out.append(dict(r, types=[r["type"]], away=r.get("away", 0), cellback=r.get("cellback", 0),
                             bounce=r.get("away", 0) > 12 and r.get("back", 1e9) < 0.4 * r.get("away", 0)))
     for o in out:
         t = o["types"]
-        o["tier"] = "A" if {"black", "pop", "dip"} & set(t) else ("B" if o["bounce"] or (o["away"] >= 60 and o["n"] <= 14) else "C")
+        o["tier"] = "A" if {"black", "pop", "dip"} & set(t) else ("A2" if o["cellback"] >= 3 else "B" if o["bounce"] or (o["away"] >= 60 and o["n"] <= 14) else "C")
         o["type"] = "+".join(t)
         o.pop("back", None)
     return out

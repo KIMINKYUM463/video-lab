@@ -31,6 +31,19 @@ def main():
     x = g.copy(); x[200:208] = 60
     r = kinds(x.astype(np.uint8))
     assert any("dip" in t for t, _, _ in r), r
+    # (2차) 얼굴 카메라처럼 한쪽만 바뀌며 튀는 것은 pop 이 아니다
+    y = g.copy()
+    for k in range(1, 13):
+        al = 0.8 * (k / 12) ** 2
+        y[100 + k][:, :64] = (a * (1 - al) + b * al)[:, :64]
+    assert not any("pop" in t for t, _, _ in kinds(y.astype(np.uint8))), kinds(y.astype(np.uint8))
+    # (2차) 카드 번쩍: 9프레임 동안 다른 화면이 떴다가 원래로 -> 3x3 칸 3개 이상 되돌아옴 -> tier A2
+    z = g.copy(); z[101:110] = b
+    r = [(x["tier"], x["f0"]) for x in transqc.detect(z.astype(np.uint8))]
+    assert any(t == "A2" for t, _ in r), r
+    # (2차) 어두운 팝업: 모양 그대로 어두워지면 dip 이 아니다
+    w = g.copy(); w[200:208] = a * 0.35 + 5
+    assert not any("dip" in t for t, _, _ in kinds(w.astype(np.uint8))), kinds(w.astype(np.uint8))
     print("ok")
 
 if __name__ == "__main__":
