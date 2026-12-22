@@ -31,6 +31,9 @@
   같은 종류 후보가 3초 안에 이어지면 한 구간으로 묶는다. overlap 외에는 2샘플(1초) 미만 구간을 버린다.
   제외 규칙(2026-12-23 3차, 업로드된 4편 재검수 틀림 원인):
     overlap  가로지른 획 중 바깥 부분이 두 프레임 모두에 있는 것의 퍼짐(spread2) ≥ 5 → 빈 곳 위에서 페이드로 나타나고 사라지는 배너 제외
+    overlap  (2차) 바뀐 덩어리를 두 프레임 공통의 곧은 선이 왼·오른·아래 세 변에서 bbox 길이의 0.8 이상 둘러싸면(win ≥ 0.8)
+             녹화 창 안쪽 변화(스크롤·타이핑·페이지 전환) → 제외. 창 테두리를 넘어 걸친 자막·배너는 win 이 작다(9편 진짜 가림 ≤0.59).
+             cam 처럼 win 이 없는 예전 raw 를 --regroup 하면 이 제외는 적용 안 됨.
     badge    같은 반지름 원이 같은 줄에서 6r 안에 붙어 나란하면(앞뒤 10초 안 한 번이라도) 탭·칩·체크박스 줄 → 제외
     clip     카메라 장면(camera_scene: graphic_ratio<0.65 이고 살색 덩어리 ≥4%) 샘플은 clip 검사 제외(책장 책등·판서 글씨).
              하단 흐르는 글 띠는 아래 8% 를 검사하지 않아 원래 제외된다(12-21-07 속보 띠 0.955~0.985H).
@@ -138,11 +141,26 @@ def overlap_event(prev, cur, diff_thr=18, ring=4, min_graphic=0.65, max_h=0.3):
                 sp += [int(nc - 1), len({(int(c[0]) // 8, int(c[1]) // 8) for c in cst[1:, :2] + cst[1:, 2:4] // 2})]
             res[name] = tuple(sp)
         kind = max(res, key=lambda q: res[q][1])
+        win = in_window(Ea & Eb, x, y, ww, hh)
         if best is None or res[kind][1] > best["spread"]:
             best = {"kind": kind, "score": res[kind][0], "spread": res[kind][1], "spread2": res[kind][3],
                     "other": res["revealed" if kind == "covered" else "covered"][0],
-                    "frac": round(float(frac), 4), "bbox": [int(x) * 2, int(y) * 2, int(x + ww) * 2, int(y + hh) * 2]}
+                    "frac": round(float(frac), 4), "win": win, "bbox": [int(x) * 2, int(y) * 2, int(x + ww) * 2, int(y + hh) * 2]}
     return best
+
+
+def in_window(S, x, y, ww, hh):
+    """바뀐 덩어리(480x270 기준 bbox)를 두 프레임 모두에 있는 곧은 선(S = 두 프레임 공통 가장자리)이 왼·오른·아래에서
+    둘러싸는 정도 = 세 변 중 가장 약한 변의 '선이 bbox 길이를 덮는 비율' 최댓값(0~1).
+    녹화 창 안쪽에서 시작·끝나는 변화(스크롤·타이핑·페이지 전환)는 창 테두리가 세 변을 다 덮어 1 에 가깝고,
+    창·패널 테두리를 넘어 걸친 자막·배너(12-26 13:38·13:51 면책 가림)는 한 변 이상이 밖이라 작다.
+    아래 변은 bbox 아래 4px 위부터 찾는다(자막이 창 아래 테두리에 걸쳐 테두리 일부를 가리는 경우)."""
+    h, w = S.shape
+    Sd = cv2.dilate(S.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
+    lft = max((Sd[y:y + hh, c].mean() for c in range(x - 1, -1, -1)), default=0.0)
+    rgt = max((Sd[y:y + hh, c].mean() for c in range(x + ww, w)), default=0.0)
+    bot = max((Sd[r, x:x + ww].mean() for r in range(max(0, y + hh - 4), h)), default=0.0)
+    return round(float(min(lft, rgt, bot)), 3)
 
 
 def camera_scene(bgr, max_graphic=0.65, min_skin=0.04):
@@ -363,7 +381,7 @@ def tab_rows(raw, near=6.0):
     return out
 
 
-def hits_of(raw, min_score=3, max_gap=2, min_spread=8, logo_thr=None, tab_window=10.0, min_spread2=5):
+def hits_of(raw, min_score=3, max_gap=2, min_spread=8, logo_thr=None, tab_window=10.0, min_spread2=5, max_win=0.8):
     hits = []
     tabs = tab_rows(raw)
     # 탭 줄은 샘플마다 원이 다 잡히지 않아(띄엄띄엄 2배 간격) 앞뒤 tab_window 초 안에 한 번이라도 탭으로 보인 줄이면 뺀다
@@ -372,7 +390,8 @@ def hits_of(raw, min_score=3, max_gap=2, min_spread=8, logo_thr=None, tab_window
         if logo_thr is not None and r.get("lg", 0) >= logo_thr:  # 기본 꺼짐: 12-23 배너가 로고를 덮는 것까지 잡혀 영상당 17개
             hits.append((r["t"], "logo", {"contact": r["lg"]}))
         # spread2: 두 프레임 모두에 있는 바깥 획만 센 퍼짐. 페이드 배너 0~1, 배너가 면책 문구를 덮고 걷힘(12-26 13:51) 5~6
-        if r["ov"] and r["ov"]["score"] >= min_score and r["ov"].get("spread", 99) >= min_spread and r["ov"].get("spread2", 99) >= min_spread2:
+        if r["ov"] and r["ov"]["score"] >= min_score and r["ov"].get("spread", 99) >= min_spread and r["ov"].get("spread2", 99) >= min_spread2 \
+                and r["ov"].get("win", 0.0) < max_win:  # 녹화 창 안쪽 변화(스크롤·페이지 전환) 제외: 9편 0.82~1.0, 진짜 가림 ≤0.59
             hits.append((r["t"], "overlap", r["ov"]))
         # 아래 자막 띠(y>0.78H)의 원은 외곽선 자막 글자('ㅇ','0')가 대부분이라 뺀다 (12-26 실측 18개 중 14개)
         # 번호 배지는 단계 카드에 2개 이상 같은 크기로 줄(같은 y) 또는 열(같은 x)을 이룬다 → 짝 없는 원(이모지·글자)은 버림
@@ -462,7 +481,7 @@ def run(video, fps=2.0, t0=0.0, t1=0.0, with_frames=True, regroup=False, min_sco
     for s in segs:
         s["time"] = f"{mmss(s['t0'])}~{mmss(s['t1'])}"
     res = {"video": str(Path(video).resolve()), "fps": fps, "range": [t0, t1], "samples": len(raw),
-           "settings": {"min_score": min_score, "min_spread": min_spread, "min_spread2": 5, "logo_thr": logo_thr, "max_gap": max_gap, "min_len": min_len}, "candidates": segs,
+           "settings": {"min_score": min_score, "min_spread": min_spread, "min_spread2": 5, "max_win": 0.8, "logo_thr": logo_thr, "max_gap": max_gap, "min_len": min_len}, "candidates": segs,
            "count": {k: sum(s["type"] == k for s in segs) for k in ("overlap", "badge", "clip", "logo")}}
     (d / "overlapqc.json").write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
     return res

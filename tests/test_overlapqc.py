@@ -11,8 +11,10 @@
    - group:   3초 안 후보 묶기, 1샘플 badge 버리기, 배지 짝·자막 띠 규칙, 탭 줄(같은 크기 원 4r 간격) 배지 제외, 카메라 장면 clip 제외
    - camera:  잡음 바탕+살색 덩어리 → 카메라, 장표·살색 없음·빨간 사과 → 아님
    - ticker:  하단 흐르는 글 띠가 화면 양끝에서 잘려도 clip 아님
+   - window:  (2차) 녹화 창 안 스크롤 → win≥0.8 이라 overlap 아님, 창 아래 테두리를 넘는 배너 → 후보 유지
 2) OVERLAPQC_SRC(완성본 폴더, <날짜>/<날짜>_최종.mp4) 가 있으면 12-23~26 검수 high 13건을 ±6초 잘라 돌려
-   종류가 맞는 후보가 나오는지 assert. 틀림으로 판정된 실제 후보 7곳(REAL_NEG: 배너 페이드·책장·탭)은 다시 안 나오는지 assert.
+   종류가 맞는 후보가 나오는지 assert. 틀림으로 판정된 실제 후보 11곳(REAL_NEG: 배너 페이드·책장·탭·녹화 창 안 변화)은 다시 안 나오는지,
+   면책 문구 가림 3곳(REAL_KEEP)은 계속 나오는지 assert.
    없으면 건너뜀. 끄기: OVERLAPQC_REAL=0
 """
 import os, sys, tempfile
@@ -230,6 +232,34 @@ def test_ticker():
     print("ticker ok")
 
 
+def window_frame(shift=0, card_box=None):
+    """어두운 바탕 위 녹화 창(흰 사각형+테두리) 안에 표 글줄. shift 가 바뀌면 창 안 표의 막대 길이가 바뀐다. card_box 면 창 아래 테두리를 넘는 배너."""
+    im = Image.new("RGB", (W, H), (20, 28, 60))
+    d = ImageDraw.Draw(im)
+    d.rectangle((100, 40, 860, 440), fill=(250, 250, 250), outline=(120, 200, 240), width=3)
+    text(im, (130, 60), "상품 목록 화면", 30)
+    for k in range(9):  # 왼쪽 이름 칸은 그대로, 오른쪽 막대 길이만 바뀜(12-26 10:35 녹화 속 기간 막대 표)
+        text(im, (130, 258 + k * 16), f"{k + 1}월 제철", 12)
+        d.rectangle((260, 262 + k * 16, 260 + (520 if shift == 0 else 200 + 20 * k), 270 + k * 16), fill=(60, 170, 120))
+    if card_box:
+        card(im, card_box)
+    return bgr(im)
+
+
+def test_window():
+    """(2차) 녹화 창 안쪽 변화(스크롤)는 창 테두리가 세 변을 둘러싸 win ≥0.8 → overlap 후보에서 뺀다.
+    창 아래 테두리를 넘어 걸친 배너(12-26 13:38 면책 가림 모양)는 win 이 작아 그대로 후보."""
+    e = oq.overlap_event(window_frame(0), window_frame(1))
+    assert e and e["score"] >= 3 and e["spread"] >= 8 and e["spread2"] >= 5 and e["win"] >= 0.8, e  # 이전 규칙은 모두 통과
+    assert not oq.hits_of([{"t": 1.0, "ov": e, "bd": [], "cl": []}]), "녹화 창 안쪽 변화는 후보 아님"
+    e = oq.overlap_event(window_frame(0), window_frame(0, card_box=(150, 395, 810, 470)))
+    assert e and e["score"] >= 3 and e["win"] < 0.8, e
+    ev = lambda win: {"score": 12, "spread": 12, "spread2": 9, "win": win, "kind": "covered", "bbox": [0, 0, 1, 1]}
+    raw = [{"t": 1.0, "ov": ev(0.95), "bd": [], "cl": []}, {"t": 2.0, "ov": ev(0.59), "bd": [], "cl": []}]
+    assert [t for t, k, _ in oq.hits_of(raw)] == [2.0], oq.hits_of(raw)
+    print("window ok")
+
+
 REAL = [("2026-12-23", 290.0, "a"), ("2026-12-23", 484.0, "a"), ("2026-12-23", 378.0, "c"), ("2026-12-23", 560.0, "c"),
         ("2026-12-23", 922.0, "b"), ("2026-12-25", 228.0, "a"), ("2026-12-25", 330.0, "c"), ("2026-12-25", 359.0, "a"),
         ("2026-12-24", 826.0, "b"), ("2026-12-26", 117.0, "b"), ("2026-12-26", 212.0, "a"), ("2026-12-26", 393.8, "a"), ("2026-12-26", 470.0, "a")]
@@ -238,7 +268,11 @@ REAL = [("2026-12-23", 290.0, "a"), ("2026-12-23", 484.0, "a"), ("2026-12-23", 3
 # (3차) 틀림으로 판정된 실제 후보: 이 시각 ±0.5초에 해당 종류 후보가 다시 나오면 안 된다 (pub-1223 재검수·tune-1223 판정)
 REAL_NEG = [("2026-12-22", 268.5, "a"), ("2026-12-22", 365.0, "a"), ("2026-12-22", 447.5, "a"),     # 빈 곳 위 배너 페이드
             ("2026-12-21-07", 40.0, "b"), ("2026-12-21-07", 395.0, "b"),                         # 카메라 장면 책장
-            ("2026-12-21-19", 280.0, "c"), ("2026-12-21-19", 300.0, "c")]                        # 단계 탭 줄
+            ("2026-12-21-19", 280.0, "c"), ("2026-12-21-19", 300.0, "c"),                        # 단계 탭 줄
+            ("2026-12-22", 857.5, "a"), ("2026-12-24", 898.5, "a"),                              # (2차) 녹화 창 안 스크롤·페이지 전환
+            ("2026-12-26", 652.0, "a"), ("2026-12-26", 678.0, "a")]
+# (2차) 녹화 창 규칙이 지우면 안 되는 진짜 가림: 실제 매출 패널 아래 면책 문구를 배너·자막이 가림(win 0~0.59)
+REAL_KEEP = [("2026-12-26", 818.0), ("2026-12-26", 831.0), ("2026-12-21-21", 1105.5)]
 
 
 def test_real():
@@ -268,6 +302,14 @@ def test_real():
         bad = [(s["type"], s["t0"], s["t1"]) for s in segs if s["type"] in fam and s["t0"] - 0.5 <= t <= s["t1"] + 0.5]
         print(f"real-neg {day} {t:7.1f} {typ} → {bad or '없음'}")
         assert not bad, (day, t, bad)
+    for day, t in REAL_KEEP:
+        v = src / day / f"{day}_최종.mp4"
+        if not v.exists():
+            continue
+        segs = oq.group(oq.hits_of(oq.scan(v, 2.0, max(0.0, t - 6), t + 6)), 2.0)
+        got = [(s["type"], s["t0"], s["t1"]) for s in segs if s["type"] == "overlap" and s["t0"] - 0.5 <= t <= s["t1"] + 0.5]
+        print(f"real-keep {day} {t:7.1f} → {got or '없음'}")
+        assert got, (day, t)
 
 
 if __name__ == "__main__":
@@ -279,5 +321,6 @@ if __name__ == "__main__":
     test_group()
     test_camera()
     test_ticker()
+    test_window()
     test_real()
     print("ALL OK")
