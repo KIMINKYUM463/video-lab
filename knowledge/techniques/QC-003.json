@@ -1,0 +1,76 @@
+{
+ "id": "QC-003",
+ "name": "렌더 전 props 검사: 카드·로고·글줄 넘침·확대 잘림·배지 (실제 글꼴 폭 측정)",
+ "category": "검수/화면",
+ "status": "테스트 중",
+ "version": "0.1.0",
+ "analyzed_at": "2026-12-23",
+ "agent": "ovl-1223",
+ "references": [
+  "research/findings/2026-12-23_overlapqc.md (2차 절)",
+  "knowledge/techniques/QC-002.json"
+ ],
+ "observed": "12-24 로고가 카드 첫 글자를 22구간 가렸고, 12-25 '단가'→'단기', 12-26 '5분'→'5ᄇ' 은 편집기 fit() 의 em 추정이 실제 글꼴·이모지 폭보다 작아 글줄이 넘친 것. 완성본 검사(QC-002)로는 로고·넘침을 못 잡았다.",
+ "measured": {
+  "high_recall": "13/13",
+  "extra_recall": "21/22 (overlapqc 13/22)",
+  "logo_12_24": "8/8 (overlapqc 0/8)",
+  "false_pos_per_video": "0/3/1/2/0 (12-23~27), 애매(녹화 크롭·덮음) 7/7/12/11/8",
+  "runtime": "편당 1~4분, --no-src 1초 안"
+ },
+ "estimated": {
+  "values": {
+   "emoji_width_em": 1.2
+  },
+  "confidence": "이 채널 5편, 테마 k2·k3·k4·k6·t9 만 확인"
+ },
+ "unknown": [
+  "생성 장면(scene) 안 글자 위 카드",
+  "k1·k5 테마 자막 배치",
+  "편집기 코드 변경 뒤 정합"
+ ],
+ "purpose": "렌더 전에 글자 가림·잘림을 막는다(완성본 검사보다 싸고 로고·넘침을 정확히 잡음)",
+ "apply_when": [
+  "시스템/jobs/<날짜> props 가 있는 AI윙스랩 편집 결과 검수",
+  "렌더 전 미리보기 단계"
+ ],
+ "avoid_when": [
+  "props 구조(win/crops/events)가 다른 편집 엔진"
+ ],
+ "genres": {
+  "설명·강의": "적용"
+ },
+ "tools": [
+  "numpy",
+  "opencv",
+  "Pillow",
+  "ffmpeg"
+ ],
+ "license": "",
+ "implementation": {
+  "method": "Wings.tsx·Looks.tsx·themes.tsx 배치 상수로 카드·글줄·자막·로고 상자 계산 + PIL 실제 글꼴 폭. 원본 소스 1초 간격 프레임 글자 마스크(글줄 높이 16~120)를 winAt 식으로 화면에 옮겨 카드 겹침(≥150px)·확대 잘림(2초 이상)·배지(overlapqc.badges) 판정. 로고 겹침 ≥300px.",
+  "code": "analyze/propsqc.py",
+  "preset": "--step 1.0 --min-px 150 (LOGO_PX 300)"
+ },
+ "tests": [
+  "tests/test_propsqc.py (합성: 창 식, 로고 겹침/안 겹침, 글줄 넘침/정상, 카드-장표 겹침/위쪽/카메라, 확대 잘림 양쪽/전체, 묶기)"
+ ],
+ "qc": {
+  "report": "research/findings/2026-12-23_overlapqc.md",
+  "result": "정답 35 중 34, 틀림 영상당 0~3"
+ },
+ "comparison": "overlapqc(QC-002) 대비 로고 8건·글줄 넘침 1건 추가로 잡고 틀림 영상당 5~12 → 0~3. 녹화 화면 크롭 '애매' 후보는 영상당 7~12 남음.",
+ "failures": [
+  "1초짜리 녹화 잘림은 2샘플 규칙에 걸려 놓침(12-23 17:29)",
+  "녹화 화면 위 카드·확대 크롭은 의도 여부를 못 가림(애매로 남김)"
+ ],
+ "stable_version": "",
+ "applied_in": [],
+ "performance": "편당 1~4분 CPU, 메모리 ffmpeg 묶음당 약 190MB",
+ "history": [
+  {
+   "at": "2026-12-23",
+   "change": "최초 구현 (ovl-1223 2차), props4 기준 검증"
+  }
+ ]
+}
