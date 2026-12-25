@@ -1,9 +1,4 @@
 # 매일 분석 대기열. 보고 싶은 영상은 이 줄 바로 아래에 유튜브 주소를 한 줄에 하나씩 추가
-ZzDRSxx3zgY  I Started Again From Scratch Only Following Claude’s Advice (자동 검색, 조회 5179901, 형식 essay)
-DcWqzZ3I2cY  Jeff Bezos: Amazon and Blue Origin | Lex Fridman Podcast #40 (자동 검색, 조회 5488462, 형식 interview)
-HzXD4GVqXwM  I Fully Automated My Video Editing Using Claude Code (Full W (자동 검색, 조회 1187543, 형식 screen)
-ktvRbNcAtwc  노션 초보자를 위한, 60분 총정리 특강 | 노션 공식 컨설턴트가 알려주는 노션의 모든 것 (자동 검색, 조회 829612, 형식 강의)
-R9IThRztVqQ  자살이라는 재난으로부터 살아남은 사람들… 고통과 치유의 이야기 | KBS 20210314 방송 (자동 검색, 조회 485358, 형식 다큐)
 rTxueIchMFs  240530 miniPinggyego : Yu Jae Seok, aespa(Karina, Winter) @  (자동 검색, 조회 5689161, 형식 인터뷰)
 tGvBbf3EUIM  Scott Pilgrim vs.  Loneliness: A Video Essay (자동 검색, 조회 406964, 형식 essay)
 mgHCYmGmhHA  How Mike Amiri Built a Luxury Fashion House From a 30k Inves (자동 검색, 조회 385094, 형식 interview)
@@ -29,3 +24,4 @@ PZ9JCZececc  How To Make A Video Essay (자동 검색, 조회 320100, 형식 ess
 J7D04PW0xmk  THIS Method improved my case interview success rate by 90% | (자동 검색, 조회 350395, 형식 interview)
 ofC4OeNjDx8  Seriously, please watch this before you start learning n8n (자동 검색, 조회 335995, 형식 screen)
 b7sETdSu26M  2026 Notion 100-Minute Master Class for Absolute Beginners ( (자동 검색, 조회 104671, 형식 강의)
+R9IThRztVqQ  자살이라는 재난으로부터 살아남은 사람들… 고통과 치유의 이야기 | KBS 20210314 방송 (자동 검색, 조회 485358, 형식 다큐)
