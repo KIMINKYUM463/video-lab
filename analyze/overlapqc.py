@@ -13,6 +13,8 @@
   python analyze/overlapqc.py VIDEO --regroup --min-spread 10   # 재스캔 없이 overlapqc_raw.jsonl 로 문턱만 바꿔 다시 묶기
   python analyze/overlapqc.py VIDEO --logo 0.06                 # 로고-자막 접촉 후보 켜기(기본 꺼짐)
   python analyze/overlapqc.py VIDEO --at 290.0                  # 한 시각만 진단(검출기별 수치 출력)
+  python analyze/overlapqc.py VIDEO --sub-swap                  # 여행쇼핑 형식(폭이 바뀌는 자막 상자): 자막 문장 교체 제외
+  python analyze/overlapqc.py VIDEO --max-rin 0.95              # AI윙스랩 녹화 창 형식: 움직인 창 안 변화 제외
 설정: --min-score 3(경계를 가로지른 획 수) --min-spread 8(그 획이 퍼진 16px 칸 수) --max-gap 2(배지-글자 빈칸 px)
 출력 json: candidates[{type, t0, t1, n, score, at, frame, ...}], settings, count. 원자료 overlapqc_raw.jsonl
       (샘플마다 ov·bd·cl·cam. cam 이 없는 예전 raw 를 --regroup 하면 카메라 제외는 적용 안 됨).
@@ -34,11 +36,22 @@
     overlap  (2차) 바뀐 덩어리를 두 프레임 공통의 곧은 선이 왼·오른·아래 세 변에서 bbox 길이의 0.8 이상 둘러싸면(win ≥ 0.8)
              녹화 창 안쪽 변화(스크롤·타이핑·페이지 전환) → 제외. 창 테두리를 넘어 걸친 자막·배너는 win 이 작다(9편 진짜 가림 ≤0.59).
              cam 처럼 win 이 없는 예전 raw 를 --regroup 하면 이 제외는 적용 안 됨.
+    overlap  (3차, 2026-12-29, 기본) band·fill: 두 프레임 공통 가로선이 bbox 위·아래를 bbox 폭 0.85 이상 바짝(6px) 감싸고
+             bbox 바탕색(LAB 중앙값) 변화 ≤10 = 그대로 있는 배너·자막 띠 안 글자만 바뀜(글자 애니메이션·자막 교체) → 제외.
+             덮개가 새로 오면 바탕색이 바뀐다(12-21-21 18:23 알약 fill 227).
+    overlap  (3차, 선택 --sub-swap) band_c·fill_c: 위와 같되 bbox 가운데 절반 폭에서 잼 → 문장 길이따라 폭이 바뀌는 자막 상자 교체(여행쇼핑 형식).
+             AI윙스랩 형식에서는 자막이 장표 각주를 덮은 채 문장만 바뀌는 맞은 후보(12-21-21 12:26.5)까지 지워서 기본은 끔.
+    overlap  (3차, 선택 --max-rin 0.95) rin: 두 프레임 가장자리 '합집합'으로 창 사각형(폭≥0.4W, 높이≥0.45H, 네 변 0.9 이상 끊김 없는 선)을
+             찾아 bbox 가 그 안에 든 비율. 창 테두리가 움직이거나 한 프레임에만 보여 win 이 0 이 된 녹화 창 안 변화를 뺀다.
+             AI윙스랩 9편 진짜 가림 최대 0.85. 여행쇼핑 형식은 장표 자체가 점선 테두리 판이라 카드가 표 행을 덮는 맞은 결함도 0.96~0.98 → 기본 끔.
+             자막이 창 아래 테두리를 반쯤 넘는 녹화 위 자막(12-26 10:35.5·11:54, 0.68~0.72)은 같은 모양의 진짜 면책 가림과 구별이 안 된다.
+             rin·band·fill 이 없는 예전 raw 를 --regroup 하면 3차 제외는 적용 안 됨.
     badge    같은 반지름 원이 같은 줄에서 6r 안에 붙어 나란하면(앞뒤 10초 안 한 번이라도) 탭·칩·체크박스 줄 → 제외
     clip     카메라 장면(camera_scene: graphic_ratio<0.65 이고 살색 덩어리 ≥4%) 샘플은 clip 검사 제외(책장 책등·판서 글씨).
              하단 흐르는 글 띠는 아래 8% 를 검사하지 않아 원래 제외된다(12-21-07 속보 띠 0.955~0.985H).
 
-적용 조건: 16:9 설명·강의 영상(장표+카드+자막), AI윙스랩 렌더 형식. 다른 템플릿은 로고 위치·자막 띠 높이를 다시 재야 한다.
+적용 조건: 16:9 설명·강의 영상(장표+카드+자막), AI윙스랩 렌더 형식. 여행쇼핑 형식은 --sub-swap 을 켠다(2026-12-29 3편 측정).
+          다른 템플릿은 로고 위치·자막 띠 높이를 다시 재야 한다.
 한계: 덮개와 장표가 같은 프레임에 함께 나타나 끝까지 같이 있으면 overlap 을 못 잡는다. 화면 녹화 내용 변화·자막 교체가
       모양 근처에서 나면 overlap 오탐. 녹화 화면을 패널에 잘라 넣은 것(의도된 crop)도 border 로 잡힌다.
       글자 의미(OCR)는 보지 않는다. 결과는 '후보'이며 사람이 프레임을 보고 확정한다.
@@ -114,6 +127,7 @@ def overlap_event(prev, cur, diff_thr=18, ring=4, min_graphic=0.65, max_h=0.3):
     n, lab, st, _ = cv2.connectedComponentsWithStats(Mall, 8)
     Ea = cv2.Canny(a, 40, 120) > 0
     Eb = cv2.Canny(b, 40, 120) > 0
+    Eraw = (Ea.copy(), Eb.copy())  # 로고 자리 지우기 전: 창·띠 선은 화면 왼쪽 끝까지 이어진다(12-22 자막 띠)
     for E in (Ea, Eb):  # 채널 로고 자리(왼쪽 아래·왼쪽 위)는 늘 그대로 있어 카드가 옆에 오면 '가로지름'으로 잘못 셌다
         E[int(0.86 * h):, :int(0.16 * w)] = False
         E[:int(0.1 * h), :int(0.16 * w)] = False
@@ -141,12 +155,58 @@ def overlap_event(prev, cur, diff_thr=18, ring=4, min_graphic=0.65, max_h=0.3):
                 sp += [int(nc - 1), len({(int(c[0]) // 8, int(c[1]) // 8) for c in cst[1:, :2] + cst[1:, 2:4] // 2})]
             res[name] = tuple(sp)
         kind = max(res, key=lambda q: res[q][1])
-        win = in_window(Ea & Eb, x, y, ww, hh)
         if best is None or res[kind][1] > best["spread"]:
             best = {"kind": kind, "score": res[kind][0], "spread": res[kind][1], "spread2": res[kind][3],
                     "other": res["revealed" if kind == "covered" else "covered"][0],
-                    "frac": round(float(frac), 4), "win": win, "bbox": [int(x) * 2, int(y) * 2, int(x + ww) * 2, int(y + hh) * 2]}
+                    "frac": round(float(frac), 4), "win": in_window(Ea & Eb, x, y, ww, hh), "_b": (x, y, ww, hh),
+                    "bbox": [int(x) * 2, int(y) * 2, int(x + ww) * 2, int(y + hh) * 2]}
+    if best:  # (3차) 무거운 창·띠 특징은 고른 덩어리 하나에만
+        x, y, ww, hh = best.pop("_b")
+        d3 = np.ones((3, 3), np.uint8)
+        best["rin"] = window_rect(cv2.dilate((Eraw[0] | Eraw[1]).astype(np.uint8), d3) > 0, x, y, ww, hh)
+        S = cv2.dilate((Eraw[0] & Eraw[1]).astype(np.uint8), d3) > 0
+        Lab = [cv2.cvtColor(f, cv2.COLOR_BGR2LAB) for f in (prev, cur)]
+        fill = lambda x0, w0: round(float(np.linalg.norm(np.subtract(*[np.median(L[2 * y:2 * (y + hh), 2 * x0:2 * (x0 + w0)].reshape(-1, 3), 0) for L in Lab]))), 1)
+        best["band"], best["fill"] = in_band(S, x, y, ww, hh), fill(x, ww)
+        # _c: bbox 가운데 절반 폭. 자막 상자 폭이 문장 길이따라 바뀌어도 두 상자가 겹치는 곳(여행쇼핑 형식 자막 교체, --sub-swap)
+        cx, cw = x + ww // 4, max(1, ww // 2)
+        best["band_c"], best["fill_c"] = in_band(S, cx, y, cw, hh), fill(cx, cw)
     return best
+
+
+def window_rect(U, x, y, ww, hh, cov=0.9, min_w=0.4, min_h=0.45, tol=3):
+    """(3차) 바뀐 덩어리 bbox(480x270)를 둘러싸는 큰 창 사각형을 찾아 'bbox 중 그 사각형 안 비율'(0~1)을 돌려준다.
+    U = 두 프레임 가장자리 합집합(팽창): 자막이 한 프레임에서 창 테두리를 가려도, 창이 1~2px 움직여도 선이 남는다.
+    창 = 폭 ≥0.4W·높이 ≥0.45H, 네 변이 각 변 길이의 cov 이상 끊김 없이 선(카드 격자 바깥 윤곽은 줄 사이 틈 때문에 0.8~0.85 라 걸리지 않음,
+    12-21-21 18:25.5). 옆 변 후보는 bbox 위쪽 40px 까지 이어지는 세로선(아래로 삐져나온 자막에 흔들리지 않게)."""
+    h, w = U.shape
+    vc = lambda c, a, b: U[a:b, c].mean() if U[a:b, c].size else 0.0
+    hc = lambda r, a, b: U[r, a:b].mean() if U[r, a:b].size else 0.0
+    up = max(0, y - 40)
+    Ls = [c for c in range(0, min(w, x + tol + 1)) if vc(c, up, y + 2) >= 0.9][::-1][:12]
+    Rs = [c for c in range(max(0, x + ww - tol - 1), w) if vc(c, up, y + 2) >= 0.9][:12]
+    best = 0.0
+    for L in Ls:
+        for R in Rs:
+            if R - L < min_w * w:
+                continue
+            Ts = [r for r in range(0, min(h, y + tol + 1)) if hc(r, L, R) >= cov][::-1][:6]
+            Bs = [r for r in range(y + 1, h) if hc(r, L, R) >= cov]
+            for T in Ts:
+                for B in Bs:
+                    if B - T >= min_h * h and vc(L, T, B) >= cov and vc(R, T, B) >= cov:
+                        f = max(0, min(x + ww, R) - max(x, L)) * max(0, min(y + hh, B) - max(y, T)) / float(ww * hh)
+                        best = max(best, f)
+    return round(float(best), 3)
+
+
+def in_band(S, x, y, ww, hh, m=6):
+    """(3차) 두 프레임 공통 가로선이 bbox 위(y-m..y+2)와 아래(y+hh-3..y+hh+m)에서 bbox 폭을 덮는 비율 중 작은 쪽.
+    1 에 가까우면 바뀐 곳이 그대로 있는 배너·자막 띠 안쪽(글자 애니메이션·자막 글 교체, 12-22 5:58 0.99)."""
+    h = S.shape[0]
+    top = max((S[r, x:x + ww].mean() for r in range(max(0, y - m), min(h, y + 3))), default=0.0)
+    bot = max((S[r, x:x + ww].mean() for r in range(max(0, y + hh - 3), min(h, y + hh + m + 1))), default=0.0)
+    return round(float(min(top, bot)), 3)
 
 
 def in_window(S, x, y, ww, hh):
@@ -381,7 +441,21 @@ def tab_rows(raw, near=6.0):
     return out
 
 
-def hits_of(raw, min_score=3, max_gap=2, min_spread=8, logo_thr=None, tab_window=10.0, min_spread2=5, max_win=0.8):
+def _ov_ok(ov, min_score, min_spread, min_spread2, max_win, max_rin, max_band, max_fill, sub_swap=False):
+    if not ov or ov["score"] < min_score or ov.get("spread", 99) < min_spread or ov.get("spread2", 99) < min_spread2:
+        return False
+    if ov.get("win", 0.0) >= max_win:  # 녹화 창 안쪽 변화(스크롤·페이지 전환) 제외: 9편 0.82~1.0, 진짜 가림 ≤0.59
+        return False
+    if max_rin is not None and ov.get("rin", 0.0) >= max_rin:  # (3차, 기본 꺼짐) 창 사각형 안에 다 듦. 여행쇼핑 형식은 장표 테두리 안 카드 가림도 0.96~0.98
+        return False
+    # (3차) 그대로 있는 띠 안 글자만 바뀜(바탕색 그대로): 띠 0.89~0.99·fill ≤5, 알약이 새로 덮음(12-21-21 18:23) fill 226
+    if sub_swap and ov.get("band_c", 0.0) >= max_band and ov.get("fill_c", 999) <= max_fill:
+        return False  # (3차, 기본 꺼짐) 폭이 바뀌는 자막 상자 교체. 12-21-21 12:26.5 자막이 각주 가림(맞음)도 같이 빠져서 기본은 끔
+    return not (ov.get("band", 0.0) >= max_band and ov.get("fill", 999) <= max_fill)
+
+
+def hits_of(raw, min_score=3, max_gap=2, min_spread=8, logo_thr=None, tab_window=10.0, min_spread2=5, max_win=0.8,
+            max_rin=None, max_band=0.85, max_fill=10.0, sub_swap=False):
     hits = []
     tabs = tab_rows(raw)
     # 탭 줄은 샘플마다 원이 다 잡히지 않아(띄엄띄엄 2배 간격) 앞뒤 tab_window 초 안에 한 번이라도 탭으로 보인 줄이면 뺀다
@@ -390,8 +464,7 @@ def hits_of(raw, min_score=3, max_gap=2, min_spread=8, logo_thr=None, tab_window
         if logo_thr is not None and r.get("lg", 0) >= logo_thr:  # 기본 꺼짐: 12-23 배너가 로고를 덮는 것까지 잡혀 영상당 17개
             hits.append((r["t"], "logo", {"contact": r["lg"]}))
         # spread2: 두 프레임 모두에 있는 바깥 획만 센 퍼짐. 페이드 배너 0~1, 배너가 면책 문구를 덮고 걷힘(12-26 13:51) 5~6
-        if r["ov"] and r["ov"]["score"] >= min_score and r["ov"].get("spread", 99) >= min_spread and r["ov"].get("spread2", 99) >= min_spread2 \
-                and r["ov"].get("win", 0.0) < max_win:  # 녹화 창 안쪽 변화(스크롤·페이지 전환) 제외: 9편 0.82~1.0, 진짜 가림 ≤0.59
+        if _ov_ok(r["ov"], min_score, min_spread, min_spread2, max_win, max_rin, max_band, max_fill, sub_swap):
             hits.append((r["t"], "overlap", r["ov"]))
         # 아래 자막 띠(y>0.78H)의 원은 외곽선 자막 글자('ㅇ','0')가 대부분이라 뺀다 (12-26 실측 18개 중 14개)
         # 번호 배지는 단계 카드에 2개 이상 같은 크기로 줄(같은 y) 또는 열(같은 x)을 이룬다 → 짝 없는 원(이모지·글자)은 버림
@@ -467,7 +540,7 @@ def save_frames(video, segs, d, fps=2.0):
         (fd / s["frame"]).write_bytes(cv2.imencode(".jpg", im)[1].tobytes())  # cv2.imwrite 는 한글 경로에서 실패
 
 
-def run(video, fps=2.0, t0=0.0, t1=0.0, with_frames=True, regroup=False, min_score=3, max_gap=2, min_len=2, min_spread=8, logo_thr=None):
+def run(video, fps=2.0, t0=0.0, t1=0.0, with_frames=True, regroup=False, min_score=3, max_gap=2, min_len=2, min_spread=8, logo_thr=None, max_rin=None, sub_swap=False):
     d = WORK / Path(video).stem
     d.mkdir(parents=True, exist_ok=True)
     rp = d / "overlapqc_raw.jsonl"
@@ -475,13 +548,13 @@ def run(video, fps=2.0, t0=0.0, t1=0.0, with_frames=True, regroup=False, min_sco
         raw = [json.loads(l) for l in rp.read_text(encoding="utf-8").splitlines() if l]
     else:
         raw = scan(video, fps, t0, t1, rp)
-    segs = group(hits_of(raw, min_score, max_gap, min_spread, logo_thr), fps, min_len=min_len)
+    segs = group(hits_of(raw, min_score, max_gap, min_spread, logo_thr, max_rin=max_rin, sub_swap=sub_swap), fps, min_len=min_len)
     if with_frames:
         save_frames(video, segs, d, fps)
     for s in segs:
         s["time"] = f"{mmss(s['t0'])}~{mmss(s['t1'])}"
     res = {"video": str(Path(video).resolve()), "fps": fps, "range": [t0, t1], "samples": len(raw),
-           "settings": {"min_score": min_score, "min_spread": min_spread, "min_spread2": 5, "max_win": 0.8, "logo_thr": logo_thr, "max_gap": max_gap, "min_len": min_len}, "candidates": segs,
+           "settings": {"min_score": min_score, "min_spread": min_spread, "min_spread2": 5, "max_win": 0.8, "max_rin": max_rin, "max_band": 0.85, "max_fill": 10.0, "sub_swap": sub_swap, "logo_thr": logo_thr, "max_gap": max_gap, "min_len": min_len}, "candidates": segs,
            "count": {k: sum(s["type"] == k for s in segs) for k in ("overlap", "badge", "clip", "logo")}}
     (d / "overlapqc.json").write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
     return res
@@ -507,11 +580,13 @@ if __name__ == "__main__":
     ap.add_argument("--max-gap", type=int, default=2)
     ap.add_argument("--min-spread", type=int, default=8)
     ap.add_argument("--logo", type=float, default=None, help="로고-자막 접촉 후보 켜기(문턱, 예 0.06). 기본 꺼짐")
+    ap.add_argument("--sub-swap", action="store_true", help="폭이 바뀌는 자막 상자 교체 제외(여행쇼핑 형식). 기본 꺼짐")
+    ap.add_argument("--max-rin", type=float, default=None, help="창 사각형 안 변화 제외 켜기(예 0.95). AI윙스랩 녹화 창 형식용, 기본 꺼짐")
     a = ap.parse_args()
     if a.at is not None:
         print(json.dumps(diagnose(a.video, a.at, a.fps), ensure_ascii=False))
         sys.exit()
-    r = run(a.video, a.fps, a.t0, a.t1, not a.no_frames, a.regroup, a.min_score, a.max_gap, min_spread=a.min_spread, logo_thr=a.logo)
+    r = run(a.video, a.fps, a.t0, a.t1, not a.no_frames, a.regroup, a.min_score, a.max_gap, min_spread=a.min_spread, logo_thr=a.logo, max_rin=a.max_rin, sub_swap=a.sub_swap)
     for s in r["candidates"]:
         print(s["type"], s["time"], "score", s["score"], s.get("frame", ""))
     print(r["count"])

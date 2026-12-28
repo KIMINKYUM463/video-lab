@@ -12,6 +12,9 @@
    - camera:  잡음 바탕+살색 덩어리 → 카메라, 장표·살색 없음·빨간 사과 → 아님
    - ticker:  하단 흐르는 글 띠가 화면 양끝에서 잘려도 clip 아님
    - window:  (2차) 녹화 창 안 스크롤 → win≥0.8 이라 overlap 아님, 창 아래 테두리를 넘는 배너 → 후보 유지
+   - window3: (3차) 테두리가 2px 움직인 창 안 변화 → rin≥0.95 제외, 그대로 있는 자막 띠 안 글자 밀림 → band·fill 제외,
+              창 아래 테두리를 넘는 카드·줄 사이에 새로 온 알약은 제외 안 됨(창 규칙은 --max-rin 일 때만). REAL_KEEP_AT: 문턱에 가까운 진짜 가림 샘플 4개
+   - subswap: (3차) 폭이 바뀌는 자막 상자 문장 교체 → --sub-swap 이면 제외. REAL_SUB_NEG/KEEP: 여행쇼핑 3편 실제 시각
 2) OVERLAPQC_SRC(완성본 폴더, <날짜>/<날짜>_최종.mp4) 가 있으면 12-23~26 검수 high 13건을 ±6초 잘라 돌려
    종류가 맞는 후보가 나오는지 assert. 틀림으로 판정된 실제 후보 11곳(REAL_NEG: 배너 페이드·책장·탭·녹화 창 안 변화)은 다시 안 나오는지,
    면책 문구 가림 3곳(REAL_KEEP)은 계속 나오는지 assert.
@@ -260,6 +263,95 @@ def test_window():
     print("window ok")
 
 
+def window_moved(dx, shift):
+    """window_frame 과 같은 녹화 창. dx 만큼 창 테두리만 바깥으로 커짐(창 확대·글로 애니메이션) — 두 프레임 공통 테두리가 사라진다."""
+    im = Image.new("RGB", (W, H), (20, 28, 60))
+    d = ImageDraw.Draw(im)
+    d.rectangle((100 - dx, 40 - dx, 860 + dx, 440 + dx), fill=(250, 250, 250), outline=(120, 200, 240), width=3)
+    text(im, (130, 60), "상품 목록 화면", 30)
+    for k in range(9):
+        text(im, (130, 258 + k * 16), f"{k + 1}월 제철", 12)
+        d.rectangle((260, 262 + k * 16, 260 + (520 if shift == 0 else 200 + 20 * k), 270 + k * 16), fill=(60, 170, 120))
+    return bgr(im)
+
+
+def bar_frame(dx):
+    """화면 오른쪽 끝까지 이어진 자막 띠(위·아래 선, 왼쪽 빨간 막대). 띠는 그대로, 안의 글자만 dx 밀림(12-22 5:58 글자 애니메이션)."""
+    im = canvas((240, 236, 228))
+    d = ImageDraw.Draw(im)
+    text(im, (200, 60), "서로 잘하는 걸 나눠요", 56)
+    d.rectangle((20, 418, W, 478), fill=(255, 255, 255))
+    d.line((20, 418, W, 418), fill=(190, 190, 190), width=2)
+    d.line((20, 478, W, 478), fill=(190, 190, 190), width=2)
+    d.rectangle((20, 418, 34, 478), fill=(230, 70, 40))
+    text(im, (60 + dx, 422), "온라인 일은 우리가, 서로 필요한 관계", 40, (20, 20, 40))
+    return bgr(im)
+
+
+def test_window3():
+    """(3차) ① 창 테두리가 2px 움직이며 창 안 막대가 바뀜: 공통 테두리가 없어 2차 win 0 → 이전 규칙은 후보.
+    합집합 가장자리로 창 사각형을 찾으면 bbox 가 다 안(rin 1.0) → 제외.
+    ② 그대로 있는 자막 띠 안 글자만 밀림: 이전 규칙 score 12·spread 12·win 0 으로 후보 → band 1.0·fill 0 → 제외.
+    ③ 대조: 창 아래 테두리를 넘는 카드는 rin <0.95(진짜 면책 가림 0.59~0.85 모양), 줄 사이에 새로 온 알약은 fill >10 → 제외 안 됨."""
+    e = oq.overlap_event(window_moved(0, 0), window_moved(2, 1))
+    assert e and e["score"] >= 3 and e["spread"] >= 8 and e["spread2"] >= 5 and e["win"] < 0.8, e  # 이전 규칙은 모두 통과
+    assert e["rin"] >= 0.95, e
+    assert oq.hits_of([{"t": 1.0, "ov": e, "bd": [], "cl": []}]), "창 규칙은 기본 꺼짐(여행쇼핑 형식 장표 테두리 안 카드 가림 0.96~0.98)"
+    assert not oq.hits_of([{"t": 1.0, "ov": e, "bd": [], "cl": []}], max_rin=0.95), "--max-rin 0.95 면 움직인 창 안쪽 변화는 후보 아님"
+    e = oq.overlap_event(bar_frame(0), bar_frame(6))
+    assert e and e["score"] >= 3 and e["spread"] >= 8 and e["spread2"] >= 5 and e["win"] < 0.8, e
+    assert e["band"] >= 0.85 and e["fill"] <= 10, e
+    assert not oq.hits_of([{"t": 1.0, "ov": e, "bd": [], "cl": []}]), "띠 안 글자 애니메이션은 후보 아님"
+    e = oq.overlap_event(window_frame(0), window_frame(0, card_box=(150, 395, 810, 470)))
+    assert e and e["rin"] < 0.95, e
+    im0 = canvas((240, 236, 228))
+    for y in (418, 478):
+        ImageDraw.Draw(im0).line((20, y, W, y), fill=(190, 190, 190), width=2)
+    text(im0, (60, 428), "예시입니다. 실제 공급가는 받은 견적으로 계산하세요", 30, (60, 60, 60))
+    im1 = im0.copy()
+    ImageDraw.Draw(im1).rounded_rectangle((200, 424, 640, 472), 22, fill=(235, 80, 60))
+    e = oq.overlap_event(bgr(im0), bgr(im1))
+    assert e and e["fill"] > 10 and e["rin"] < 0.95, e
+    ev = lambda **k: dict({"score": 12, "spread": 12, "spread2": 9, "win": 0.0, "kind": "covered", "bbox": [0, 0, 1, 1]}, **k)
+    raw = [{"t": 1.0, "ov": ev(rin=0.96), "bd": [], "cl": []}, {"t": 2.0, "ov": ev(rin=0.85), "bd": [], "cl": []},
+           {"t": 3.0, "ov": ev(band=0.9, fill=2.0), "bd": [], "cl": []}, {"t": 4.0, "ov": ev(band=0.95, fill=226.0), "bd": [], "cl": []},
+           {"t": 5.0, "ov": ev(), "bd": [], "cl": []}]  # 5.0: rin·band 없는 예전 raw 는 통과
+    assert [t for t, k, _ in oq.hits_of(raw, max_rin=0.95)] == [2.0, 4.0, 5.0], oq.hits_of(raw, max_rin=0.95)
+    assert [t for t, k, _ in oq.hits_of(raw)] == [1.0, 2.0, 4.0, 5.0], oq.hits_of(raw)
+    print("window3 ok")
+
+
+def sub_frame(s):
+    """여행쇼핑 형식: 점선 테두리 장표 아래에 걸친 가운데 정렬 흰 자막 상자. 문장 길이따라 상자 폭이 바뀐다."""
+    im = Image.new("RGB", (W, H), (25, 40, 70))
+    d = ImageDraw.Draw(im)
+    d.rectangle((150, 20, 810, 470), fill=(238, 242, 248))
+    for x in range(150, 810, 8):
+        d.line((x, 470, x + 4, 470), fill=(120, 130, 150), width=2)
+    text(im, (190, 60), "실제 여행 릴스, 댓글이 이만큼", 36, (30, 40, 70))
+    f = font(30)
+    x0, _, x1, _ = d.textbbox((0, 0), s, font=f)
+    bx = (W - (x1 - x0)) // 2 - 24
+    d.rectangle((bx, 462, bx + x1 - x0 + 48, 512), fill=(255, 255, 255), outline=(230, 60, 40), width=2)
+    d.rectangle((bx + x1 - x0 + 42, 462, bx + x1 - x0 + 48, 512), fill=(40, 80, 200))
+    d.text((bx + 24, 468), s, font=f, fill=(20, 20, 30))
+    return bgr(im)
+
+
+def test_subswap():
+    """(3차) 여행쇼핑 형식 자막 문장 교체(상자 폭이 바뀜): 이전 규칙·기본값은 후보(전체 폭 band 0.77~0.84),
+    --sub-swap(가운데 절반 폭 band_c 1.0·fill_c 0) 이면 후보 아님. 줄 사이에 새로 온 알약(fill_c 큼)은 --sub-swap 에서도 남는다."""
+    for a, b in (("고객 문의는 전부 플랫폼이", "하고 저는 소개만 하면 돼요. 소개할"), ("이 영상은 좋아요가 3천 개인데", "댓글이 3만 개가 넘어요.")):
+        e = oq.overlap_event(sub_frame(a), sub_frame(b))
+        r = [{"t": 1.0, "ov": e, "bd": [], "cl": []}]
+        assert e and e["score"] >= 3 and e["spread"] >= 8 and e["spread2"] >= 5 and e["win"] < 0.8 and e["band"] < 0.85, e
+        assert oq.hits_of(r) and not oq.hits_of(r, sub_swap=True), e
+    ev = lambda **k: dict({"score": 12, "spread": 12, "spread2": 9, "win": 0.0, "kind": "covered", "bbox": [0, 0, 1, 1]}, **k)
+    raw = [{"t": 1.0, "ov": ev(band_c=0.95, fill_c=1.0), "bd": [], "cl": []}, {"t": 2.0, "ov": ev(band_c=0.95, fill_c=120.0), "bd": [], "cl": []}]
+    assert [t for t, k, _ in oq.hits_of(raw, sub_swap=True)] == [2.0], oq.hits_of(raw, sub_swap=True)
+    print("subswap ok")
+
+
 REAL = [("2026-12-23", 290.0, "a"), ("2026-12-23", 484.0, "a"), ("2026-12-23", 378.0, "c"), ("2026-12-23", 560.0, "c"),
         ("2026-12-23", 922.0, "b"), ("2026-12-25", 228.0, "a"), ("2026-12-25", 330.0, "c"), ("2026-12-25", 359.0, "a"),
         ("2026-12-24", 826.0, "b"), ("2026-12-26", 117.0, "b"), ("2026-12-26", 212.0, "a"), ("2026-12-26", 393.8, "a"), ("2026-12-26", 470.0, "a")]
@@ -270,9 +362,18 @@ REAL_NEG = [("2026-12-22", 268.5, "a"), ("2026-12-22", 365.0, "a"), ("2026-12-22
             ("2026-12-21-07", 40.0, "b"), ("2026-12-21-07", 395.0, "b"),                         # 카메라 장면 책장
             ("2026-12-21-19", 280.0, "c"), ("2026-12-21-19", 300.0, "c"),                        # 단계 탭 줄
             ("2026-12-22", 857.5, "a"), ("2026-12-24", 898.5, "a"),                              # (2차) 녹화 창 안 스크롤·페이지 전환
-            ("2026-12-26", 652.0, "a"), ("2026-12-26", 678.0, "a")]
+            ("2026-12-26", 652.0, "a"), ("2026-12-26", 678.0, "a"),
+            ("2026-12-22", 358.0, "a"), ("2026-12-24", 231.5, "a")]                              # (3차) 띠 안 글자 애니메이션·자막 교체
+# (3차) --max-rin 0.95 일 때 사라져야 하는 녹화 창 안 변화(창이 움직이거나 테두리가 한 프레임에만)
+REAL_RIN_NEG = [("2026-12-24", 874.5), ("2026-12-24", 960.0), ("2026-12-21-21", 14.5)]
 # (2차) 녹화 창 규칙이 지우면 안 되는 진짜 가림: 실제 매출 패널 아래 면책 문구를 배너·자막이 가림(win 0~0.59)
 REAL_KEEP = [("2026-12-26", 818.0), ("2026-12-26", 831.0), ("2026-12-21-21", 1105.5)]
+# (3차) 샘플 하나하나가 overlap 으로 남아야 하는 진짜 가림: 창 규칙 문턱에 가장 가까운 것(rin 0.83·0.85),
+# 띠 규칙에 가까운 것(band 0.94 이지만 알약이 새로 덮어 fill 227, 띠 0.75 자막이 각주 가림)
+# (3차) 여행쇼핑 형식 --sub-swap: 자막 문장 교체(틀림, qcpub·tune3 프레임 판정)는 사라지고, 맞음(카드가 장표 행 가림)은 남는다
+REAL_SUB_NEG = [("2026-12-26-19", 97.5), ("2026-12-27-19", 269.5), ("2026-12-27-19", 590.5)]
+REAL_SUB_KEEP = [("2026-12-26-19", 165.5), ("2026-12-26-19", 209.0), ("2026-12-27-19", 337.5)]
+REAL_KEEP_AT = [("2026-12-26", 812.0), ("2026-12-26", 826.0), ("2026-12-21-21", 1103.0), ("2026-12-21-21", 746.5)]
 
 
 def test_real():
@@ -310,6 +411,32 @@ def test_real():
         got = [(s["type"], s["t0"], s["t1"]) for s in segs if s["type"] == "overlap" and s["t0"] - 0.5 <= t <= s["t1"] + 0.5]
         print(f"real-keep {day} {t:7.1f} → {got or '없음'}")
         assert got, (day, t)
+    for day, t in REAL_KEEP_AT:
+        v = src / day / f"{day}_최종.mp4"
+        if not v.exists():
+            continue
+        fs = list(oq.frames(v, 2.0, t - 0.5, t + 0.25))
+        e = oq.overlap_event(fs[0][1], fs[1][1])
+        ok = bool(oq.hits_of([{"t": t, "ov": e, "bd": [], "cl": []}]))
+        print(f"real-keep-at {day} {t:7.1f} → {'남음' if ok else '빠짐'} {e and {k: e.get(k) for k in ('win', 'rin', 'band', 'fill')}}")
+        assert ok, (day, t, e)
+    for day, t in REAL_RIN_NEG:
+        v = src / day / f"{day}_최종.mp4"
+        if not v.exists():
+            continue
+        segs = oq.group(oq.hits_of(oq.scan(v, 2.0, max(0.0, t - 6), t + 6), max_rin=0.95), 2.0)
+        bad = [(s["t0"], s["t1"]) for s in segs if s["type"] == "overlap" and s["t0"] - 0.5 <= t <= s["t1"] + 0.5]
+        print(f"real-rin-neg {day} {t:7.1f} → {bad or '없음'}")
+        assert not bad, (day, t, bad)
+    for lst, want in ((REAL_SUB_NEG, False), (REAL_SUB_KEEP, True)):
+        for day, t in lst:
+            v = src / day / f"{day}_최종.mp4"
+            if not v.exists():
+                continue
+            segs = oq.group(oq.hits_of(oq.scan(v, 2.0, max(0.0, t - 6), t + 6), sub_swap=True), 2.0)
+            got = [(s["t0"], s["t1"]) for s in segs if s["type"] == "overlap" and s["t0"] - 0.5 <= t <= s["t1"] + 0.5]
+            print(f"real-sub-{'keep' if want else 'neg'} {day} {t:7.1f} → {got or '없음'}")
+            assert bool(got) == want, (day, t, got)
 
 
 if __name__ == "__main__":
@@ -322,5 +449,7 @@ if __name__ == "__main__":
     test_camera()
     test_ticker()
     test_window()
+    test_window3()
+    test_subswap()
     test_real()
     print("ALL OK")
