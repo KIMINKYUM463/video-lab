@@ -4,6 +4,7 @@
 2) 로고: 로고 자리(logoY=944)에서 긴 cine 카드 글자가 로고 밑으로 → logo, 짧은 글자 → 없음.
 3) 글줄 넘침: 편집기 em 추정보다 실제 글꼴이 넓은 글줄('2~3시간 → 5분', 116px) → overflow, 짧은 글줄 → 없음.
 4) 카드-장표: 원본 장표 아래쪽 글줄 위에 paper 카드 → card_text, 같은 글줄을 위쪽에 두면 → 없음, 카메라(잡음) 원본 → 없음.
+   작은 단계 설명 글(글줄 높이 10~15) 위 카드 → card_small(card_text 아님), 장표 맨 아래 긴 출처 한 줄만 덮음 → 없음.
 5) 확대 잘림: 원본 제목이 확대 창 양옆에서 잘림 → crop_clip, 창 안에 다 들어감 → 없음,
    창 가장자리 바로 밖에 패널 테두리(시연 창) → crop_panel(의도한 크롭).
 6) 명조 글줄(key·cine = Batang 700): 실제 렌더 프레임 실측(2026-12-29)과 같은 글자 구성으로 폭 ±6px, 숫자 섞인 긴 줄 → overflow.
@@ -102,6 +103,52 @@ def test_card_text():
     print("card_text ok")
 
 
+def test_card_small():
+    """2026-12-28-19 2:23.5 실측 재현: 카드가 단계 아래 작은 설명 글(1080 기준 20~28px)을 덮는데 글줄 높이 16 미만이라 card_text 를 못 냄.
+    이전 코드는 card_small 이 없어 실패한다. 긴 출처 한 줄(폭/높이 > 20)은 작은 글이어도 결함 아님(여행 4편 6곳 모두 각주)."""
+    shout = {"type": "shout", "t0": 0, "t1": 5, "k": "paper", "text": "설 전에 도착해야 선물이에요", "icon": "🎁"}
+    p = props(events=[shout], crops=[{"t": 0, "x": 0, "y": 0, "w": 1920, "d": 0, "full": 1}])
+    im = Image.new("RGB", (960, 540), (245, 245, 245))
+    d = ImageDraw.Draw(im)
+    f = q.font("P700", 13)
+    for x in (260, 420, 580):                       # 단계 설명: 짧은 글 두 줄씩
+        d.text((x, 440), "숙소를 소개", font=f, fill=(40, 40, 40)); d.text((x, 458), "나만의 링크", font=f, fill=(40, 40, 40))
+    small = np.array(im)[:, :, ::-1].copy()
+    im2 = Image.new("RGB", (960, 540), (245, 245, 245))
+    ImageDraw.Draw(im2).text((250, 470), "출처: 국민여행조사 2025년 6월 발표 자료 · 문화체육관광부 · 한국문화관광연구원", font=q.font("P700", 12), fill=(40, 40, 40))
+    foot = np.array(im2)[:, :, ::-1].copy()
+    ks = lambda img: [h[2] for h in q.frame_hits(p, 2.0, img)]
+    assert "card_small" in ks(small) and "card_text" not in ks(small), ks(small)
+    assert not {"card_small", "card_text"} & set(ks(foot)), ks(foot)
+    print("card_small ok")
+
+
+def test_pin_gap():
+    """k9 pin 외침은 inline-flex(gap 26) 안에 강조 조각이 각각 flex 항목이라 조각 사이마다 26px 이 생기고 조각 끝 공백은 없어진다.
+    정답 = 12-27-19 10:23.8 완성본 카드 오른끝 1582(y=975 밝은 구간 끝 1546 + 둥근 끝 안쪽 36). 이전 식은 1559(−23)."""
+    e = {"type": "shout", "t0": 0, "t1": 5, "k": "pin", "text": "\u201c언제 가세요?\u201d 물어보기", "hi": ["언제 가세요?"], "icon": "\U0001F4AC"}
+    assert [x for x, _ in q.cut(e["text"], e["hi"])] == ["\u201c", "언제 가세요?", "\u201d 물어보기"]
+    right = q.shout_box(e)[0][:, 0].max()
+    assert abs(right - 1582) <= 8, right
+    print("pin_gap ok", round(right))
+
+
+def test_myth():
+    """오해 카드(myth, 12-25 판 Myth.tsx)도 장표 글자를 덮는지 본다. 12-26-19 4:30 '월 수익이 무조건 20배' 칩이 '한 건 6,000원'을 덮은 것(사람 검수 medium)을
+    이전 코드는 shout 만 봐서 놓쳤다. 칩 자리: 오른쪽 80·위 170, 완성본 프레임과 2px 안(props3/fr/myth_sbs_2619.png)."""
+    e = {"type": "myth", "t0": 0, "t1": 8, "items": [{"text": "월 수익이 무조건 20배", "t": 0.5}], "tx": 3, "answer": {"text": "한 건의 무게가 다르다", "t": 5}}
+    r = q.myth_rects(e, 2.0)
+    assert len(r) == 2 and r[1][:, 0].max() == 1840 and abs(r[1][:, 0].min() - 1266) <= 6 and abs(r[1][:, 1].min() - 243) <= 4, r
+    assert len(q.myth_rects(e, 5.5)) == 1 and abs(q.myth_rects(e, 5.5)[0][:, 0].min() - 1123) <= 6
+    p = props(events=[e], crops=[{"t": 0, "x": 0, "y": 0, "w": 1920, "d": 0, "full": 1}])
+    im = Image.new("RGB", (960, 540), (245, 245, 245))
+    ImageDraw.Draw(im).text((700, 135), "한 건 6,000원", font=q.font("P900", 40), fill=(20, 20, 20))
+    img = np.array(im)[:, :, ::-1].copy()
+    ks = [h[2] for h in q.frame_hits(p, 2.0, img)]
+    assert "card_text" in ks, ks
+    print("myth ok")
+
+
 def test_crop_clip():
     img = slide([(240, "윙스팜 AI 라이트로 직접 해 보기", 56)])
     zoom = props(crops=[{"t": 0, "x": 300, "y": 170, "w": 1260, "d": 0, "full": 1}])
@@ -158,6 +205,9 @@ if __name__ == "__main__":
     test_overflow()
     test_lines_serif()
     test_card_text()
+    test_card_small()
+    test_pin_gap()
+    test_myth()
     test_crop_clip()
     test_group()
     print("ALL OK")

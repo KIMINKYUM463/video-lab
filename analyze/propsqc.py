@@ -12,7 +12,9 @@ overlapqc(완성 mp4 를 보는 검사)의 '렌더 전' 짝. 편집 프로그램
       work = 환경변수 PROPSQC_WORK > VLAB_WORK > lab/../lab-work
 
 찾는 것 (type):
-  card_text   카드(shout)가 그 시각 원본 장표 글자를 덮음. 덮인 글자 픽셀 수 ≥ --min-px, 덮인 곳이 그래픽(카메라 아님)
+  card_text   카드(shout)·오해 카드(myth, detail.what = myth)가 그 시각 원본 장표 글자를 덮음. 덮인 글자 픽셀 수 ≥ --min-px, 덮인 곳이 그래픽(카메라 아님)
+  card_small  card_text 문턱에는 못 미치지만 작은 글자(글줄 높이 10~15, 1080 기준 20~30px: 단계 설명·표 행·사진 캡션)까지 세면 넘음.
+              긴 한 줄(폭 > 높이×20 = 장표 맨 아래 출처·각주)은 뺌. 여행 5편 20개 중 맞음 15·애매 5, 강의 녹화 화면 10개는 맞음 0(2026-12-29)
   sub_text    자막 상자가 장표 글자를 덮음 (참고용, 기본 집계 제외)
   logo        자막·카드 글자 상자가 로고 상자와 겹침 (12-24: 로고가 자막 첫 글자를 덮음)
   overflow    글줄(lines) 글자가 줄 폭(overflow:hidden)을 넘어 잘림, 카드·자막이 화면 밖으로 나감 (12-26 '5분'→'5ᄇ')
@@ -25,7 +27,8 @@ overlapqc(완성 mp4 를 보는 검사)의 '렌더 전' 짝. 편집 프로그램
 
 설정 근거: 편집기 코드(Wings.tsx·Looks.tsx·themes.tsx, 2026-12-23 기준, 12-29 에 12-25 판의 k7~k11·pass/card/pin/photo/key 추가)의 상수를 그대로 옮김. 편집기 배치가 바뀌면 LAYOUT 부분을 다시 맞춰야 한다.
 적용 조건: win(창) + crops 구조의 AI윙스랩 props (12-23~27 다섯 편 모두 해당). scene(생성 장면)·broll 이 덮는 동안은 원본 장표 검사를 건너뛴다.
-한계: 생성 장면(scene) 안 글자 배치는 계산하지 않는다. 애니메이션 중간(spring·이동)은 끝 상태로 본다.
+한계: 생성 장면(scene) 안 글자 배치는 계산하지 않는다. 애니메이션 중간(spring·이동)은 끝 상태로 본다
+      (12-27-19: pin 카드가 0.5초 동안 260px 위에서 떨어지며 지나가는 가림 3곳은 못 잡음). typed·numswap·countlist·ribbon 겹침은 안 봄.
       커닝은 빼고 셈(실제보다 약간 넓음). 대체 글꼴(맑은 고딕)은 렌더로 확인 못 한 추정. 글자 마스크는 대비 기준이라 사진 경계도 섞인다.
 판정 문턱(2026-12-23 실측): card_text 는 글줄 높이 16~120(960 기준) 글자만 셈(text_lines) — 녹화 화면 작은 글자·상자 테두리 제외.
       logo 는 겹친 넓이 ≥ LOGO_PX(300). crop_clip 은 글줄 높이 ≥16, 2샘플(2초) 이상 이어질 때만.
@@ -48,6 +51,9 @@ W, H = 960, 540          # 검사 해상도(화면 1920x1080 의 절반)
 PARTS = ("hook", "intro", "body", "outro")
 # 로고와 글자 상자가 겹친 넓이(960 좌표 픽셀). 12-24 실제 가림 407~595, 12-23 회전 카드 모서리·12-26 글자 외곽선 띠 12~191 (2026-12-23 실측)
 LOGO_PX = 300
+# card_small: 작은 글줄 높이(960 기준) 하한·상한(text_lines 하한)과 각주 줄 거르기(폭/높이). 2026-12-29 여행 4편 실측:
+# 사람 검수가 짚은 단계 설명·표 행 9~14, 장표 맨 아래 출처 줄 폭/높이 21~48, 내용 글줄 4~18
+SMALL_H, SMALL_RATIO = 10, 20
 
 # ---------- 글꼴 ----------
 # 편집기(Wings.tsx useFonts·Looks.tsx)가 쓰는 글꼴 전부. 값 = 파일 또는 (파일, ttc 번호).
@@ -191,6 +197,20 @@ def rect(cx, bottom, w, h, rot=0.0, left=None, skip=0.0):
     return pts
 
 
+def cut(s, hi):
+    """Looks.tsx cut(): 글을 강조(hi) 조각과 나머지로 자름 → [(조각, 강조?)]"""
+    out, r = [], s
+    while r:
+        hits = [(r.find(x), x) for x in (hi or []) if x and r.find(x) >= 0]
+        if not hits:
+            out.append((r, False)); break
+        b, w = min(hits, key=lambda h: h[0])
+        if b:
+            out.append((r[:b], False))
+        out.append((w, True)); r = r[b + len(w):]
+    return out
+
+
 def shout_box(e):
     """Looks.tsx Shout. 반환 (상자 꼭짓점, 글자(아이콘 뺀) 상자 꼭짓점, 글자 폭)"""
     k, icon = e.get("k"), (e.get("icon", "") + " " if e.get("icon") else " ")
@@ -212,8 +232,9 @@ def shout_box(e):
     if k == "card":  # 테두리 8, 여백 60/40, 글 BH, 사이 34, 우표 칸 120x140
         fs = S(104); tw = text_w(e["text"], "BH", fs, -2); th = line_h("BH", fs, s=e["text"]); bw = 16 + 60 + tw + 34 + 120 + 40
         return rect(960, bot, bw, max(th, 140) + 60), rect(960, bot + 34, bw, th, skip=68), tw
-    if k == "pin":  # 여백 30/60, 핀 110, 사이 26, 글 BH
-        fs = S(104); tw = text_w(e["text"], "BH", fs, -2); th = line_h("BH", fs, s=e["text"]); bw = 30 + 110 + 26 + tw + 60
+    if k == "pin":  # 여백 30/60, 핀 110, 글 BH. inline-flex(gap 26) 안에 강조 조각(cut)이 각각 flex 항목이라 조각마다 gap 이 붙고 조각 끝 공백은 사라진다
+        fs = S(104); seg = [x.strip() for x, _ in cut(e["text"], e.get("hi"))]  # 2026-12-29 12-27-19 '거예요' → 화면 '거 예요'
+        tw = sum(text_w(x, "BH", fs, -2) for x in seg) + 26 * (len(seg) - 1); th = line_h("BH", fs, s=e["text"]); bw = 30 + 110 + 26 + tw + 60
         return rect(960, bot, bw, max(th, 110) + 38), rect(960, bot + 24, bw, th, skip=166), tw
     if k == "photo":  # 여백 54, 위 띠 26, 글 NanumPen 900(가짜 굵게)
         fs = S(128); tw = text_w(txt, "PEN", fs, -1, True); th = line_h("PEN", fs, s=txt)
@@ -231,6 +252,31 @@ def shout_box(e):
         return b, rect(0, e.get("bottom", 84) + 26, tw, th, left=114), tw
     fs = S(112); tw = text_w(txt, "BH", fs); th = line_h("BH", fs, s=txt)        # comic(기본)
     return rect(960, bot, tw + 124, th + 58, -2.5), rect(960, bot + 36, tw, th, -2.5, skip=text_w(icon, "BH", fs)), tw
+
+
+def em_fit(s):
+    """fit.ts em(): Myth.tsx 가 글자 크기를 정할 때 쓰는 추정 폭"""
+    return sum(0.36 if re.match(r"[ .,·:'!|()\-]", c) else 0.66 if re.match("[0-9a-z]", c) else 0.78 if re.match(r"[A-Z$%+~]", c) else 0.94 for c in s)
+
+
+def myth_rects(e, t):
+    """Myth.tsx(오해 카드): 오른쪽(side=left 면 왼쪽) 80, 위 top(170)에서 세로로 쌓인 칩. 끝 상태로 봄.
+    정답(answer) 전: 라벨 칩(P800 34px) + 그때까지 말한 오해 칩(P900, 크기 min(60, 760/em)) / 정답 뒤 0.2초부터: 정답 칩 하나(테두리 5)."""
+    right, out, a = e.get("side") != "left", [], e.get("answer")
+    y = e.get("top", 170)
+    put = lambda w, h: out.append(rect(0, 1080 - y - h, w, h, left=(1840 - w) if right else 80))
+    if a and t >= a["t"] + 0.2:
+        lead = a.get("lead", "핵심은"); sz = min(76, math.floor(800 / max(0.5, em_fit(lead) + 0.5 + em_fit(a["text"]))))
+        w = (text_w(lead, "P800", sz * 0.72, -1.5) + sz * 0.3 if lead else 0) + text_w(a["text"], "P900", sz, -1.5) + 72 + 10
+        put(w, line_h("P900", sz) + 38 + 10)
+        return out
+    h = line_h("P800", 34) + 14; put(text_w(e.get("label", "흔한 오해"), "P800", 34, -0.5) + 40, h); y += h + 18
+    for it in e.get("items", []):
+        if t < it["t"]:
+            break
+        sz = min(60, math.floor(760 / max(0.5, em_fit(it["text"]))))
+        h = line_h("P900", sz) + 32; put(text_w(it["text"], "P900", sz, -1.5) + 60, h); y += h + 18
+    return out
 
 
 LINES_FONT = {"paper": "PEN", "cine": "SERIF", "photo": "PEN", "key": "SERIF"}  # Looks.tsx Lines S[k].f, 나머지(night·news·comic·pass·card·pin) BH
@@ -382,6 +428,14 @@ def text_lines(sT, hmin=16, hmax=120):
     return ok[lab] & (sT > 0)
 
 
+def small_text(sT, hmin=SMALL_H, hmax=16, ratio=SMALL_RATIO):
+    """text_lines 가 뺀 작은 글줄(높이 hmin~hmax-1) 중 폭 ≤ 높이×ratio 인 것. 긴 한 줄(장표 맨 아래 출처·각주)은 뺀다."""
+    n, lab, st, _ = cv2.connectedComponentsWithStats(cv2.dilate(sT.astype(np.uint8), np.ones((1, 9), np.uint8)), 8)
+    ok = np.zeros(n, bool)
+    ok[1:] = (st[1:, 3] >= hmin) & (st[1:, 3] < hmax) & (st[1:, 2] <= ratio * st[1:, 3])
+    return ok[lab] & (sT > 0)
+
+
 def to_screen(img, scr, src, k, interp=cv2.INTER_LINEAR):
     """원본(960 좌표) → 화면(960 좌표). 창 밖은 0, valid 마스크 같이"""
     sx, sy, sw, sh = [v / 2 for v in scr]
@@ -470,23 +524,30 @@ def frame_hits(p, t, img, step=1.0, min_px=150):
     scr, src, k = win_at(p, t)
     T = text_mask(img)
     simg, valid = to_screen(img, scr, src, k)
-    sT, _ = to_screen(T.astype(np.uint8), scr, src, k, cv2.INTER_NEAREST)
-    sT = text_lines(sT)
+    sraw, _ = to_screen(T.astype(np.uint8), scr, src, k, cv2.INTER_NEAREST)
+    sT = text_lines(sraw)
+    small = None
     x0, y0, x1, y1 = int(src[0] / 2), int(src[1] / 2), int((src[0] + src[2]) / 2), int((src[1] + src[3]) / 2)
     gr_vis = oq.graphic_ratio(img[max(0, y0):y1, max(0, x0):x1])  # 장표 0.77~0.95, 카메라 0.43~0.58 (원본 실측)
     if gr_vis >= 0.65:  # 카메라 화면 속 칠판 글씨 등은 뺌
         hits += [(t, t + step, "crop_panel" if c["panel"] else "crop_clip", c) for c in crop_clips(T, src, img)]
     raw = {"t": t, "bd": oq.badges(simg), "ov": None, "cl": []}
     hits += [(t, t + step, "badge", b) for _, _, b in oq.hits_of([raw])]
-    for e in shouts:
+    for e in shouts + [e for e in p["events"] if e["type"] == "myth"]:
         if not (e["t0"] + 0.3 <= t < e["t1"] - 0.2):
             continue
-        m = poly_mask(shout_box(e)[0]) & valid
+        m = (np.any([poly_mask(r) for r in myth_rects(e, t)], axis=0) if e["type"] == "myth" else poly_mask(shout_box(e)[0])) & valid
+        mt = {"what": "myth"} if e["type"] == "myth" else {}
         px = int((m & sT).sum())
+        gr = gr_vis  # 카드 밑 좁은 곳은 큰 글자 테두리 때문에 낮게 나와(12-23 4:50 0.61) 창에 보이는 원본 전체로 판정
         if px >= min_px:
-            gr = gr_vis  # 카드 밑 좁은 곳은 큰 글자 테두리 때문에 낮게 나와(12-23 4:50 0.61) 창에 보이는 원본 전체로 판정
             if gr >= 0.65:
-                hits.append((t, t + step, "card_text", {"text": e["text"], "px": px, "gr": round(gr, 2)}))
+                hits.append((t, t + step, "card_text", {"text": e.get("text") or e["items"][0]["text"], "px": px, "gr": round(gr, 2), **mt}))
+        elif gr >= 0.65:
+            small = small_text(sraw) if small is None else small
+            ps = int((m & small).sum())
+            if px + ps >= min_px:
+                hits.append((t, t + step, "card_small", {"text": e.get("text") or e["items"][0]["text"], "px": px, "small": ps, "gr": round(gr, 2), **mt}))
     sb = next((x for x in p["subs"] if x["t0"] <= t < x["t1"]), None)
     if sb and not quiet:
         m = poly_mask(sub_box(sb, theme, section)[0]) & valid
