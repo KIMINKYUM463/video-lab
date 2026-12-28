@@ -6,6 +6,8 @@
 4) 카드-장표: 원본 장표 아래쪽 글줄 위에 paper 카드 → card_text, 같은 글줄을 위쪽에 두면 → 없음, 카메라(잡음) 원본 → 없음.
 5) 확대 잘림: 원본 제목이 확대 창 양옆에서 잘림 → crop_clip, 창 안에 다 들어감 → 없음,
    창 가장자리 바로 밖에 패널 테두리(시연 창) → crop_panel(의도한 크롭).
+6) 명조 글줄(key·cine = Batang 700): 실제 렌더 프레임 실측(2026-12-29)과 같은 글자 구성으로 폭 ±6px, 숫자 섞인 긴 줄 → overflow.
+   글꼴에 없는 글자 → 대체 글꼴, 이모지 → Segoe UI Emoji 1.37em, 12-25 판 테마(k7~k11) 자막 모양. 넘친 글줄은 줄마다 따로 묶음.
 글꼴이 없으면(PROPSQC_FONTS) 건너뛰지 않고 실패한다 — 글자 폭 측정이 이 검사의 핵심이라서.
 """
 import os, sys, tempfile
@@ -47,6 +49,11 @@ def test_win():
     p = props(crops=[{"t": 0, "x": 400, "y": 200, "w": 960, "d": 0, "full": 1}])
     scr, src, k = q.win_at(p, 1.0)
     assert [round(v) for v in scr] == [0, 0, 1920, 1080] and [round(v) for v in src] == [400, 200, 960, 540] and k == 2, (scr, src, k)
+    # 창 테두리(frame=window 16px, content-box)만큼 영상이 밀린다. 확대(full=1)면 테두리 0 (2026-12-29 12-25-19 프레임 실측 16px)
+    scr, _, _ = q.win_at(props(win=dict(WIN, frame="window")), 1.0)
+    assert [round(v) for v in scr[:2]] == [496, 74], scr
+    scr, _, _ = q.win_at(props(win=dict(WIN, frame="window"), crops=[{"t": 0, "x": 0, "y": 0, "w": 1920, "d": 0, "full": 1}]), 1.0)
+    assert [round(v) for v in scr[:2]] == [0, 0], scr
     print("win ok")
 
 
@@ -112,9 +119,36 @@ def test_crop_clip():
     print("crop_clip ok")
 
 
+def test_lines_serif():
+    """key(호텔 키카드)·cine 글줄 = Batang 700(가짜 굵게) + Segoe UI Emoji. 2026-12-29 렌더 프레임 실측으로 맞춘 값.
+    정답(같은 글자 구성의 실제 렌더 잉크 끝): 이모지+한글 6자 3어절 92px = 775px(줄 폭 780 안), 숫자 섞인 줄은 잘림.
+    이전 코드(BH 로 재고 이모지 1.2em)는 653px·737px 로 재서 잘림을 놓쳤다."""
+    e = {"type": "lines", "t0": 0, "t1": 9, "k": "key", "w": 780, "size": 92, "items": [
+        {"text": "오늘 바로 시작", "t": 0, "icon": "\U0001F511"}, {"text": "쿠폰+이벤트 함께 받기", "t": 1, "icon": "\U0001F381"}]}
+    e2 = {"type": "lines", "t0": 0, "t1": 9, "k": "key", "w": 780, "size": 90, "items": [
+        {"text": "2층 30~40만 원", "t": 0, "icon": "\U0001F3E8"}, {"text": "7~8배 상승", "t": 1, "icon": "\U0001F4C8"},
+        {"text": "카드 30,000~5,000원", "t": 2, "icon": "\u2708\ufe0f"}]}
+    rows = q.lines_rows(e, 8) + q.lines_rows(e2, 8)
+    need = {m["text"]: n for m, fs, n, w in rows}
+    assert abs(need["오늘 바로 시작"] - 775) <= 6, need          # 실측 775(같은 구성), 이전 코드 653
+    assert abs(need["7~8배 상승"] - 621) <= 15, need            # 실측 621~633(같은 구성 2줄)
+    bad = [m["text"] for m, fs, n, w in rows if n > w]
+    assert bad == ["쿠폰+이벤트 함께 받기", "2층 30~40만 원", "카드 30,000~5,000원"], [(m["text"], fs, round(n)) for m, fs, n, w in rows]
+    # 글꼴에 없는 글자: BH 에 '·' 없음 → 대체 글꼴, 이모지는 Segoe UI Emoji 1.37em, FE0F 는 폭 없음
+    assert [f for _, f in q.runs("\u2708\ufe0f a·", "BH")] == ["EMOJI", "BH", "BH", "FB"], q.runs("\u2708\ufe0f a·", "BH")
+    assert abs(q.text_w("\U0001F511", "SERIF", 100) - 137.3) < 0.5
+    assert q.THEME_SUB["k11"] == "key" and q.SUB_LOOK["key"][0] == "P700"   # 12-25 판 테마 k7~k11 자막
+    # key 외침 상자 높이: Batang 100px + 이모지 줄 = 실측 185(줄 높이 131 = Segoe UI Emoji 1.33em + 여백·테두리 54), 아래 끝 = 1080-90
+    box = q.shout_box({"type": "shout", "t0": 0, "t1": 5, "k": "key", "text": "오늘 확인 → 바로 시작", "icon": "\U0001F4E7"})[0]
+    assert abs((box[:, 1].max() - box[:, 1].min()) - 185) <= 6 and box[:, 1].max() == 990, box
+    print("lines_serif ok", {k: round(v) for k, v in need.items()})
+
+
 def test_group():
     g = q.group([(1, 2, "logo", {}), (2.5, 3.5, "logo", {}), (9, 10, "logo", {}), (1, 2, "badge", {})])
     assert [(c["type"], c["t0"], c["t1"], c["n"]) for c in g] == [("badge", 1, 2, 1), ("logo", 1, 3.5, 2), ("logo", 9, 10, 1)], g
+    ov = q.group([(1, 5, "overflow", {"text": "가"}), (2, 5, "overflow", {"text": "나"})])  # 넘친 글줄은 줄마다 따로
+    assert [c["detail"]["text"] for c in ov] == ["가", "나"], ov
     print("group ok")
 
 
@@ -122,6 +156,7 @@ if __name__ == "__main__":
     test_win()
     test_logo()
     test_overflow()
+    test_lines_serif()
     test_card_text()
     test_crop_clip()
     test_group()

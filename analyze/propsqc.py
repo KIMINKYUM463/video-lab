@@ -1,7 +1,9 @@
 """propsqc — 렌더 전에 편집 props 만으로(＋원본 소스 프레임) 글자 가림·잘림·배지 붙음 후보를 찾는다.
 
 overlapqc(완성 mp4 를 보는 검사)의 '렌더 전' 짝. 편집 프로그램(시스템/editor, Remotion)의 배치 식을 파이썬으로 옮겨
-카드(shout)·글줄(lines)·자막(subs)·로고 상자를 시각별로 계산하고, 글자 폭은 실제 글꼴로 PIL 측정한다.
+카드(shout)·글줄(lines)·자막(subs)·로고 상자를 시각별로 계산하고, 글자 폭은 실제 글꼴 파일의 advance(fontTools)로 잰다.
+글꼴은 편집기와 같게 고른다(Lines key·cine=Batang, photo·paper=NanumPen, 이모지=Segoe UI Emoji 1.37em, 글꼴에 없는 글자=맑은 고딕 Bold),
+굵은 면이 없는 시스템 글꼴(Batang)의 fontWeight≥600 은 가짜 굵게 폭(BOLD_EM)을 더하고, 글줄 잘림은 마지막 글자 잉크 끝으로 본다(2026-12-29 실측).
 장표 본문은 props 에 없으므로(원본 강의 녹화 속 장표) 원본 소스 프레임에서 글자 마스크를 만들어 창(win/crops) 식대로 화면에 옮긴다.
 
 입력: 작업 폴더 <jobs>/<날짜>  (build/{hook,intro,body,outro}/props.json, concat.txt 순서) — 읽기만.
@@ -21,10 +23,10 @@ overlapqc(완성 mp4 를 보는 검사)의 '렌더 전' 짝. 편집 프로그램
   python analyze/propsqc.py <jobs>/<날짜> [--parts body] [--min-px 150] [--step 1.0]
   환경변수 PROPSQC_FONTS = 글꼴 폴더 목록(os.pathsep). 기본: 사용자/Windows 글꼴 폴더, ~/.claude/skills/shopping-shorts/assets/fonts
 
-설정 근거: 편집기 코드(Wings.tsx·Looks.tsx·themes.tsx, 2026-12-23 기준)의 상수를 그대로 옮김. 편집기 배치가 바뀌면 LAYOUT 부분을 다시 맞춰야 한다.
+설정 근거: 편집기 코드(Wings.tsx·Looks.tsx·themes.tsx, 2026-12-23 기준, 12-29 에 12-25 판의 k7~k11·pass/card/pin/photo/key 추가)의 상수를 그대로 옮김. 편집기 배치가 바뀌면 LAYOUT 부분을 다시 맞춰야 한다.
 적용 조건: win(창) + crops 구조의 AI윙스랩 props (12-23~27 다섯 편 모두 해당). scene(생성 장면)·broll 이 덮는 동안은 원본 장표 검사를 건너뛴다.
 한계: 생성 장면(scene) 안 글자 배치는 계산하지 않는다. 애니메이션 중간(spring·이동)은 끝 상태로 본다.
-      이모지 폭은 1.2em 으로 가정(브라우저 이모지 글꼴). 글자 마스크는 대비 기준이라 사진 경계도 섞인다.
+      커닝은 빼고 셈(실제보다 약간 넓음). 대체 글꼴(맑은 고딕)은 렌더로 확인 못 한 추정. 글자 마스크는 대비 기준이라 사진 경계도 섞인다.
 판정 문턱(2026-12-23 실측): card_text 는 글줄 높이 16~120(960 기준) 글자만 셈(text_lines) — 녹화 화면 작은 글자·상자 테두리 제외.
       logo 는 겹친 넓이 ≥ LOGO_PX(300). crop_clip 은 글줄 높이 ≥16, 2샘플(2초) 이상 이어질 때만.
 검증: 12-23~27 다섯 편, 검수 high 13/13, 추가 정답 21/22 (lab/research/findings/2026-12-23_overlapqc.md 2차 절).
@@ -48,8 +50,16 @@ PARTS = ("hook", "intro", "body", "outro")
 LOGO_PX = 300
 
 # ---------- 글꼴 ----------
+# 편집기(Wings.tsx useFonts·Looks.tsx)가 쓰는 글꼴 전부. 값 = 파일 또는 (파일, ttc 번호).
+# SERIF = 'Batang, serif' → Windows batang.ttc 0번(Batang). EMOJI = Chrome(Windows) 이모지 글꼴. FB = 글꼴에 없는 글자의 대체(추정: 맑은 고딕 Bold)
 FONT_FILES = {"P900": "Pretendard-Black.otf", "P800": "Pretendard-ExtraBold.otf", "P700": "Pretendard-Bold.otf",
-              "BH": "BlackHanSans-Regular.ttf", "DH": "DoHyeon-Regular.ttf", "PEN": "NanumPenScript-Regular.ttf", "SERIF": "batang.ttc"}
+              "BH": "BlackHanSans-Regular.ttf", "DH": "DoHyeon-Regular.ttf", "PEN": "NanumPenScript-Regular.ttf", "SERIF": ("batang.ttc", 0),
+              "EMOJI": "seguiemj.ttf", "FB": "malgunbd.ttf"}
+# 굵은 면이 없는 시스템 글꼴(Batang)에 fontWeight≥600 을 주면 Chrome(DirectWrite 굵게 흉내)이 글자마다 폭을 늘린다.
+# 2026-12-29 실측: Batang 700, 90~92px 렌더 프레임 4줄 23글자 회귀 → 글자당 +0.0131em(잔차 0.6px). 이모지·이모지 뒤 공백은 늘지 않음.
+# 웹 글꼴(FontFace 로 올린 NanumPen·DoHyeon·BlackHan)은 가짜 굵게여도 폭이 그대로(12-28-19 NanumPen 700 글줄 4줄 실측 오차 0~2px).
+BOLD_EM = 0.0131
+BOLD_ADV = {"SERIF"}
 
 
 def _font_dirs():
@@ -64,38 +74,98 @@ def _font_dirs():
     return ds + [Path.home() / ".claude/skills/shopping-shorts/assets/fonts"]
 
 
-_fc = {}
+_fc, _mc = {}, {}
+
+
+def _font_path(key):
+    v = FONT_FILES[key]
+    name, idx = v if isinstance(v, tuple) else (v, 0)
+    p = next((d / name for d in _font_dirs() if (d / name).exists()), None)
+    if p is None:
+        raise FileNotFoundError(f"글꼴 {name} 없음 — PROPSQC_FONTS 로 폴더 지정")
+    return p, idx
 
 
 def font(key, size):
     k = (key, int(size))
     if k not in _fc:
-        p = next((d / FONT_FILES[key] for d in _font_dirs() if (d / FONT_FILES[key]).exists()), None)
-        if p is None:
-            raise FileNotFoundError(f"글꼴 {FONT_FILES[key]} 없음 — PROPSQC_FONTS 로 폴더 지정")
-        _fc[k] = ImageFont.truetype(str(p), int(size))
+        p, idx = _font_path(key)
+        _fc[k] = ImageFont.truetype(str(p), int(size), index=idx)
     return _fc[k]
 
 
+def metrics(key):
+    """글꼴 파일의 (cmap, 글자→advance em). fontTools hmtx 그대로(힌팅 반올림 없음 = 브라우저 소수 배치와 같음)."""
+    if key not in _mc:
+        from fontTools.ttLib import TTFont
+        p, idx = _font_path(key)
+        t = TTFont(str(p), fontNumber=idx, lazy=True)
+        cm, hm, up = t.getBestCmap(), t["hmtx"].metrics, t["head"].unitsPerEm
+        _mc[key] = (cm, lambda c: hm[cm[ord(c)]][0] / up)
+    return _mc[key]
+
+
 EMOJI = re.compile("[\U0001F000-\U0001FAFF\u2600-\u27BF\u2B00-\u2BFF\u2190-\u21FF\u2300-\u23FF]")
+MOD = re.compile("[\ufe0e\U0001F3FB-\U0001F3FF]|\u200d.")  # 피부색·글자형 선택자·ZWJ 뒤 글자는 앞 이모지와 한 글리프
 
 
-def text_w(s, key, size, ls=0.0):
-    """브라우저 글자 폭 근사: 실제 글꼴 advance + letterSpacing×글자수, 이모지는 1.2em."""
-    s = (s or "").replace("\ufe0f", "")
-    parts = re.split("(\u200d)", s)
-    s = "".join(p for p in parts if p != "\u200d")
-    emo = EMOJI.findall(s)
-    rest = EMOJI.sub("", s)
-    f = font(key, size)
-    return f.getlength(rest) + len(emo) * 1.2 * size + ls * len(s)
+def runs(s, key):
+    """글자마다 (글자, 쓰는 글꼴). Chrome 처럼: 1F000 이상 또는 FE0F 가 붙은 기호 → 이모지 글꼴, 글꼴에 없는 글자 → 대체 글꼴.
+    shortcut: ZWJ 이모지는 한 글리프로 봄(Segoe UI Emoji 가 그 조합을 지원한다고 가정), 아니면 브라우저는 여러 개로 그린다."""
+    s = MOD.sub("", s or "")
+    out = []
+    cm = metrics(key)[0]
+    for i, c in enumerate(s):
+        if c == "\ufe0f":
+            continue
+        vs = i + 1 < len(s) and s[i + 1] == "\ufe0f"
+        if ord(c) >= 0x1F000 or (vs and EMOJI.match(c)) or (EMOJI.match(c) and ord(c) not in cm and ord(c) not in metrics("FB")[0]):
+            out.append((c, "EMOJI" if ord(c) in metrics("EMOJI")[0] else "FB"))
+        else:
+            out.append((c, key if ord(c) in cm else "FB"))
+    return out
 
 
-def line_h(key, size, lh=None):
+def text_w(s, key, size, ls=0.0, bold=False):
+    """브라우저 글자 폭: 글자마다 실제 글꼴 advance(없는 글자는 대체 글꼴, 이모지는 Segoe UI Emoji 1.37em) + letterSpacing×글자수
+    + 가짜 굵게(bold, Batang 만) BOLD_EM×이모지 아닌 글자수. 커닝은 빼고 셈(넓게 = 넘침 쪽으로 안전)."""
+    rs = runs(s, key)
+    w = sum(metrics(f)[1](c) if ord(c) in metrics(f)[0] else 1.0 for c, f in rs) * size
+    if bold and key in BOLD_ADV:
+        w += BOLD_EM * size * max(0, sum(f != "EMOJI" for _, f in rs) - (1 if rs and rs[0][1] == "EMOJI" else 0))
+    return w + ls * len(rs)
+
+
+def ink_w(s, key, size, ls=0.0, bold=False):
+    """overflow:hidden 에서 보이는 끝 = 마지막 글자의 잉크 오른끝. advance 끝보다 오른쪽 여백(Batang 92px '크' 5px)만큼 짧다."""
+    w = text_w(s, key, size, ls, bold)
+    rs = runs(s.rstrip(), key)
+    if not rs or rs[-1][1] == "EMOJI":
+        return w - ls
+    c, f = rs[-1]
+    bb = font(f, size).getmask(c).getbbox()
+    adv = metrics(f)[1](c) * size if ord(c) in metrics(f)[0] else size
+    return w - ls - (max(0.0, adv - bb[2]) if bb else 0.0)
+
+
+def _lh_em(key):
+    """CSS line-height: normal (Chrome·DirectWrite): USE_TYPO_METRICS 면 typo 높이+typoLineGap, 아니면 max(win 높이, hhea 높이+lineGap).
+    2026-12-29 확인: Batang 100px + 이모지 줄의 key 외침 상자 높이 실측 185 = 131(Segoe UI Emoji win 1.33em, hhea lineGap 은 안 더함) + 여백·테두리 54."""
+    k = ("lh", key)
+    if k not in _mc:
+        from fontTools.ttLib import TTFont
+        p, idx = _font_path(key)
+        t = TTFont(str(p), fontNumber=idx, lazy=True)
+        o, h, up = t["OS/2"], t["hhea"], t["head"].unitsPerEm
+        _mc[k] = ((o.sTypoAscender - o.sTypoDescender + o.sTypoLineGap) if o.fsSelection & 128 else max(o.usWinAscent + o.usWinDescent, h.ascent - h.descent + h.lineGap)) / up
+    return _mc[k]
+
+
+def line_h(key, size, lh=None, s=""):
+    """한 줄 높이. 줄에 대체 글꼴(이모지 등)이 섞이면 그 글꼴의 줄 높이까지 커진다."""
     if lh:
         return size * lh
-    a, d = font(key, size).getmetrics()
-    return a + d
+    return size * max(_lh_em(f) for f in {key} | {f for _, f in runs(s, key)})
 
 
 def em_looks(s):
@@ -128,51 +198,75 @@ def shout_box(e):
     S = lambda b: fit(e["text"] + ("  " if e.get("icon") else ""), b, 1500)
     bot = e.get("bottom", 90)
     if k == "chat":
-        fs = S(104); tw = text_w(txt, "P900", fs, -4); th = line_h("P900", fs)
+        fs = S(104); tw = text_w(txt, "P900", fs, -4); th = line_h("P900", fs, s=txt)
         return rect(960, bot, tw + 120, th + 50), rect(960, bot + 30, tw, th, skip=text_w(icon, "P900", fs, -4)), tw
     if k == "night":
-        fs = S(124); tw = text_w(txt, "BH", fs, 2); th = line_h("BH", fs)
+        fs = S(124); tw = text_w(txt, "BH", fs, 2); th = line_h("BH", fs, s=txt)
         return rect(960, bot - 8, tw + 16, th + 16), rect(960, bot - 8, tw + 16, th + 16, skip=8 + text_w(icon, "BH", fs, 2)), tw
     if k == "paper":
-        fs = S(112); tw = text_w(txt, "BH", fs); th = line_h("BH", fs)
+        fs = S(112); tw = text_w(txt, "BH", fs); th = line_h("BH", fs, s=txt)
         return rect(960, bot, tw + 116, th + 56, -4), rect(960, bot + 34, tw, th, -4, skip=text_w(icon, "BH", fs)), tw
+    if k == "pass":  # 아이콘 칸(0.8em 이모지 + 좌우 34 + 점선 6) | 글 칸 BH, 여백 44/56
+        fs = S(100); iw = text_w(e.get("icon") or "✈", "BH", fs * 0.8) + 74; tw = text_w(e["text"], "BH", fs, -2); th = line_h("BH", fs, s=e["text"])
+        return rect(960, bot, iw + tw + 100, th + 38, -1.6), rect(960, bot + 24, iw + tw + 100, th, -1.6, skip=iw + 44), tw
+    if k == "card":  # 테두리 8, 여백 60/40, 글 BH, 사이 34, 우표 칸 120x140
+        fs = S(104); tw = text_w(e["text"], "BH", fs, -2); th = line_h("BH", fs, s=e["text"]); bw = 16 + 60 + tw + 34 + 120 + 40
+        return rect(960, bot, bw, max(th, 140) + 60), rect(960, bot + 34, bw, th, skip=68), tw
+    if k == "pin":  # 여백 30/60, 핀 110, 사이 26, 글 BH
+        fs = S(104); tw = text_w(e["text"], "BH", fs, -2); th = line_h("BH", fs, s=e["text"]); bw = 30 + 110 + 26 + tw + 60
+        return rect(960, bot, bw, max(th, 110) + 38), rect(960, bot + 24, bw, th, skip=166), tw
+    if k == "photo":  # 여백 54, 위 띠 26, 글 NanumPen 900(가짜 굵게)
+        fs = S(128); tw = text_w(txt, "PEN", fs, -1, True); th = line_h("PEN", fs, s=txt)
+        return rect(960, bot, tw + 108, th + 76, -3), rect(960, bot + 30, tw, th, -3, skip=text_w(icon, "PEN", fs, -1)), tw
+    if k == "key":  # 테두리 4, 여백 64, 글 Batang 700(가짜 굵게)
+        fs = S(100); tw = text_w(txt, "SERIF", fs, -2, True); th = line_h("SERIF", fs, s=txt)
+        return rect(960, bot, tw + 136, th + 54), rect(960, bot + 32, tw, th, skip=text_w(icon, "SERIF", fs, -2)), tw
     if k == "cine":
-        fs = S(108); tw = text_w(e["text"], "SERIF", fs, -5 + 10 * 0.5); th = line_h("SERIF", fs)
+        fs = S(108); tw = text_w(e["text"], "SERIF", fs, -5 + 10 * 0.5, True); th = line_h("SERIF", fs, s=e["text"])
         bot = e.get("bottom", -16)
         return rect(960, bot, 1920 * 0.7, 210), rect(960, bot + (210 - th) / 2, tw, th), tw
     if k == "news":
-        fs = S(112); tw = text_w(e["text"], "BH", fs); th = line_h("BH", fs)
+        fs = S(112); tw = text_w(e["text"], "BH", fs); th = line_h("BH", fs, s=e["text"])
         b = rect(0, e.get("bottom", 84), 70 + tw + 114, th + 40, left=0)
         return b, rect(0, e.get("bottom", 84) + 26, tw, th, left=114), tw
-    fs = S(112); tw = text_w(txt, "BH", fs); th = line_h("BH", fs)        # comic(기본)
+    fs = S(112); tw = text_w(txt, "BH", fs); th = line_h("BH", fs, s=txt)        # comic(기본)
     return rect(960, bot, tw + 124, th + 58, -2.5), rect(960, bot + 36, tw, th, -2.5, skip=text_w(icon, "BH", fs)), tw
 
 
-SUB_LOOK = {  # LookSub: (글꼴, 기본 크기, 자간, 줄높이, 가로 여백 합, 세로 여백 합, bottom(body, hook, 그외))
-    "bubble": ("P800", 56, -2, None, 88, 34, (62, 70, 70)),
-    "under": ("DH", 70, -1, None, 0, 10, (34, 76, 76)),
-    "paper": ("PEN", 88, -1, 1.05, 92, 24, (34, 70, 70)),
-    "cine": ("SERIF", 62, -2, None, 68, 16, (50, 46, 52)),
-    "lower": ("P800", 58, -2, None, 94, 26, (84, 84, 84)),
-    "comic": ("BH", 76, 0, None, 16, 16, (30, 64, 64)),
+LINES_FONT = {"paper": "PEN", "cine": "SERIF", "photo": "PEN", "key": "SERIF"}  # Looks.tsx Lines S[k].f, 나머지(night·news·comic·pass·card·pin) BH
+
+SUB_LOOK = {  # LookSub: (글꼴, 기본 크기, 자간, 줄높이, 가로 여백 합(테두리·띠 포함), 세로 여백 합, bottom(body, hook, 그외), 가짜 굵게)
+    "bubble": ("P800", 56, -2, None, 88, 34, (62, 70, 70), False),
+    "under": ("DH", 70, -1, None, 0, 10, (34, 76, 76), False),
+    "paper": ("PEN", 88, -1, 1.05, 92, 24, (34, 70, 70), True),
+    "cine": ("SERIF", 62, -2, None, 68, 16, (50, 46, 52), True),
+    "lower": ("P800", 58, -2, None, 94, 26, (84, 84, 84), False),
+    "comic": ("BH", 76, 0, None, 16, 16, (30, 64, 64), False),
+    "pass": ("P800", 58, -2, None, 96, 22, (26, 64, 64), False),
+    "card": ("P800", 58, -2, None, 108, 22, (26, 64, 64), False),
+    "pin": ("P800", 58, -2, None, 92, 22, (30, 64, 64), False),
+    "photo": ("P900", 60, -2, None, 0, 0, (30, 64, 64), False),
+    "key": ("P700", 56, -1.5, None, 88, 28, (28, 64, 64), False),
 }
-THEME_SUB = {"k1": "bubble", "k2": "under", "k3": "paper", "k4": "cine", "k5": "lower", "k6": "comic"}
+THEME_SUB = {"k1": "bubble", "k2": "under", "k3": "paper", "k4": "cine", "k5": "lower", "k6": "comic",
+             "k7": "pass", "k8": "card", "k9": "pin", "k10": "photo", "k11": "key"}  # themes.tsx sub (2026-12-25 기준)
 
 
 def sub_box(s, theme, section):
     """자막 글자 상자(1920 좌표). themes.tsx: k* 는 LookSub, 그 외(t9 등)는 OldSubs karaoke 로 봄."""
     look = THEME_SUB.get(theme)
     if look:
-        fk, base, ls, lh, px, py, bots = SUB_LOOK[look]
+        fk, base, ls, lh, px, py, bots, bold = SUB_LOOK[look]
         z = 1.22 if section == "hook" else 0.95 if section == "body" else 1.05
         fs = base * z
         bot = bots[0] if section == "body" else bots[1] if section == "hook" else bots[2]
-        tw = text_w(s["text"], fk, fs, ls); th = line_h(fk, fs, lh)
+        # shortcut: 강조(hi) 글자가 fontWeight 900 으로 조금 더 넓은 것은 안 셈, 강조가 길어 넘침이 아슬아슬하면 P900 로 다시 재기
+        tw = text_w(s["text"], fk, fs, ls, bold); th = line_h(fk, fs, lh, s["text"])
         if look == "lower":
             return rect(0, bot, tw + px + 20, th + py, left=70), tw
         return rect(960, bot, tw + px, th + py), tw
     big = 1.25 if section == "hook" else 0.88 if section == "body" else 1.0
-    fs = 64 * big; tw = text_w(s["text"], "P900", fs, -1.2); th = line_h("P900", fs)
+    fs = 64 * big; tw = text_w(s["text"], "P900", fs, -1.2); th = line_h("P900", fs, s=s["text"])
     return rect(960, 50 if section == "body" else 78, tw + 12, th + 12), tw
 
 
@@ -189,18 +283,24 @@ def lines_rows(e, t):
     w = e.get("w", 860)
     n = len(e["items"])
     big = e.get("size", 92 if n > 3 else 116)
-    fk = {"paper": "PEN", "cine": "SERIF"}.get(e.get("k"), "BH")
+    fk = LINES_FONT.get(e.get("k"), "BH")
     out = []
     for m in e["items"]:
         if t < m["t"]:
             continue
         fs = fit(("가 " if m.get("icon") else "") + m["text"], big, w - 20)
-        need = text_w((m["icon"] + " " if m.get("icon") else "") + m["text"], fk, fs)
+        # Looks.tsx Lines: fontWeight = BH 면 400, 아니면 700(굵은 면 없음 → 가짜 굵게, 폭이 느는 것은 Batang 만). 줄 상자는 padding 없음(폭 w, overflow:hidden)
+        need = ink_w((m["icon"] + " " if m.get("icon") else "") + m["text"], fk, fs, bold=fk != "BH")
         out.append((m, fs, need, w))
     return out
 
 
 # ---------- 창·원본 ----------
+# Looks.tsx frameCss 의 border 두께(×g). box-sizing 기본(content-box)이라 창 안 영상은 테두리 두께만큼 오른쪽·아래에서 시작한다.
+# 2026-12-29 확인: 12-25-19(window 16px) 장표 글줄이 이전 계산보다 16px 아래(완성본 프레임 실측 682 ↔ 계산 664).
+FRAME_BORDER = {"phone": 16, "polaroid": 22, "comic": 12, "window": 16, "stamp": 18, "map": 10, "gold": 3}
+
+
 def ease_io(x):  # cubic-bezier(0.65,0,0.35,1) 근사
     x = min(1.0, max(0.0, x))
     return 4 * x ** 3 if x < 0.5 else 1 - (-2 * x + 2) ** 3 / 2
@@ -219,7 +319,8 @@ def win_at(p, t):
     g = 1 - c["full"]
     w = 1920 + (win["w"] - 1920) * g
     ar = 9 / 16 + (win.get("ar", 9 / 16) - 9 / 16) * g
-    scr = (win["x"] * g, win["y"] * g, w, w * ar)
+    b = FRAME_BORDER.get(win.get("frame"), 0) * g  # 창 테두리(content-box 밖)만큼 영상이 오른쪽·아래로 밀림
+    scr = (win["x"] * g + b, win["y"] * g + b, w, w * ar)
     k = w / c["w"]
     src = (c["x"], c["y"], c["w"], w * ar / k)
     return scr, src, k
@@ -418,8 +519,9 @@ def check_part(job, s, p, step=1.0, min_px=150, src_frames=True):
         a = int((poly_mask(tbox) & Lm).sum())
         if a >= LOGO_PX:
             hits.append((e["t0"], e["t1"], "logo", {"what": "shout", "text": e["text"], "px": a}))
-        if tbox[:, 0].min() < 0 or tbox[:, 0].max() > 1920:
-            hits.append((e["t0"], e["t1"], "overflow", {"what": "shout", "text": e["text"], "w": round(tw)}))
+        xs = np.vstack([box, tbox])[:, 0]  # 상자(padding·테두리 포함)든 글자든 화면 밖이면 넘침
+        if xs.min() < 0 or xs.max() > 1920:
+            hits.append((e["t0"], e["t1"], "overflow", {"what": "shout", "text": e["text"], "w": round(xs.max() - xs.min())}))
     for e in p["events"]:
         if e["type"] != "lines":
             continue
@@ -454,7 +556,7 @@ def group(hits, gap=1.5):
         hs = sorted([h for h in hits if h[2] == typ], key=lambda h: h[0])
         cur = None
         for a, b, _, d in hs:
-            if cur and a - cur["t1"] <= gap:
+            if cur and a - cur["t1"] <= gap and (typ != "overflow" or cur["detail"] == d):  # 넘친 글줄은 줄마다 따로(고칠 문구가 줄마다 다름)
                 cur["t1"] = max(cur["t1"], b); cur["n"] += 1
             else:
                 cur and out.append(cur)
