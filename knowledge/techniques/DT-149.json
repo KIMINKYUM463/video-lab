@@ -1,0 +1,74 @@
+{
+ "id": "DT-149",
+ "name": "실물 분류통에 항목 공을 손으로 집어 넣기",
+ "category": "shooting",
+ "status": "분석 완료",
+ "version": "0.1.0",
+ "analyzed_at": "2026-12-29",
+ "agent": "kb",
+ "references": [
+  {
+   "channel": "DhEMFeo_gL8",
+   "video_url": "https://www.youtube.com/watch?v=DhEMFeo_gL8",
+   "range": {
+    "t0": 0,
+    "t1": 105,
+    "f0": null,
+    "f1": null
+   }
+  }
+ ],
+ "observed": "\"TRASH/EASY/MEDIUM/HARD\" 라벨 병 4개, 부업 이름 탁구공을 클로즈업 후 해당 병에 넣음.",
+ "measured": {
+  "evidence": "daily 기록 인용 — DhEMFeo_gL8 약 0~105초 | 화면 확인. 던져 넣는 동작은 Gemini 설명만",
+  "source_entry": "research/daily/2026-12-26.md",
+  "verified_by": "kb 는 프레임을 다시 보지 않고 daily 기록을 옮김"
+ },
+ "estimated": {
+  "values": {
+   "channel_fit": "중간",
+   "fit_by_format": "인터뷰 낮음 / 강의 중간 / 숏폼 높음",
+   "build_cost": "작음",
+   "shoot": "촬영 필요",
+   "existing_effect_pair": "없음(그래픽 티어표는 DT-58)"
+  },
+  "confidence": "가설(시청 효과 미검증, 조회수와는 상관일 뿐)"
+ },
+ "unknown": [
+  "움직임·등장 방식은 정지 프레임이라 확인 못 함",
+  "원본 해상도 글자·색 값",
+  "시청 효과",
+  "kb 는 원본 프레임을 다시 확인하지 않음"
+ ],
+ "purpose": "부업·도구 등급 판정",
+ "apply_when": [
+  "부업·도구 등급 판정"
+ ],
+ "avoid_when": [
+  "[가설, 원본 기록에 없음] 판정 근거를 말하지 않을 때"
+ ],
+ "genres": {},
+ "tools": [],
+ "license": "",
+ "implementation": {
+  "method": "구현 없음(연구 기록만)",
+  "code": "",
+  "preset": ""
+ },
+ "tests": [],
+ "qc": {
+  "report": "",
+  "result": ""
+ },
+ "comparison": "없음(그래픽 티어표는 DT-58)",
+ "failures": [],
+ "stable_version": "",
+ "applied_in": [],
+ "performance": "",
+ "history": [
+  {
+   "at": "2026-12-29",
+   "change": "kb: daily 12-26 항목을 기술 DB 로 등록. 근거: DhEMFeo_gL8 약 0~105초"
+  }
+ ]
+}

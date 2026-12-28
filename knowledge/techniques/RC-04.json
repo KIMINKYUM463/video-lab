@@ -16,6 +16,16 @@
     "f0": null,
     "f1": null
    }
+  },
+  {
+   "channel": "HlzICzQ_5-o",
+   "video_url": "https://www.youtube.com/watch?v=HlzICzQ_5-o",
+   "range": {
+    "t0": 50,
+    "t1": 75,
+    "f0": null,
+    "f1": null
+   }
   }
  ],
  "observed": "로고·기사·캡처를 띄울 때 왼쪽 위 작은 글씨로 자료가 무엇인지 적는다.",
@@ -56,6 +66,10 @@
   {
    "at": "2026-12-09",
    "change": "후보 등록(구현 없음, status 는 '분석 완료' = 연구만 됨): research/findings/2026-12-09_backlog_mining.md 9번 (프레임 확인)"
+  },
+  {
+   "at": "2026-12-29",
+   "change": "kb: daily 12-28 근거·변형 추가 — HlzICzQ_5-o: 어둡게 누른 B롤 위 2~3줄 설명 문단(일부 단어 주황), 대사 자막과 다른 층. 화면 확인, 디졸브는 Gemini 설명만"
   }
  ]
 }

@@ -1,0 +1,74 @@
+{
+ "id": "DT-158",
+ "name": "촬영 현장 모니터 컷으로 여는 인터뷰 오프닝",
+ "category": "shooting",
+ "status": "분석 완료",
+ "version": "0.1.0",
+ "analyzed_at": "2026-12-29",
+ "agent": "kb",
+ "references": [
+  {
+   "channel": "drOg1MMECHI",
+   "video_url": "https://www.youtube.com/watch?v=drOg1MMECHI",
+   "range": {
+    "t0": 0,
+    "t1": 5,
+    "f0": null,
+    "f1": null
+   }
+  }
+ ],
+ "observed": "0초 조명·카메라 사이 멀티캠 모니터 컷, 5초 와이드 투샷.",
+ "measured": {
+  "evidence": "daily 기록 인용 — drOg1MMECHI 약 0~5초 | 화면 확인. 지속 시간·전환은 알 수 없음",
+  "source_entry": "research/daily/2026-12-28.md",
+  "verified_by": "kb 는 프레임을 다시 보지 않고 daily 기록을 옮김"
+ },
+ "estimated": {
+  "values": {
+   "channel_fit": "중간",
+   "fit_by_format": "인터뷰 높음 / 강의 낮음 / 숏폼 낮음",
+   "build_cost": "작음",
+   "shoot": "촬영 필요(현장 한 컷)",
+   "existing_effect_pair": "없음"
+  },
+  "confidence": "가설(시청 효과 미검증, 조회수와는 상관일 뿐)"
+ },
+ "unknown": [
+  "움직임·등장 방식은 정지 프레임이라 확인 못 함",
+  "원본 해상도 글자·색 값",
+  "시청 효과",
+  "kb 는 원본 프레임을 다시 확인하지 않음"
+ ],
+ "purpose": "인터뷰 첫 1~2초",
+ "apply_when": [
+  "인터뷰 첫 1~2초"
+ ],
+ "avoid_when": [
+  "[가설, 원본 기록에 없음] 촬영 현장이 정돈되지 않았거나 개인정보가 보일 때"
+ ],
+ "genres": {},
+ "tools": [],
+ "license": "",
+ "implementation": {
+  "method": "구현 없음(연구 기록만)",
+  "code": "",
+  "preset": ""
+ },
+ "tests": [],
+ "qc": {
+  "report": "",
+  "result": ""
+ },
+ "comparison": "없음",
+ "failures": [],
+ "stable_version": "",
+ "applied_in": [],
+ "performance": "",
+ "history": [
+  {
+   "at": "2026-12-29",
+   "change": "kb: daily 12-28 항목을 기술 DB 로 등록. 근거: drOg1MMECHI 약 0~5초"
+  }
+ ]
+}

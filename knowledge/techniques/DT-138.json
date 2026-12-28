@@ -1,0 +1,74 @@
+{
+ "id": "DT-138",
+ "name": "인물 컷 하단 QR + 한 줄 링크 안내 띠",
+ "category": "cta",
+ "status": "분석 완료",
+ "version": "0.1.0",
+ "analyzed_at": "2026-12-29",
+ "agent": "kb",
+ "references": [
+  {
+   "channel": "RTmlxuroR50",
+   "video_url": "https://www.youtube.com/watch?v=RTmlxuroR50",
+   "range": {
+    "t0": 56,
+    "t1": 60,
+    "f0": null,
+    "f1": null
+   }
+  }
+ ],
+ "observed": "인물 샷 아래 흰 둥근 띠: 왼쪽 QR, 가운데 \"Create Your HeyGen Account\", 오른쪽 아이콘.",
+ "measured": {
+  "evidence": "daily 기록 인용 — RTmlxuroR50 약 56~60초 | 화면 확인. 올라오는 움직임은 Gemini 설명만",
+  "source_entry": "research/daily/2026-12-24.md",
+  "verified_by": "kb 는 프레임을 다시 보지 않고 daily 기록을 옮김"
+ },
+ "estimated": {
+  "values": {
+   "channel_fit": "중간",
+   "fit_by_format": "인터뷰 낮음 / 강의 높음 / 숏폼 낮음(폰에서는 QR 을 못 찍음)",
+   "build_cost": "작음",
+   "shoot": "편집만(QR 이미지 필요)",
+   "existing_effect_pair": "badge cta(DT-04)는 글만. QR 없음"
+  },
+  "confidence": "가설(시청 효과 미검증, 조회수와는 상관일 뿐)"
+ },
+ "unknown": [
+  "움직임·등장 방식은 정지 프레임이라 확인 못 함",
+  "원본 해상도 글자·색 값",
+  "시청 효과",
+  "kb 는 원본 프레임을 다시 확인하지 않음"
+ ],
+ "purpose": "도구 가입·자료 링크를 말하며 실습을 시작하기 직전 5~8초",
+ "apply_when": [
+  "도구 가입·자료 링크를 말하며 실습을 시작하기 직전 5~8초"
+ ],
+ "avoid_when": [
+  "[가설, 원본 기록에 없음] 링크가 고정 댓글에만 있을 때, 폰 시청 위주 영상"
+ ],
+ "genres": {},
+ "tools": [],
+ "license": "",
+ "implementation": {
+  "method": "구현 없음(연구 기록만)",
+  "code": "",
+  "preset": ""
+ },
+ "tests": [],
+ "qc": {
+  "report": "",
+  "result": ""
+ },
+ "comparison": "badge cta(DT-04)는 글만. QR 없음",
+ "failures": [],
+ "stable_version": "",
+ "applied_in": [],
+ "performance": "",
+ "history": [
+  {
+   "at": "2026-12-29",
+   "change": "kb: daily 12-24 항목을 기술 DB 로 등록. 근거: RTmlxuroR50 약 56~60초"
+  }
+ ]
+}

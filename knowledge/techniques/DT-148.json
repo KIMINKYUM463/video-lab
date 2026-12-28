@@ -1,0 +1,74 @@
+{
+ "id": "DT-148",
+ "name": "로드맵 위 손글씨 \"어려운 부분 ①②\" 화살표 주석",
+ "category": "diagram",
+ "status": "분석 완료",
+ "version": "0.1.0",
+ "analyzed_at": "2026-12-29",
+ "agent": "kb",
+ "references": [
+  {
+   "channel": "tZVQbfLtHSs",
+   "video_url": "https://www.youtube.com/watch?v=tZVQbfLtHSs",
+   "range": {
+    "t0": 85,
+    "t1": 90,
+    "f0": null,
+    "f1": null
+   }
+  }
+ ],
+ "observed": "3칸 흐름 위에 노란 손글씨 곡선 화살표가 막히는 칸을 가리키고 ①, ②가 차례로 붙음.",
+ "measured": {
+  "evidence": "daily 기록 인용 — tZVQbfLtHSs 약 85~90초 | 화면 확인. 화살표 그려지는 움직임은 Gemini 설명만",
+  "source_entry": "research/daily/2026-12-26.md",
+  "verified_by": "kb 는 프레임을 다시 보지 않고 daily 기록을 옮김"
+ },
+ "estimated": {
+  "values": {
+   "channel_fit": "중간",
+   "fit_by_format": "인터뷰 낮음 / 강의 높음 / 숏폼 낮음",
+   "build_cost": "중간",
+   "shoot": "편집만(손글씨 폰트 라이선스 확인)",
+   "existing_effect_pair": "stepbar 는 지금 단계만 강조. 주석 화살표 없음"
+  },
+  "confidence": "가설(시청 효과 미검증, 조회수와는 상관일 뿐)"
+ },
+ "unknown": [
+  "움직임·등장 방식은 정지 프레임이라 확인 못 함",
+  "원본 해상도 글자·색 값",
+  "시청 효과",
+  "kb 는 원본 프레임을 다시 확인하지 않음"
+ ],
+ "purpose": "단계 로드맵에서 초보가 막히는 지점을 짚을 때",
+ "apply_when": [
+  "단계 로드맵에서 초보가 막히는 지점을 짚을 때"
+ ],
+ "avoid_when": [
+  "[가설, 원본 기록에 없음] 로드맵 카드가 없을 때"
+ ],
+ "genres": {},
+ "tools": [],
+ "license": "",
+ "implementation": {
+  "method": "구현 없음(연구 기록만)",
+  "code": "",
+  "preset": ""
+ },
+ "tests": [],
+ "qc": {
+  "report": "",
+  "result": ""
+ },
+ "comparison": "stepbar 는 지금 단계만 강조. 주석 화살표 없음",
+ "failures": [],
+ "stable_version": "",
+ "applied_in": [],
+ "performance": "",
+ "history": [
+  {
+   "at": "2026-12-29",
+   "change": "kb: daily 12-26 항목을 기술 DB 로 등록. 근거: tZVQbfLtHSs 약 85~90초"
+  }
+ ]
+}

@@ -1,0 +1,84 @@
+{
+ "id": "DT-142",
+ "name": "2x2 4분할 동시 재생 (결과물 4개 + 중앙 원형 얼굴 / 현장 4앵글)",
+ "category": "layout",
+ "status": "분석 완료",
+ "version": "0.1.0",
+ "analyzed_at": "2026-12-29",
+ "agent": "kb",
+ "references": [
+  {
+   "channel": "bqNiyRe1gaY",
+   "video_url": "https://www.youtube.com/watch?v=bqNiyRe1gaY",
+   "range": {
+    "t0": 0,
+    "t1": 15,
+    "f0": null,
+    "f1": null
+   }
+  },
+  {
+   "channel": "yo73CZEj4LY",
+   "video_url": "https://www.youtube.com/watch?v=yo73CZEj4LY",
+   "range": {
+    "t0": 35,
+    "t1": 40,
+    "f0": null,
+    "f1": null
+   }
+  }
+ ],
+ "observed": "bqNiyRe1gaY: 검은 화면 2x2 결과물 4개, 교차점에 원형 얼굴캠. yo73CZEj4LY: 현장 4앵글 2x2 + 상단 작은 라벨.",
+ "measured": {
+  "evidence": "daily 기록 인용 — bqNiyRe1gaY 약 0~15초; yo73CZEj4LY 약 35~40초 | 4분할은 화면 확인. 순차 등장·라벨 글자·REC 는 Gemini 설명만",
+  "source_entry": "research/daily/2026-12-25.md",
+  "verified_by": "kb 는 프레임을 다시 보지 않고 daily 기록을 옮김"
+ },
+ "estimated": {
+  "values": {
+   "channel_fit": "높음",
+   "fit_by_format": "인터뷰 높음 / 강의 높음 / 숏폼 중간(세로에서는 칸이 작음)",
+   "build_cost": "중간",
+   "shoot": "편집만(영상 4개 필요)",
+   "existing_effect_pair": "split 은 자료 1~2개, VJ-17 은 3분할. 4분할 없음"
+  },
+  "confidence": "가설(시청 효과 미검증, 조회수와는 상관일 뿐)"
+ },
+ "unknown": [
+  "움직임·등장 방식은 정지 프레임이라 확인 못 함",
+  "원본 해상도 글자·색 값",
+  "시청 효과",
+  "kb 는 원본 프레임을 다시 확인하지 않음"
+ ],
+ "purpose": "첫 10~15초 결과물 나열, \"매주 이렇게 작업한다\"를 말할 때",
+ "apply_when": [
+  "첫 10~15초 결과물 나열, \"매주 이렇게 작업한다\"를 말할 때"
+ ],
+ "avoid_when": [
+  "[가설, 원본 기록에 없음] 자료가 4개가 안 될 때, 글자를 읽혀야 하는 화면"
+ ],
+ "genres": {},
+ "tools": [],
+ "license": "",
+ "implementation": {
+  "method": "구현 없음(연구 기록만)",
+  "code": "",
+  "preset": ""
+ },
+ "tests": [],
+ "qc": {
+  "report": "",
+  "result": ""
+ },
+ "comparison": "split 은 자료 1~2개, VJ-17 은 3분할. 4분할 없음",
+ "failures": [],
+ "stable_version": "",
+ "applied_in": [],
+ "performance": "",
+ "history": [
+  {
+   "at": "2026-12-29",
+   "change": "kb: daily 12-25 항목을 기술 DB 로 등록. 근거: bqNiyRe1gaY 약 0~15초; yo73CZEj4LY 약 35~40초"
+  }
+ ]
+}

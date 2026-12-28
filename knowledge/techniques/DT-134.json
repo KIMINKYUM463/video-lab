@@ -1,0 +1,74 @@
+{
+ "id": "DT-134",
+ "name": "빈칸 문장 → 말하는 순간 정답 리빌",
+ "category": "overlay",
+ "status": "분석 완료",
+ "version": "0.1.0",
+ "analyzed_at": "2026-12-29",
+ "agent": "kb",
+ "references": [
+  {
+   "channel": "yR8_v58kN2c",
+   "video_url": "https://www.youtube.com/watch?v=yR8_v58kN2c",
+   "range": {
+    "t0": 60,
+    "t1": 75,
+    "f0": null,
+    "f1": null
+   }
+  }
+ ],
+ "observed": "슬라이드 문장 일부가 빈칸(○○)으로 있다가 75초에 붉은 글씨로 채워짐.",
+ "measured": {
+  "evidence": "daily 기록 인용 — yR8_v58kN2c 약 60~75초 | 화면 확인. 지우개식 걷어내기·붉은 타원은 Gemini 설명만",
+  "source_entry": "research/daily/2026-12-24.md",
+  "verified_by": "kb 는 프레임을 다시 보지 않고 daily 기록을 옮김"
+ },
+ "estimated": {
+  "values": {
+   "channel_fit": "높음",
+   "fit_by_format": "인터뷰 중간 / 강의 높음 / 숏폼 높음",
+   "build_cost": "작음",
+   "shoot": "편집만",
+   "existing_effect_pair": "없음(myth 는 취소선+정답 칩, 빈칸 채움은 없음)"
+  },
+  "confidence": "가설(시청 효과 미검증, 조회수와는 상관일 뿐)"
+ },
+ "unknown": [
+  "움직임·등장 방식은 정지 프레임이라 확인 못 함",
+  "원본 해상도 글자·색 값",
+  "시청 효과",
+  "kb 는 원본 프레임을 다시 확인하지 않음"
+ ],
+ "purpose": "강의에서 핵심 결론을 말하기 직전",
+ "apply_when": [
+  "강의에서 핵심 결론을 말하기 직전"
+ ],
+ "avoid_when": [
+  "[가설, 원본 기록에 없음] 정답을 실제로 말하지 않을 때"
+ ],
+ "genres": {},
+ "tools": [],
+ "license": "",
+ "implementation": {
+  "method": "구현 없음(연구 기록만)",
+  "code": "",
+  "preset": ""
+ },
+ "tests": [],
+ "qc": {
+  "report": "",
+  "result": ""
+ },
+ "comparison": "없음(myth 는 취소선+정답 칩, 빈칸 채움은 없음)",
+ "failures": [],
+ "stable_version": "",
+ "applied_in": [],
+ "performance": "",
+ "history": [
+  {
+   "at": "2026-12-29",
+   "change": "kb: daily 12-24 항목을 기술 DB 로 등록. 근거: yR8_v58kN2c 약 60~75초"
+  }
+ ]
+}

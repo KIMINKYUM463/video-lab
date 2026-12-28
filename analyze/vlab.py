@@ -340,6 +340,7 @@ def words(video, model="large-v3", lang="ko"):
     _cuda_dlls()
     from faster_whisper import WhisperModel
     pcm, _ = read_audio(video, 16000)  # faster-whisper 내장 디코더(PyAV) 버전 충돌을 피해 ffmpeg로 직접 디코딩
+    errs = []
     for dev, ct in (("cuda", "float16"), ("cpu", "int8")):
         try:
             m = WhisperModel(model, device=dev, compute_type=ct)
@@ -348,7 +349,10 @@ def words(video, model="large-v3", lang="ko"):
             segs = list(segs)
             break
         except RuntimeError as e:
+            errs.append(f"{dev}: {e}")
             print(f"{dev} 실패 → 다음 장치: {e}", file=sys.stderr)
+    else:
+        raise RuntimeError("Whisper 가 cuda·cpu 모두 실패: " + " | ".join(errs))
     out = []
     for s in segs:
         out.append({"t0": round(s.start, 3), "t1": round(s.end, 3), "text": s.text.strip(),

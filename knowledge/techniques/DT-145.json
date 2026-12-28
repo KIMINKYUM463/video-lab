@@ -1,0 +1,74 @@
+{
+ "id": "DT-145",
+ "name": "둥근 타일 모자이크 벽 속에 인터뷰를 한 칸으로 두기",
+ "category": "layout",
+ "status": "분석 완료",
+ "version": "0.1.0",
+ "analyzed_at": "2026-12-29",
+ "agent": "kb",
+ "references": [
+  {
+   "channel": "QKPgBAnbc10",
+   "video_url": "https://www.youtube.com/watch?v=QKPgBAnbc10",
+   "range": {
+    "t0": 30,
+    "t1": 75,
+    "f0": null,
+    "f1": null
+   }
+  }
+ ],
+ "observed": "검은 바탕에 둥근 타일(강연 영상·로고·잡지·뉴스), 60·75초에는 인터뷰 영상이 타일 한 칸.",
+ "measured": {
+  "evidence": "daily 기록 인용 — QKPgBAnbc10 약 30~75초 | 화면 확인. 타일 이동·교체는 Gemini 설명만",
+  "source_entry": "research/daily/2026-12-25.md",
+  "verified_by": "kb 는 프레임을 다시 보지 않고 daily 기록을 옮김"
+ },
+ "estimated": {
+  "values": {
+   "channel_fit": "중간",
+   "fit_by_format": "인터뷰 중간 / 강의 낮음 / 숏폼 낮음",
+   "build_cost": "중간",
+   "shoot": "편집만(자료 다수, 사용 권한 확인)",
+   "existing_effect_pair": "없음"
+  },
+  "confidence": "가설(시청 효과 미검증, 조회수와는 상관일 뿐)"
+ },
+ "unknown": [
+  "움직임·등장 방식은 정지 프레임이라 확인 못 함",
+  "원본 해상도 글자·색 값",
+  "시청 효과",
+  "kb 는 원본 프레임을 다시 확인하지 않음"
+ ],
+ "purpose": "출연자 경력·언론 노출·수강생 성과 소개",
+ "apply_when": [
+  "출연자 경력·언론 노출·수강생 성과 소개"
+ ],
+ "avoid_when": [
+  "[가설, 원본 기록에 없음] 자료가 적을 때, 남의 로고·기사 권한이 없을 때"
+ ],
+ "genres": {},
+ "tools": [],
+ "license": "",
+ "implementation": {
+  "method": "구현 없음(연구 기록만)",
+  "code": "",
+  "preset": ""
+ },
+ "tests": [],
+ "qc": {
+  "report": "",
+  "result": ""
+ },
+ "comparison": "없음",
+ "failures": [],
+ "stable_version": "",
+ "applied_in": [],
+ "performance": "",
+ "history": [
+  {
+   "at": "2026-12-29",
+   "change": "kb: daily 12-25 항목을 기술 DB 로 등록. 근거: QKPgBAnbc10 약 30~75초"
+  }
+ ]
+}
