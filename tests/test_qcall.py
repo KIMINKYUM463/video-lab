@@ -56,6 +56,12 @@ def test_normalize():
                                         dict(type="sub_text", t0=5, t1=6, part="body", detail=dict(text="s", px=200))]), "travel")
     assert [i["sev"] for i in p] == ["info", "high", "info"] and "76" in p[1]["fix"], p   # floor(90×850/1000)=76
     assert q.from_propsqc(dict(candidates=[dict(type="badge", t0=1, t1=2, detail={})]), "lecture")[0]["sev"] == "low"
+    # card_small: 여행 medium(20개 중 맞음 15·틀림 0), 강의 info(10개 중 맞음 0). myth 는 card_text 로 나와 medium
+    cs = dict(candidates=[dict(type="card_small", t0=1, t1=2, part="body", detail=dict(text="카드", px=90, small=120)),
+                          dict(type="card_text", t0=3, t1=4, part="body", detail=dict(text="오해", px=300, what="myth"))])
+    assert [i["sev"] for i in q.from_propsqc(cs, "travel")] == ["medium", "medium"]
+    assert [i["sev"] for i in q.from_propsqc(cs, "lecture")] == ["info", "medium"]
+    assert "작은 글자" in q.from_propsqc(cs, "travel")[0]["fix"]
     o = q.from_overlapqc(dict(candidates=[dict(type="overlap", t0=1, t1=1.5, n=1, score=5), dict(type="badge", t0=3, t1=4, n=2, score=2)]), "travel")
     assert [i["sev"] for i in o] == ["medium", "info"]
     t = q.from_transqc(dict(candidates=[dict(tier=x, type="dip", f0=0, f1=3, n=4, t0=0, t1=0.1) for x in ("A", "A2", "B", "C", "S")]))

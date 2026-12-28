@@ -14,8 +14,9 @@
 형식 판별(--format auto): 클립 원본의 catalog group 길이 다수가 travel 이면 travel(여행쇼핑), 아니면 lecture.
   catalog 를 못 읽으면 테마 이름으로: k7~k11(탑승권·엽서·지도 핀·사진 앨범·호텔 키카드)·t10·t11(여행 오렌지·민트) = travel.
   (k1~k6 은 여행·농수산 둘 다 쓴 테마라 테마만으로는 못 가른다 — 2026-12-19-07~21-19 는 k1~k6 + travel 원본.)
-형식별 설정(FORMATS): travel = overlapqc --sub-swap, 배지 후보(overlapqc·propsqc badge)는 info 로 내림(여행 3편 맞음 0/5).
-                     lecture = overlapqc --max-rin 0.95.
+형식별 설정(FORMATS): travel = overlapqc --sub-swap, 배지 후보(overlapqc·propsqc badge)는 info 로 내림(여행 3편 맞음 0/5),
+                     propsqc card_small medium. lecture = overlapqc --max-rin 0.95, card_small info(강의 10개 중 맞음 0).
+                     propsqc myth(오해 카드) 가림은 card_text 로 나와 card_text 와 같이 medium.
 심각도: 도구 판정이 있으면 그대로(cutaudit·ghostqc), 없으면 도구 정밀도로 정함(SEV_MAP, docs/QC.md 표). info 는 보고서 맨 끝 표에만.
 묶기: 후보 시각(t0)이 GAP(1.5초) 안에 이어지거나 같은 편집점(클립 키@원본 끝 초)을 가리키면 한 묶음. 묶음 심각도 = 최댓값.
       info 후보는 따로 묶는다(촘촘한 transqc C 등이 다리가 되어 먼 후보를 잇지 않게).
@@ -43,8 +44,9 @@ GAP = 1.5          # 같은 묶음으로 볼 시각 차(초)
 RANK = {"info": 0, "low": 1, "medium": 2, "high": 3}
 TRAVEL_THEMES = {"k7", "k8", "k9", "k10", "k11", "t10", "t11"}   # 시스템/editor/src/wings/themes.tsx 이름에 여행·탑승권·엽서·핀·앨범·키카드
 FORMATS = {
-    "travel": dict(overlap=["--sub-swap"], badge_sev="info"),
-    "lecture": dict(overlap=["--max-rin", "0.95"], badge_sev="low"),
+    # card_small(propsqc 작은 글줄 가림, 2026-12-29_propsqc_fonts.md 2차): 여행 20개 중 맞음 15·틀림 0, 강의 10개 중 맞음 0(녹화 화면 UI 글자)
+    "travel": dict(overlap=["--sub-swap"], badge_sev="info", small_sev="medium"),
+    "lecture": dict(overlap=["--max-rin", "0.95"], badge_sev="low", small_sev="info"),
 }
 # 도구 판정 등급이 없는 후보의 심각도 (근거: docs/QC.md '각 도구가 잡는 것' 표)
 SEV_MAP = {
@@ -59,6 +61,7 @@ FIX = {
     ("propsqc", "logo"): "자막·카드 글자 상자를 로고 상자 밖으로(로고를 그 구간 숨기거나 글자 위치 올리기)",
     ("propsqc", "overflow"): "글자 크기를 floor(fs×줄폭/need) 이하로 줄이거나 문구를 줄이기",
     ("propsqc", "card_text"): "카드(외침)를 장표 글자 없는 자리·시각으로 옮기거나 그 장표 구간에서 빼기",
+    ("propsqc", "card_small"): "카드가 작은 글자(단계 설명·표 행·캡션)를 덮음 → 카드를 그 글줄 밖으로 옮기거나 시각 옮기기",
     ("propsqc", "crop_clip"): "확대 창(crops) 가장자리를 글줄 밖으로 넓히거나 옮기기",
     ("propsqc", "crop_panel"): "확대 창 테두리 쪽 잘린 패널 확인(의도한 crop 이면 그대로)",
     ("propsqc", "badge"): "번호 배지와 제목 첫 글자 사이를 8px(960 기준) 이상 띄우기",
@@ -248,6 +251,8 @@ def from_propsqc(r, fmt):
         sev = SEV_MAP.get(("propsqc", typ), "low")
         if typ == "badge":
             sev = FORMATS[fmt]["badge_sev"]
+        if typ == "card_small":
+            sev = FORMATS[fmt]["small_sev"]
         txt = d.get("text")
         num = ", ".join(f"{k} {v}" for k, v in d.items() if k != "text" and not isinstance(v, (list, dict)))
         fx = FIX.get(("propsqc", typ), "")
@@ -359,7 +364,7 @@ def esc(s):
 def report_md(job, mp4, fmt, why, sts, groups, skipped, total):
     L = [f"# 검사 보고서 — {Path(job).name}", "",
          f"- job: `{job}`", f"- 완성본: `{mp4}`" if mp4 else "- 완성본: 없음 (렌더 전 검사만)",
-         f"- 형식: **{fmt}** ({why}) → overlapqc {' '.join(FORMATS[fmt]['overlap']) or '(기본)'}, 배지 후보 {FORMATS[fmt]['badge_sev']}",
+         f"- 형식: **{fmt}** ({why}) → overlapqc {' '.join(FORMATS[fmt]['overlap']) or '(기본)'}, 배지 후보 {FORMATS[fmt]['badge_sev']}, card_small {FORMATS[fmt]['small_sev']}",
          f"- 전체 {total:.0f}초. 건너뜀: {', '.join(skipped) or '없음'}. GPU 단계 없음(cutaudit --asr·Whisper 받아쓰기 안 함).", ""]
     n = {s: sum(g["sev"] == s for g in groups) for s in RANK}
     L += [f"묶음 {len(groups)}개: high {n['high']} · medium {n['medium']} · low {n['low']} · info {n['info']}. 여러 도구가 같이 잡은 묶음(info 제외) {sum(len(g['tools']) > 1 and g['sev'] != 'info' for g in groups)}개.",
