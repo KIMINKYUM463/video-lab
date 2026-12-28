@@ -1,0 +1,154 @@
+{
+  "id": "travel-mix-v1",
+  "status": "제안 (audio29, 2026-12-29). 시험은 재구성 스템으로만 했다. presets/audio 로 옮기는 것과 finish.py 반영은 메인 세션·사용자 판단",
+  "use": "AI윙스랩 시스템(finish.py) 여행쇼핑 형식의 소리 섞기 기본값. audio.json 의 bgm db 는 지금 값을 유지하고, 곡별 보정·쉼 올림·끝 처리·마스터 체인만 바꾼다.",
+  "targets": {
+    "integrated_lufs": -14.0,
+    "tolerance_lu": 0.3,
+    "true_peak_max_dbtp": -1.5,
+    "true_peak_goal_dbtp": -2.0,
+    "lra_lu_range": [
+      2.0,
+      4.0
+    ],
+    "bgm_vs_voice_word_median_db": {
+      "hook": [
+        -37,
+        -30
+      ],
+      "intro": [
+        -31,
+        -26
+      ],
+      "body": [
+        -35,
+        -29
+      ],
+      "outro": [
+        -30,
+        -25
+      ],
+      "_basis": "단어 블록(목소리 스템 구간 p90-10dB) 300~3400Hz 중앙값. 4편 곡별 보정 후 값 범위(hook -32.8~-36.3, intro -28.4~-30.2, body -31.7~-33.8, outro -26.3~-29.3)에 1dB 여유. 레퍼런스 분포가 아니라 이 형식 안 고르기"
+    },
+    "bgm_word_share_over_-15db_max": 0.12,
+    "sfx_peak_vs_voice_p90_db_max": -8.0,
+    "sfx_over_voice_50ms_blocks_max": 2,
+    "tail_after_last_word_s_min": 1.0,
+    "cut_end_voice_drop_rule": "컷 직전 30ms 목소리 ≥ 구간 p90−20dB 이고 50ms 안 25dB 넘게 떨어지며 원본은 컷 뒤 50ms 에도 −20dB rel 이상이면 '뚝 끊김' → 렌더 전 고친다",
+    "_note": "lra_lu_range 는 지금 4편 2.1~2.4 와 구간 3.7 이하에서 정함. sfx 기준은 12-23 finish.py 규칙(목소리보다 10dB 작게)과 4편 최대 -12.6dB"
+  },
+  "audio_json_defaults": {
+    "bgm_db": {
+      "hook": -20,
+      "intro": -25,
+      "body_first": -30,
+      "body_second": -31,
+      "outro": -23
+    },
+    "note": "4편 모두 이 값이었다. 바꾸지 않는다. 곡 차이는 아래 bgm_trim_db 로 맞춘다."
+  },
+  "bgm_trim_db": {
+    "hon_bgm_1.mp3": -3.5,
+    "hopeful.mp3": -2.0,
+    "hon_bgm_2.mp3": 0.0,
+    "hon_bgm_3.mp3": 0.0,
+    "hook_bgm.wav": 0.0
+  },
+  "pause_boost": {
+    "now": "env(0.5초 평균 max|v|) ≤ 0.02 인 표본마다 배경음 ×1.5 (+3.5 dB), 전환 0ms",
+    "new": "env ≤ 0.02 가 500ms 이상 이어진 쉼만, 시작 100ms 늦추고 끝 200ms 앞당긴 뒤 200ms 선형 램프로 ×1.5",
+    "numpy": "m = env <= 0.02; m = keep_runs(m, min_len=50); m = shrink(m, head=10, tail=20); g = 1 + 0.5 * np.convolve(m, np.ones(20) / 20, 'same')"
+  },
+  "ending": {
+    "rule": "결론 마지막 클립은 원본에서 말이 끝난 뒤(10ms RMS 가 말 p90−30dB 아래로 내려간 뒤) 0.3초까지 쓰고, 그 뒤 배경음만 1.0~1.5초 둔다. 배경음 페이드아웃 2.0초는 마지막 말 끝에서 시작한다.",
+    "finish_py": "fade(x, 0.8, 1.2) 의 1.2 → 결론 마지막 bgm 항목만 2.0. props 의 결론 길이를 +1.5초(45프레임) 늘려야 한다"
+  },
+  "master_chain": {
+    "now": "volume={up}dB,alimiter=limit=0.78:level=false:attack=3:release=60 → loudnorm=I=-14:TP=-1.5:LRA=11:linear=true(2-pass) → aac 256k",
+    "new": "volume={up}dB,aresample=192000,alimiter=limit=0.70:level=false:attack=3:release=60,aresample=48000 → loudnorm=I=-14:TP=-1.5:LRA=11:linear=true(2-pass) → aac 256k",
+    "source": "audio-1223 finish-master-os70.json 과 같다(아직 finish.py 에 반영 안 됨, finish.py 수정 시각 12-16 21:03)"
+  },
+  "evidence": {
+    "doc_qc": "lab/quality-control/2026-12-29_travel_audio_qc.md",
+    "doc_findings": "lab/research/findings/2026-12-29_travel_audio.md",
+    "work": "D:/video-lab-work/night1229/audio29/",
+    "sim_before_after": {
+      "method": "재구성 스템(mono→2ch) → 체인 → loudnorm 2-pass linear → AAC 256k, engine/loudness.py 측정. out/sim_master.json, out/sim_ratio.json, out/sim_boost.json",
+      "aac_tp_dbtp": {
+        "before": {
+          "12-26-19": -2.0,
+          "12-27-19": -2.0,
+          "12-28-19": -0.9,
+          "12-29-19": -1.9
+        },
+        "after": {
+          "12-26-19": -2.7,
+          "12-27-19": -2.8,
+          "12-28-19": -2.8,
+          "12-29-19": -2.8
+        }
+      },
+      "aac_lufs": {
+        "before": -14.0,
+        "after": -14.0
+      },
+      "limiter_gr_over_2db_share": {
+        "before": [
+          0.0138,
+          0.0159,
+          0.0229,
+          0.0243
+        ],
+        "after": [
+          0.0145,
+          0.0186,
+          0.0252,
+          0.0279
+        ]
+      },
+      "bgm_song_spread_db": {
+        "intro": [
+          5.3,
+          1.8
+        ],
+        "body": [
+          4.4,
+          1.6
+        ],
+        "outro": [
+          2.9,
+          3.0
+        ]
+      },
+      "pause_boost_runs_per_min_body": {
+        "before": [
+          18.5,
+          25.7
+        ],
+        "after": [
+          0.3,
+          2.3
+        ]
+      },
+      "tp_root_cause": "12-28-19 지금 체인: 48k 리미터 출력 표본 피크 -2.09 dBFS, 4배 true peak -0.91 dBTP(2:23.43 strike). loudnorm input_tp 는 -2.16 으로 보고",
+      "stereo_check": {
+        "12-28-19": {
+          "before_aac_tp": -1.3,
+          "after_aac_tp": -2.6,
+          "final_actual_tp": -1.6
+        },
+        "12-29-19": {
+          "before_aac_tp": -1.7,
+          "after_aac_tp": -2.8,
+          "final_actual_tp": -1.9
+        },
+        "file": "out/sim_master_2026-12-28-19st_2026-12-29-19st.json"
+      }
+    }
+  },
+  "voice_level_short": {
+    "status": "청감 확인 전에는 쓰지 않음",
+    "rule": "finish.level() 뒤에 3초 창(말 블록만), ±4dB, 0.5초 평활 이득을 한 번 더",
+    "evidence": "10초 창 4LU 점프(스템 셈법) 4편 22→4곳, 공개 3편 17→2곳. lev.py / out/lev.json"
+  }
+}
