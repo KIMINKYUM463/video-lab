@@ -58,6 +58,47 @@ def test_judge_synthetic():
     print("judge synthetic ok")
 
 
+def levels(segs, total):
+    """segs: [(a, b, dB)] 구간마다 말소리(크기 0.2 기준 dB) — 단어 사이 틈·작은 말을 정확히 넣는다"""
+    t = np.arange(0, total, 1 / SR); env = np.zeros_like(t)
+    for a, b, db in segs: env[(t >= a) & (t < b)] = 10 ** (db / 20)
+    tone = np.sin(2 * np.pi * 200 * t) + .5 * np.sin(2 * np.pi * 400 * t) + .3 * np.sin(2 * np.pi * 900 * t)
+    return (tone * env * .2 + RNG.normal(0, 1e-4, len(t))).astype(np.float32)
+
+
+def test_misses_1229(tmp):
+    """여행 4편 검수(12-29)에서 옛 판이 놓친 4종 (옛 cutaudit 로 돌리면 모두 실패한다: D:/video-lab-work/night1229/cut3/old_test.log)"""
+    # 1) 음절 사이 −28dB 틈(0.03초)에서 끝냄 → 뒤 0.37초 말이 잘림. 옛 판: lx −28 이라 low
+    s = ca.Src(levels([(.5, 1.0, 0), (1.0, 1.03, -28), (1.03, 1.4, 0)], 2.5))
+    o = ca.judge_out(s, 1.03); assert o["sev"] == "high" and .3 <= o["cut"] <= .4 and 1.4 <= o["fix"] <= 1.46, o
+    # 2) 고칠 값이 단어 사이 0.05초 틈이면 다음 바닥까지 (12-26 본론4 578.0 → 옛 제안 578.08, 실제 문장 끝 579.65)
+    s = ca.Src(levels([(.3, 1.0, 0), (1.05, 1.5, 0)], 3.0))
+    o = ca.judge_out(s, .9); assert o["sev"] == "high" and 1.5 <= o["fix"] <= 1.56, o
+    s2 = ca.Src(levels([(.3, 1.0, 0), (1.05, 1.5, -20)], 3.0)); o = ca.judge_out(s2, .9)   # 이어진 소리에 또렷한 음절이 없으면(숨) 옮기지 않음; assert 1.0 <= o["fix"] <= 1.06, o
+    # 3) 마지막 클립이 쉼 뒤 첫 단어 0.08초에서 끝남 → 늘린다(옛 판: B 로 보고 줄이라고 함. outro 31.233 '감사합니다' → 31.22)
+    x = levels([(.2, 1.2, 0), (1.5, 2.1, 0)], 3.0); src = tmp / "end.wav"; write_wav(src, x)
+    r = ca.audit([dict(src=str(src), key="e", sec="outro", a=.2, b=1.58, T=0.0)])
+    assert r["end"]["sev"] == "high" and r["end"]["mode"] == "A" and 2.1 <= r["end"]["fix"] <= 2.16, r["end"]
+    o = ca.judge_out(ca.Src(x), 1.58); assert o["mode"] == "B" and 1.45 <= o["fix"] <= 1.5, o   # 중간 이음은 그대로 B(다음 말 시작 0.03초 앞)
+    # 4) 말 한가운데서 들어왔고 곧 쉼, 다음 말은 작게(−25dB) 0.9초 뒤 → 앞말 조각 B(뒤로). 옛 판: A 로 보고 0.5초 앞으로(앞 문장 끝말을 끌어들임)
+    s = ca.Src(levels([(.2, 1.0, 0), (1.9, 2.6, -25), (2.6, 3.4, 0)], 4.0))
+    i = ca.judge_in(s, .8); assert i["mode"] == "B" and i["sev"] == "high" and 1.75 <= i["fix"] <= 1.85, i
+    # 5) 조용한 틈(0.1초)에서 들어왔지만 첫 말(0.6초) 뒤 0.9초 쉼 = 앞 문장 끝말 C. 받아쓰기 문장 끝 단어(이르게 적힘) 있으면 high, 없으면 medium
+    segs = [(.2, 1.2, 0), (1.3, 1.9, 0), (2.8, 3.8, 0)]
+    s = ca.Src(levels(segs, 4.0), [dict(w="가요.", s=1.2, e=1.6), dict(w="다음", s=2.5, e=3.0)])
+    i = ca.judge_in(s, 1.25); assert i["mode"] == "C" and i["sev"] == "high" and .55 <= i["frag"] <= .65 and 2.65 <= i["fix"] <= 2.75, i
+    i = ca.judge_in(s, 1.30); assert i["mode"] == "C", i   # 말 시작 바로 앞(ly 큼)에서 들어와도 같다
+    assert ca.judge_in(ca.Src(levels(segs, 4.0)), 1.25)["sev"] == "medium"
+    assert ca.judge_in(ca.Src(levels([(.2, 1.2, 0), (1.3, 1.9, 0), (2.25, 3.8, 0)], 4.0)), 1.25)["sev"] == "ok"   # 뒤 쉼 0.35초 = 문장 안 쉼
+    assert ca.judge_in(ca.Src(levels([(.2, 1.0, 0), (1.3, 1.9, 0), (2.8, 3.8, 0)], 4.0)), 1.25)["sev"] == "ok"    # 앞 쉼 0.3초 = 새 문장 시작
+    # 6) 클립 전체가 앞말 조각이면 시작을 옮기지 않고 '빼야 함' (12-28 본론1 545.2~545.733)
+    x = levels([(.2, 1.0, 0), (1.9, 2.6, -25), (2.6, 3.4, 0)], 4.0); src = tmp / "frag.wav"; write_wav(src, x)
+    c = [dict(src=str(src), key="f", sec="", a=.2, b=.6, T=0.0), dict(src=str(src), key="f", sec="", a=.8, b=1.2, T=.4), dict(src=str(src), key="f", sec="", a=2.7, b=3.4, T=.8)]
+    r = ca.audit(c); f = ca.suggest(c, r)
+    assert f[1]["a"] == .8 and "빼야" in r["cuts"][1]["in"]["note"], (f, r["cuts"][1])
+    print("misses 1229 ok")
+
+
 def test_adapters(tmp):
     src = tmp / "a.wav"; write_wav(src, speech([(.5, 1.0)], 3.0))
     # AI윙스랩 jobs: <시스템>/jobs/<날짜>/build/<구간>, <시스템>/catalog.json, <시스템>/../원본/<path>
@@ -150,10 +191,26 @@ def test_real():
     assert pos == 51 and hit == pos and near / pos >= .9
 
 
+def test_real_travel():
+    """CUTAUDIT_SYS 가 있으면 공개된 여행 편(12-26·28-19) 검수가 찾은 놓침을 실제 원본으로 재현 (근거 lab/research/findings/2026-12-29_cut_misses.md)"""
+    sysd = os.environ.get("CUTAUDIT_SYS")
+    if not (sysd and (pathlib.Path(sysd) / "jobs" / "2026-12-28-19").exists()):
+        print("real travel: CUTAUDIT_SYS 없음 → 건너뜀"); return
+    srcs = {}
+    def at(d, sec, key, side, t):
+        c = ca.from_jobs(pathlib.Path(sysd) / "jobs" / d, sysd, [sec]); c = next(x for x in c if x["key"] == key)
+        s = srcs.get(c["src"]) or srcs.setdefault(c["src"], ca.Src(c["src"], ca.load_words(c.get("stt"))))
+        return ca.judge_out(s, t, end=side == "end") if side in ("out", "end") else ca.judge_in(s, t)
+    o = at("2026-12-26-19", "body", "travel_body_본론4", "out", 578.0); assert abs(o["fix"] - 579.65) <= .05, o   # 옛 제안 578.08 → 사람 579.3 → 실제 끝 579.55
+    for d in ("2026-12-26-19", "2026-12-28-19"):
+        e = at(d, "outro", "travel2_outro_결론", "end", 31.233); assert e["sev"] == "high" and e["mode"] == "A" and 31.85 <= e["fix"] <= 31.97, e   # 옛 제안 31.22(줄임)
+    print("real travel: 놓침 재현 ok (미공개 편 사례는 night1229/cut3/bin/check_upcoming.py)")
+
+
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     test_judge_synthetic()
     with tempfile.TemporaryDirectory() as t:
-        test_adapters(pathlib.Path(t)); test_pre_post_render(pathlib.Path(t))
-    test_real()
+        test_adapters(pathlib.Path(t)); test_pre_post_render(pathlib.Path(t)); test_misses_1229(pathlib.Path(t))
+    test_real(); test_real_travel()
     print("ALL OK")

@@ -14,8 +14,11 @@
                               (src 상대 경로는 JSON 파일 기준). 렌더 전 검사용 최소 형식.
 출력: audit() → dict(cuts=[이음마다 out(앞 클립 끝)·in(뒤 클립 시작) 판정], end=마지막 클립 끝 판정, final=완성본 검사(있으면))
   판정 sev: high / medium / low / ok, mode: 나감 A=말끝 잘림 B=다음 말 조각을 물고 나감 / 들어옴 A=첫소리 잘림 B=앞말 조각
-  fix: 고칠 원본 초. 나감 = 소리가 바닥에 닿은 때 + 0.03초. 들어옴 B = 다음 말 커지기 0.10초 전(쉼 시작 +0.03 보다 앞으로는 안 감),
-       들어옴 A = 그 음절이 커지기 시작한 때 − 0.02초.
+       C=조용한 틈에서 들어왔지만 첫 말 덩어리가 앞 문장의 끝말(짧은 말 + 긴 쉼)
+  high 기준(12-29 추가): 나감 = 끝 뒤로 이어지는 말소리(cut) 0.2초 이상, 들어옴 = 앞말 조각(frag) 0.2초 이상 또는 C + 받아쓰기 문장 끝 부호.
+  fix: 고칠 원본 초. 나감 = 소리가 바닥에 닿은 때 + 0.03초(바로 뒤에 말이 또 이어지면 그 말이 끝나는 바닥까지, 2초 넘으면 None),
+       나감 B = 다음 말 시작 0.03초 앞(마지막 클립이거나 받아쓰기상 그 단어가 클립 안이면 B 대신 늘림).
+       들어옴 B·C = 다음 말 커지기 0.10초 전(쉼 시작 +0.03 보다 앞으로는 안 감), 들어옴 A = 그 음절이 커지기 시작한 때 − 0.02초.
 설정(모듈 상수): SR 16000, 10ms 칸. 바닥 thr = max(말소리(90퍼센타일) − 35dB, 5퍼센타일 + 6dB).
 적용 조건: 사람 말 원본(인터뷰·강의). 원본 소리 파일이 있어야 한다. GPU 필요 없음(받아쓰기 --asr 는 선택, CPU faster-whisper).
   쓰지 말 것: 배경음악이 깔린 원본(바닥이 안 내려감 → 나감 tail 이 0.6 상한에 걸림), 원본 자체에 컷이 많은 화면녹화 구간.
@@ -28,6 +31,8 @@
 테스트: python tests/test_cutaudit.py  (합성 신호 정답 + 어댑터 + 렌더 후 검사. CUTAUDIT_SYS·CUTAUDIT_TRUTH 를 주면 12-23~27 5편 실측 일치율)
 판정 규칙 출처: cut-1223 의 cutaudit.py 를 옮기고, 들어옴 쉼에 보조 문턱(CUTAUDIT_SOFT, 말소리 −20dB 0.08초)을 더함.
   사람 정답 51곳: medium 이상 51/51, 고칠 값 ±0.05초 48/51 (research/findings/2026-12-23_cutaudit_tool.md).
+  12-29 고침(research/findings/2026-12-29_cut_misses.md): 여행 4편에서 놓친 말끝 잘림(lx 가 음절 사이 틈이라 low), 제안 값이 단어 사이 틈,
+  끝 B 를 줄이라는 제안, 들어옴 A 가 앞 문장 끝말을 끌어들이는 제안(3곳 적용돼 조각이 나감)을 고침. 사람 정답 51/51, ±0.05초 49/51.
 """
 import json, os, pathlib, re, subprocess, sys
 import numpy as np
@@ -89,26 +94,87 @@ def run_below(lv, i0, i1, q, run=3):
     return None
 
 
-def judge_out(src, x):
-    """나가는 점 x (앞 클립의 원본 끝). chop = x 때 크기보다 12dB 작아지기까지(음절 끝), tail = 바닥(thr)까지.
-    고칠 시각 = tail(0.6초 안) + 0.03, 없으면 chop + 0.03 (실측 5편에서 '다음 말 직전' 대안보다 사람 값에 더 가까웠다). x 앞 0.4초 안에 0.08초 넘는 쉼이 있고 x 가 말소리면
-    x 의 소리는 다음 문장 첫머리(조각) → mode=B, 고칠 시각 = 그 쉼 + 0.05(앞으로 당김)."""
+def speech_run(lv, i, q, lead=3, gap=3, lim=150):
+    """i 에서 lead 칸 안에 lv >= q 소리가 시작되면, gap 칸 넘는 틈이 나올 때까지 이어진 길이(칸). 없으면 0"""
+    n = min(len(lv), i + lim); k = next((k for k in range(i, min(n, i + lead)) if lv[k] >= q), None)
+    if k is None: return 0
+    last = j = k
+    while j < n and j - last <= gap:
+        if lv[j] >= q: last = j
+        j += 1
+    return last + 1 - i
+
+
+def walk_floor(src, f, x, lim=2.0):
+    """고칠 끝 f 바로 뒤(0.03초 안)에서 말소리(말소리 −25dB 위)가 0.1초 넘게 이어지면 f 는 단어 사이 짧은 틈이다
+    → 그 말이 끝나고 바닥(thr 0.05초)에 닿는 다음 자리 + 0.03 으로 옮긴다. x 에서 lim 초 넘게 가야 하면 None(사람 확인).
+    (12-26 본론4 578.0: 첫 제안 578.08 은 '확인한|숫자만' 사이 0.05초 틈 → 실제 문장 끝 579.65)"""
+    lv, n = src.lv, len(src.lv)
+    for _ in range(8):
+        j = round(f * 100)
+        if j >= n - 2 or speech_run(lv, j, src.top - 25) < 10 or lv[j:j + 15].max() < src.top - 12: return f   # 다시 이어지는 소리에 또렷한 음절(−12dB)이 없으면 숨·방 소음(12-27 29.133)
+        q = [run_below(lv, j, min(n, round((x + lim) * 100)), src.thr, 5), run_below(lv, j, min(n, round((x + lim) * 100)), src.top - 30, 10)]
+        q = min((v for v in q if v is not None), default=None)   # 바닥 0.05초 또는 방 소음 낀 쉼(말소리 −30dB 아래 0.1초) 중 먼저
+        if q is None: return None
+        f = round(q / 100 + .03, 2)
+    return None
+
+
+def judge_out(src, x, end=False):
+    """나가는 점 x (앞 클립의 원본 끝). chop = x 때 크기보다 12dB 작아지기까지(음절 끝), tail = 바닥(thr)까지,
+    cut = x 에서 바로 이어지는 말소리(말소리 −25dB 위, 0.03초 틈 허용) 길이 = 잘려 나간 소리.
+    고칠 시각 = tail(0.6초 안) + 0.03, 없으면 chop + 0.03 (실측 5편에서 '다음 말 직전' 대안보다 사람 값에 더 가까웠다).
+    그 자리 바로 뒤에 말이 또 이어지면(단어 사이 짧은 틈) walk_floor 로 말이 실제로 끝나는 바닥까지 옮긴다.
+    x 앞 0.4초 안에 0.08초 넘는 쉼이 있고 x 가 말소리면 x 의 소리는 다음 문장 첫머리(조각) → mode=B, 고칠 시각 = 다음 말 시작 0.03초 앞(앞으로 당김).
+    단 마지막 클립(end)이거나 받아쓰기상 그 단어가 클립 안(단어 가운데 < x)이면 의도한 말이다 → 당기지 않고 늘린다(mode A)
+    (12-26·12-28 outro 31.233 '감사합니다': 옛 규칙은 31.22 로 줄이라고 했다)."""
     lv, top = src.lv, src.top; i = round(x * 100); n = len(lv)
     if i >= n - 2: return dict(sev="ok", mode="", fix=None, note="원본 끝")   # 더 늘릴 소리가 없음
     lx = src.mean(x - .03, x) - top
     e = run_below(lv, i, min(n, i + 100), max(lx + top - 12, top - 30), 2); chop = (e - i) / 100 if e is not None else 1.0
-    q = run_below(lv, i, min(n, i + 60), src.thr, 5); tail = (q - i) / 100 if q is not None else .6
+    q = run_below(lv, i, min(n, i + 60), src.thr, 5)
+    if q is None and end: q = run_below(lv, i, min(n, i + 150), src.thr, 5)   # 마지막 클립: 뒤에 이을 말이 없으니 바닥까지 끝까지 본다
+    tail = (q - i) / 100 if q is not None else .6
+    cut = speech_run(lv, i, top - 25) / 100 if not (lv[max(0, i - 5):i] < src.thr).all() else 0.0   # x 앞 0.05초가 바닥이면 쉼에서 자른 것(뒤 소리는 다음 말)
     p = run_below(lv, i - 1, max(8, i - 40), src.thr, 8)   # x 앞 진짜 쉼(0.08초)
-    mode = "B" if p is not None and lx >= -20 else "A"
-    if lx >= -15 and chop >= .05: sev = "high"
+    w = src.word_at(x); lw = src.last_before(x)
+    meant = end or (lw is not None and (lw["s"] + lw["e"]) / 2 < x)
+    mode = "B" if p is not None and lx >= -20 and not meant else "A"
+    if (lx >= -15 and chop >= .05) or cut >= .2: sev = "high"   # 끝에서 잘린 말소리 0.2초 이상 = high (여행 편 실측: 자른 자리가 음절 사이 −26dB 틈이라 lx 로는 low, 뒤로 0.47초 말이 잘림)
     elif lx >= -25 and (tail >= .06 or chop >= .03): sev = "medium"
     elif lx >= -30 and tail >= .03: sev = "low"
     else: sev = "ok"
     fix = None
     if sev != "ok":
-        fix = round(p / 100 + .05, 2) if mode == "B" else round(min(n / 100, x + (tail if tail < .6 else chop) + .03), 2)
-    w = src.word_at(x)
-    return dict(lx=round(lx, 1), mode=mode, chop=chop, tail=tail, fix=fix, word=w and w["w"], last=(src.last_before(x) or {}).get("w"), sev=sev)
+        if mode == "B": fix = round(p / 100 - .02, 2)   # p = 쉼의 마지막 칸 → 다음 말 시작 0.03초 앞 (옛 값 p+0.05 는 다음 말 첫머리 0.04초를 남겼다: outro 31.22)
+        else:
+            fix = round(min(n / 100, x + (tail if tail < .6 or end else chop) + .03), 2)
+            if sev in ("high", "medium"): fix = walk_floor(src, fix, x)
+    return dict(lx=round(lx, 1), mode=mode, chop=chop, tail=tail, cut=cut, fix=fix, word=w and w["w"], last=lw and lw["w"], sev=sev)
+
+
+def tail_word(src, i):
+    """y(칸 i) 가 조용한 틈일 때: 0.3초 안에 시작하는 첫 말 덩어리가 앞 문장 끝말인지. 조건(파형): 덩어리 ≤ 0.8초,
+    덩어리 앞 원본 쉼(말소리 −30dB 아래) ≤ 0.2초, 뒤 쉼 ≥ 0.5초이고 앞 쉼의 2.5배 이상. 받아쓰기에 문장 끝 부호(. ? !) 단어가
+    그 덩어리 자리(시작 −0.1초 ~ 끝 +0.2초, 받아쓰기가 이른 쪽으로 틀리는 것 감안)에 끝나면 stt=True.
+    (여행 편 실측: 앞말 뒤 0.11초 쉼 → 앞 문장 끝말 0.63초 → 0.7초 쉼. 렌더 전 제안(옛 A)이 시작을 0.35초 당겨 이 끝말이 들어옴)
+    shortcut: 파형만으로는 '네, …' 같은 짧은 첫말과 구분이 안 된다 → stt 근거 없으면 medium(사람 확인)."""
+    lv, top, n = src.lv, src.top, len(src.lv)
+    o = next((k for k in range(i, min(n, i + 30)) if lv[k] > top - 20), None)
+    if o is None: return None
+    b = o - 1
+    while b > max(0, o - 100) and lv[b] < top - 30: b -= 1
+    gb = (o - 1 - b) / 100
+    q = run_below(lv, o, min(n, o + 100), src.thr, 8)
+    if q is None: q = run_below(lv, o, min(n, o + 100), top - SOFT, 8)
+    if q is None or gb > .2: return None
+    k2 = next((k for k in range(q, min(n, q + 300)) if (lv[k:k + 3] > top - 30).all()), None)
+    ga = (k2 - q) / 100 if k2 is not None else 3.0
+    seg = (q - o) / 100
+    if seg > .8 or ga < .5 or ga < 2.5 * gb: return None   # 뒤 쉼: 맞은 3곳 0.86~1.08초, 문장 안 쉼(오탐 3곳 '세 번째,' '이 한 건이' '트립닷컴은') 0.31~0.39초
+    stt = any(w["w"][-1:] in ".?!" and o / 100 - .1 <= w["e"] <= q / 100 + .2 for w in src.words)
+    fix = round(max(q / 100 + .03, (k2 / 100 if k2 is not None else q / 100 + .3) - .10), 2)
+    return dict(seg=seg, gb=gb, ga=ga, stt=stt, fix=fix)
 
 
 def judge_in(src, y):
@@ -121,14 +187,20 @@ def judge_in(src, y):
     if q is None:   # 방 소음·숨 때문에 바닥까지 안 내려가는 쉼(말소리 −SOFT dB 아래 0.08초)도 쉼으로 본다 (12-25 275.0, 12-26 162.8, 12-27 29.133)
         q = run_below(lv, i, i + 40, top - SOFT, 8)
     rise = q is not None and (lv[q:q + 80] > top - 20).any()
+    if q is not None and not rise and lp >= -25:   # y 가 말 한가운데이고 곧 쉼 → 뒤 말이 작거나 늦게 와도(1.5초 안 −30dB) 앞말 조각 (옛 규칙은 A 로 보고 0.35초 앞으로 당겨 앞 문장 끝말을 끌어들였다)
+        rise = speech_run(lv, q + 8, top - 30, lead=150) >= 5
     frag = (q - i) / 100 if q is not None else None
     s = run_below(lv, i - 1, max(2, i - 50), max(ly + top - 12, top - 30), 2); lost = (i - 1 - s) / 100 if s is not None else .5
-    if ly <= -20:   # 들어오는 자리가 이미 조용한 틈
+    c = tail_word(src, i) if ly <= -20 or lp <= -25 else None   # 조용한 틈이나 말 시작 바로 앞에서 들어옴
+    if ly <= -20 and not c:   # 들어오는 자리가 이미 조용한 틈
         mode, sev, fix = "", "low" if lp >= -20 else "ok", None
-    elif rise and frag >= .03:
-        mode = "B"; sev = "high" if ly >= -15 and frag >= .08 else "medium" if frag >= .04 else "low"
-        e = next((k for k in range(q, min(len(lv), q + 80)) if lv[k] > top - 20), q)   # 다음 말 시작
+    elif ly > -20 and rise and frag >= .03:
+        mode = "B"; sev = "high" if (ly >= -15 and frag >= .08) or frag >= .2 else "medium" if frag >= .04 else "low"
+        e = next((k for k in range(q, min(len(lv), q + 80)) if lv[k] > top - 20), None)   # 다음 말 시작
+        if e is None: e = next((k for k in range(q + 8, min(len(lv), q + 150)) if (lv[k:k + 3] > top - 30).all()), q)
         fix = round(max(q / 100 + .03, e / 100 - .10), 2)   # 다음 말 0.1초 앞(쉼은 남긴다)
+    elif c:   # 첫 말이 앞 문장의 끝말(짧은 말 + 뒤에 긴 쉼, 앞 쉼은 짧음). 받아쓰기 문장 끝 부호가 있으면 high
+        mode, frag, fix = "C", c["seg"], c["fix"]; sev = "high" if c["stt"] else "medium"
     elif lp >= -25 and lost >= .03:
         mode = "A"; sev = "high" if lp >= -15 and lost >= .05 else "medium"
         fix = round(max(0, y - lost - .02), 2)
@@ -241,7 +313,7 @@ def audit(clips, final=None, srcs=None):
             it["final"]["lag"], it["final"]["corr"] = lag(flv, S(c).lv, T, c["a"], c["b"] - c["a"])
         cuts.append(it)
     last = clips[-1]
-    end = judge_out(S(last), last["b"]) | dict(key=last["key"], x=round(last["b"], 3))
+    end = judge_out(S(last), last["b"], end=True) | dict(key=last["key"], x=round(last["b"], 3))
     res = dict(cuts=cuts, end=end, srcs={k: dict(top=round(s.top, 1), floor=round(s.floor, 1), thr=round(s.thr, 1)) for k, s in srcs.items()})
     if final:
         build = last["T"] + last["b"] - last["a"]
@@ -253,7 +325,10 @@ def suggest(clips, res):
     """판정에서 medium 이상인 끝·시작을 고칠 값으로 바꾼 새 클립 목록(원본 초). 같은 순서·같은 키. 렌더 전 고치기용"""
     out = [dict(c) for c in clips]
     for k, it in enumerate(res["cuts"]):
-        if SEV[it.get("in", {}).get("sev", "ok")] >= 2 and it["in"]["fix"] is not None: out[k]["a"] = it["in"]["fix"]
+        j = it.get("in", {})
+        if SEV[j.get("sev", "ok")] >= 2 and j["fix"] is not None:
+            if j["fix"] < clips[k]["b"] - .1: out[k]["a"] = j["fix"]
+            else: j["note"] = "클립 전체가 앞말 조각 → 클립을 빼야 함"   # 12-28 본론1 545.2~545.733 '공식'
         if k and SEV[it.get("out", {}).get("sev", "ok")] >= 2 and it["out"]["fix"] is not None: out[k - 1]["b"] = it["out"]["fix"]
     if SEV[res["end"]["sev"]] >= 2 and res["end"]["fix"] is not None: out[-1]["b"] = res["end"]["fix"]
     return out
@@ -290,7 +365,7 @@ def report(res):
             j = it.get(side)
             if not j or j["sev"] in ("ok",): continue
             at = f"{it['out_key']}@{it['out_x']}" if side == "out" else f"{it['in_key']}@{it['in_y']}"
-            num = f"lx{j['lx']} chop{j['chop']} tail{j['tail']}" if side == "out" else f"ly{j['ly']} frag{j['frag']} lost{j['lost']}"
+            num = f"lx{j['lx']} cut{j['cut']} chop{j['chop']} tail{j['tail']}" if side == "out" else f"ly{j['ly']} frag{j['frag']} lost{j['lost']}" + (f" {j['note']}" if j.get("note") else "")
             L.append(f"{mmss(it['T'])}  {it['sec']:6s} {'나감' if side == 'out' else '들어옴'}{j['mode']:1s} {j['sev']:6s} {at}  → {j['fix']}  ({num})")
         if "final" in it and it["final"].get("lag") not in (None, 0.0) and abs(it["final"]["lag"]) > .04:
             L.append(f"{mmss(it['T'])}  완성본이 편집 목록과 {it['final']['lag']:+.2f}초 어긋남(corr {it['final']['corr']})")
