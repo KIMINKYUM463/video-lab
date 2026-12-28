@@ -1,6 +1,6 @@
-"""AI윙스 편집 프로그램에 화면 효과 47개를 넣는다 (사용법: docs/EFFECTS.md. 새 파일 10개: DT·Evidence·Score·Count·Guide·Myth·Keys·Note·Bars.tsx, fit.ts). 원본은 Wings.tsx.bak·render_wings.mjs.bak 으로 남긴다.
+"""AI윙스 편집 프로그램에 화면 효과 53개를 넣는다 (사용법: docs/EFFECTS.md. 새 파일 15개: DT·Evidence·Score·Count·Guide·Myth·Keys·Note·Bars·Width·Burst·Tag·Recall·Growth.tsx, fit.ts). 원본은 Wings.tsx.bak·render_wings.mjs.bak 으로 남긴다.
 
-python scripts/install_effects.py "<ai-wings-interview-edit 폴더>"              설치 (v0.3.0~v0.8.0 설치본도 같은 명령으로 올라간다)
+python scripts/install_effects.py "<ai-wings-interview-edit 폴더>"              설치 (v0.3.0~v0.8.0·47개판 설치본도 같은 명령으로 올라간다)
 python scripts/install_effects.py "<ai-wings-interview-edit 폴더>" --uninstall  효과를 넣기 전 원본으로 되돌리기
 
 사용자가 직접 고친 파일은 덮어쓰지 않는다: 우리가 설치한 그대로(아래 해시)일 때만 되돌리거나 올리고, 아니면 아무것도 바꾸지 않고 멈춘다.
@@ -10,9 +10,9 @@ from pathlib import Path
 
 WINGS, RENDER = "editor/src/wings/Wings.tsx", "editor/render_wings.mjs"
 EFFECTS = Path(__file__).resolve().parents[1] / "effects"
-NEW = {f"editor/src/wings/{n}": EFFECTS / "wings" / n for n in ("DT.tsx", "Evidence.tsx", "Score.tsx", "Count.tsx", "Guide.tsx", "Myth.tsx", "Keys.tsx", "Note.tsx", "Bars.tsx", "fit.ts")}
+NEW = {f"editor/src/wings/{n}": EFFECTS / "wings" / n for n in ("DT.tsx", "Evidence.tsx", "Score.tsx", "Count.tsx", "Guide.tsx", "Myth.tsx", "Keys.tsx", "Note.tsx", "Bars.tsx", "Width.tsx", "Burst.tsx", "Tag.tsx", "Recall.tsx", "Growth.tsx", "fit.ts")}
 MARK = "editor/.wings-effects.json"  # 설치한 파일의 해시. 되돌릴 때 그 뒤에 사용자가 고쳤는지 안다
-DONE = ["sumtype: SumType", "numswap: NumSwap", "capture: Capture", "scorebar: ScoreBar", "myth: Myth", "countlist: CountList", "callout: Callout", "keys: Keys", "promptcard: PromptCard", "bars: Bars"]
+DONE = ["sumtype: SumType", "numswap: NumSwap", "capture: Capture", "scorebar: ScoreBar", "myth: Myth", "countlist: CountList", "callout: Callout", "keys: Keys", "promptcard: PromptCard", "bars: Bars", "burst: Burst", "pricetag: PriceTag", "yearroll: YearRoll", "growth: Growth"]
 # 예전 배포판이 설치한 결과 (줄바꿈을 LF 로 맞춘 sha256). 이 목록에 없으면 사용자가 고친 것으로 보고 멈춘다
 OLD = {
     WINGS: {"cb37064e051587350a784b5444cd1b441b7434c68e7a98462b0d12b807d7fdec",   # v0.3.0
@@ -20,7 +20,8 @@ OLD = {
             "2ba68e1873b8ec9cfbe9003d8f3901d2c17f4ba51087e53b6be297de62243f96",   # v0.5.0
             "bcc39fad5019d43c8078b7220f91dad6354be5c1883d2ec9f28fb9834c8f7153",   # v0.5.1
             "d8e4570fc6186bc3be6dd5b38614342281a559c007647d313d2077a9f690e71f",   # v0.6.0~v0.7.1
-            "690da86c8ab297a6af5ca2275bb408524d69211670ea3d574745f4305ce08a98"},  # v0.8.0
+            "690da86c8ab297a6af5ca2275bb408524d69211670ea3d574745f4305ce08a98",   # v0.8.0
+            "f1f903b3c3ca9bfb2686c22539ec709e3422ac468898f93ba6077bb7ae4dff23"},  # 47개판 (12-29 1차 등록, 미배포)
     RENDER: {"649696a0dd8194e63363ef71fe5e8abcde11e0b62829c2997ff627dcdd4d50f2"},  # v0.6.0~v0.8.0
 }
 sha = lambda b: hashlib.sha256(b.replace(b"\r\n", b"\n")).hexdigest()
@@ -116,7 +117,7 @@ def install(root):
     rec = json.dumps({r: sha(b) for r, b in made.items()}, indent=1).encode()
     # Wings.tsx 를 맨 나중에: 그 전에 강제 종료돼도 같은 명령을 다시 실행하면 이어서 된다
     commit(root, {**{r + ".bak": b for r, b in base.items()}, **{r: b for r, b in made.items() if r != WINGS}, MARK: rec, WINGS: made[WINGS]})
-    print("설치 완료: 화면 효과 47개 (docs/EFFECTS.md)")
+    print("설치 완료: 화면 효과 53개 (docs/EFFECTS.md)")
 
 
 def main(args):

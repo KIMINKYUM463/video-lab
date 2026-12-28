@@ -1,4 +1,4 @@
-# AI윙스 편집 프로그램용 화면 효과 47개
+# AI윙스 편집 프로그램용 화면 효과 53개
 
 > 이 문서는: AI윙스 편집 프로그램(Wings.tsx)에 설치하는 화면 효과 목록과 쓰는 규칙. 효과를 넣을 때 무엇을 언제 어떻게 쓰는지 찾아본다.
 
@@ -9,7 +9,7 @@ v2 프로그램에서 빠져 있던 질문 카드도 이 설치로 나온다. v0
 ```powershell
 python "$HOME\Desktop\video-lab\scripts\install_effects.py" "<ai-wings-interview-edit 폴더>"
 ```
-- v0.3.0~v0.8.0 효과를 이미 깐 프로그램도 같은 명령으로 올라간다. 원본은 Wings.tsx.bak·render_wings.mjs.bak 으로 남고, 새 파일 10개(DT.tsx·Evidence.tsx·Score.tsx·Count.tsx·Guide.tsx·Myth.tsx·Keys.tsx·Note.tsx·Bars.tsx·fit.ts)가 생긴다.
+- v0.3.0~v0.8.0 효과를 이미 깐 프로그램도 같은 명령으로 올라간다. 원본은 Wings.tsx.bak·render_wings.mjs.bak 으로 남고, 새 파일 15개(DT.tsx·Evidence.tsx·Score.tsx·Count.tsx·Guide.tsx·Myth.tsx·Keys.tsx·Note.tsx·Bars.tsx·Width.tsx·Burst.tsx·Tag.tsx·Recall.tsx·Growth.tsx·fit.ts)가 생긴다. 47개판(12-29 1차)을 깐 프로그램도 같은 명령으로 올라간다.
 - 배포 전 39개판(main 브랜치 c4136c0·e12e28b)을 깐 프로그램은 자동으로 안 올라간다(멈추고 파일은 안 바뀜). 그 판 설치기로 `--uninstall` 한 뒤 새 설치기로 다시 설치한다.
 - 되돌리기: 같은 명령 뒤에 `--uninstall`. 효과를 넣기 전 원본으로 돌아간다(직전 버전이 아니라).
 - 멈추는 경우(파일은 안 바뀐다): 직접 고친 Wings.tsx, 구조가 다른 v1, 백업이 없거나 지금 파일과 다를 때, 같은 이름의 다른 파일이 있을 때.
@@ -48,6 +48,12 @@ python "$HOME\Desktop\video-lab\scripts\install_effects.py" "<ai-wings-interview
 | 진입장벽 막대 (bars) | "다른 건 문턱이 높은데 이건 낮다"를 **말로 비교할 때**. 막대 2~4개, 각 `t` 에 솟음, `h` = 말한 크기 차이를 보이는 상대 높이(숫자 눈금 없음), `hi` = 강조(초록). 이름·메모는 말한 것만. 얼굴 반대쪽 폭 680. 막대 영역 220px 밑이면 멈춤. **안 쓸 때**: 실제 수치를 말했을 때(→ table·scorebar·numswap), 말하지 않은 비교 대상, 같은 시간 다른 옆 패널 | `{"type":"bars","t0":105,"t1":112,"title":"시작 문턱","items":[{"label":"유튜브","h":0.9,"t":105.2},{"label":"애드센스","h":0.8,"t":106.4,"note":"승인 6개월~1년"},{"label":"애드포스트","h":0.25,"t":109.8,"hi":true}]}` (선택 `side`·`top`·`w`·`x`) |
 | 문서 색 구획 (marker `color`·`label`) | 프롬프트·결과 문서를 "역할 / 조건 / 출력 형식"처럼 **덩어리로 설명할 때**. 말하는 순서대로 marker 하나씩(`t0` = 그 구획을 말하기 시작한 시각). `color`(orange·green·blue·pink·yellow 또는 CSS 색)가 있으면 형광펜이 아니라 직사각 전체를 칠한다. `label` = 구획 오른쪽 위 안쪽 딱지. **안 쓸 때**: 줄이 오른쪽 끝까지 찬 문서에 `label`(딱지가 글을 덮음 → label 빼거나 w 를 넓힘). color 없는 marker 는 예전 그대로 | `{"type":"marker","t0":3.2,"t1":9,"x":320,"y":205,"w":1250,"h":190,"d":0.5,"color":"orange","label":"역할"}` |
 | 감정 대사 크게 (자막 `big`) | 놀람·반박·결심이 **터진 한 줄**. 한 편에 3~4번(검사 없음). 자리·색은 그대로, 112px(body 92px·폭 1180)에서 한 줄에 맞게 줄임, 4프레임 팝. 72px 로도 한 줄이 안 되면 렌더가 멈춤(두 줄로 접지 않음 → 터진 부분만 잘라 쓴다). 노란 박스와 같이 쓰면 노란 바탕도 커진다 | subs 한 줄에 `"big":true` → `{"t0":70.2,"t1":72.8,"text":"돈 때문이죠 공무원 그만둔 건","hi":["돈"],"big":true}` |
+| 가시 말풍선 (burst) | 출연자가 **놀라거나 반박하는 한 문장**("이걸 왜 갖고 오냐고!"). 한 편 2~4번, 0.8~6초. 글은 받아쓰기(`words`) 그대로 — ±3초 안에 말하지 않았으면 멈춤. `ax,ay` = 입 위치(원본 px, 카메라를 따라감), `face` 얼굴 반지름(기본 180), `side` 없으면 넓은 쪽. 얼굴을 덮으면 멈춤. **안 쓸 때**: 평범한 설명 문장, 그 시간에 말 자막이 나올 때(같은 말이 두 번 → 멈춤) | `{"type":"burst","t0":15.2,"t1":17.4,"text":"이걸 왜 갖고 오냐고!","ax":935,"ay":405}` (선택 `face`·`side`·`dy`) |
+| 암전 한마디 (punch) | 질문자가 **찌르는 한마디**, 출연자 반전 한 줄. 한 편 1~2번, 1~5초. 배경이 어두워지고 연기 + 붉은 글(`tw` = 그 말 시작). 100→60px 한 줄, 안 되면 멈춤. 질문 바가 있으면 바 위로. **안 쓸 때**: 정보 문장, 성과·금액 강조(→ numswap·bigtype), 말 자막이 나오는 구간(멈춤) | `{"type":"punch","t0":33.1,"t1":35.4,"text":"그래서 얻는 게 뭐예요?","tw":33.3}` |
+| 가격표 (pricetag) | 여행·쇼핑 **판매 안내**(할인·특가·쿠폰), 강의 수강 혜택. 위에서 매달려 떨어져 흔들림, 2.5~10초. `look`(mint·pass·card·pin·photo·key), 값 210→110px 한 줄, 안 되면 멈춤(설명은 `sub`). 판매 가격이라 성과 고지를 띄우지 않는다. **안 쓸 때**: 수익 성과 숫자(→ numswap, 성과 고지 필요), 한 화면 2개, 가운데를 쓰는 다른 카드·옆 패널과 같은 시간 | `{"type":"pricetag","t0":45,"t1":51,"label":"BLACK FRIDAY","price":"-1만원","sub":"모든 템플릿","note":{"text":"11.23(월) - 12.2(수) 기간 한정 할인","t":46.5},"look":"mint","bg":"black"}` |
+| 연도 역주행 (yearroll) | "제가 2019년에 처음…"처럼 **과거로 들어가는 첫 문장**. 한 편 1~2번, 1.2~5초. 숫자가 굴러가 `to` 에 멈춤 + 라벨. `to` 연도를 ±3초 안에 "2019"·"19년" 으로 말하지 않았으면 멈춤(같은 연도·60년 넘는 차이도). **안 쓸 때**: 말하지 않은 연도 | `{"type":"yearroll","t0":25,"t1":27.5,"from":2026,"to":2019,"label":"처음 부업을 시작한 해","bg":"dim"}` |
+| 용어 정의 카드 (define) | 인터뷰·강의 **시작 전에** 오해 많은 용어를 한 번 정의. 자막·로고까지 덮는 맨 위 층. 읽을 시간(1.5초 + 글자 수÷12초) 이상 15초 이하, 모자라거나 말 자막을 가리면 멈춤. **안 쓸 때**: 본편 중간(화면을 다 가림), 다른 카드·패널과 같은 시간 | `{"type":"define","t0":0,"t1":7,"term":"어필리에이트 마케팅","en":"Affiliate","text":"…","hi":["수수료"],"src":"표준국어대사전"}` |
+| 성장 곡선 (growth) | 출연자가 **시점마다 숫자를 말할 때**("첫 달 0원, 석 달째 100만 원, 1년 뒤 1,000만 원"). 2~6점, 점마다 `t` 에 선이 이어짐. 점 위 글은 말한 금액 그대로(`v` 로 만든 글을 말하지 않았으면 멈춤). 얼굴 반대쪽 옆 패널(폭 760). 비교선 `cmp` 는 말로 비교했을 때만. **안 쓸 때**: 전후 두 숫자(→ numswap), 높낮이만(→ bars), 말하지 않은 중간값, 같은 시간 다른 옆 패널 | `{"type":"growth","t0":40,"t1":52,"title":"월 수익","unit":"만 원","items":[{"label":"첫 달","v":0,"text":"0원","t":40.5},{"label":"3개월","v":100,"t":44.2},{"label":"1년","v":1000,"t":48.9}],"pill":"1년 만에 월 천만"}` |
 | 진행자 자막 색 | 진행자 질문을 자막으로 보여 줄 때 (질문 카드 대신 짧은 질문). 진행자 노랑, 출연자 흰색. **진행자 목소리 아래 화면은 출연자가 말하지 않는 구간(듣는 모습·B-roll)이어야 한다** — 출연자 입이 움직이면 출연자가 묻는 것처럼 보인다(v0.4.0 검수에서 실제로 발생, 그 자리는 질문 카드로 되돌림). 데모 영상엔 맞는 구간이 없어 미사용 | subs 한 줄에 `"who":"host"` → `{"t0":8.27,"t1":10.27,"text":"원래 영상 편집 전문가셨나요?","hi":[],"who":"host"}` |
 | 종이 캔버스 (VJ-01) | 캡처·문서·표 이미지를 보여 줄 때. 화면 전체가 종이 배경이 되고 사람은 가려진다 → **한 번에 7초 이하**. 이미지는 우리 자료만 | `{"type":"canvas","t0":84.34,"t1":90.98,"src":"qsheet.png","w":1400,"h":760,"hl":[{"x":80,"y":358,"w":810,"h":42,"t":84.74,"d":1.2}]}` |
 | 형광펜 — 캔버스 안 (VJ-10) | 이미지 속 지금 말하는 줄. `hl` 좌표 = 이미지 픽셀 | 위 canvas 의 `hl` |
@@ -79,7 +85,7 @@ python "$HOME\Desktop\video-lab\scripts\install_effects.py" "<ai-wings-interview
 - 왼쪽 위 로고를 AI윙스랩으로: 구간 props 에 `"logoTail":"랩"` (기본은 스쿨).
 - 결론 구독 애니메이션의 채널 이름: 그 이벤트에 `"name":"AI윙스랩"` (없으면 "AI윙스스쿨"). AI윙스랩 편이면 반드시 넣는다.
 - 글씨가 얼굴을 가리면 `top` 을 키운다. 숫자는 영상에서 실제로 말한 것만 쓴다.
-- 한 화면에 패널을 2개 이상 겹치지 않는다(체크리스트·카드 쌓기·단계 바·채점 바·번호 목록·빈 자릿수 카드·오해 취소선·팁 메모·진입장벽 막대·프롬프트 카드·표는 같은 시간에 하나만).
+- 한 화면에 패널을 2개 이상 겹치지 않는다(체크리스트·카드 쌓기·단계 바·채점 바·번호 목록·빈 자릿수 카드·오해 취소선·팁 메모·진입장벽 막대·프롬프트 카드·성장 곡선·표는 같은 시간에 하나만. 가격표·용어 정의 카드는 화면 가운데를 다 쓰므로 이 패널들과도 같은 시간에 쓰지 않는다).
 - 렌더 후 1프레임 튐 검사: `python tests/check_flash.py <영상.mp4>` (vlab cutqc 가 못 잡는 컷 직전 튐)
 
 ## v0.6.0 추가 효과 규칙 (3차: 흐림 채움·분할·빨간 X·제목 카드·시간 콜아웃 / 4차: 질문 바·괄호 코멘트·태그·가림·고지)
@@ -139,4 +145,4 @@ python "$HOME\Desktop\video-lab\analyze\track_callouts.py" props.json <public �
 ```
 - add_textrects: 녹화 속 글자 사각형을 0.5초마다 뽑아 `textRects` 로 넣는다 → callout 라벨·typed 알약이 녹화 글자를 피한다. `--keep` = 글자는 아니지만 덮으면 안 되는 곳(녹화 속 카메라 PIP 등, 원본 px).
 - track_callouts: callout 상자를 t0 화면에서 떠서 스크롤·이동을 따라가게 `track` 을 넣는다. 대상을 놓치면 그 시각에 t1 을 끝내고 경고한다.
-- 시험: `python tests/test_textrects.py`, `python tests/test_track.py`. 효과 배치 시험(`node tests/test_guide.cjs`, `node tests/test_count.mjs`)은 편집 프로그램 node_modules 경로를 환경 변수 `WINGS_NODE_MODULES` 에 넣고 돌린다. `node tests/test_keys.mjs`·`test_note.mjs`·`test_bars.mjs`·`test_myth.mjs` 는 Node 24(stripTypeScriptTypes)만 있으면 된다.
+- 시험: `python tests/test_textrects.py`, `python tests/test_track.py`. 효과 배치 시험(`node tests/test_guide.cjs`, `node tests/test_count.mjs`)은 편집 프로그램 node_modules 경로를 환경 변수 `WINGS_NODE_MODULES` 에 넣고 돌린다. `node tests/test_keys.mjs`·`test_note.mjs`·`test_bars.mjs`·`test_myth.mjs`·`test_burst.mjs`·`test_tag.mjs`·`test_recall.mjs`·`test_growth.mjs` 는 Node 24(stripTypeScriptTypes)만 있으면 된다.

@@ -19,7 +19,8 @@ PRESETS = Path(os.environ.get("VLAB_PRESETS") or Path(__file__).resolve().parent
 rules = lambda name: json.loads((PRESETS / name).read_text(encoding="utf-8"))
 
 FPS = 30
-PANELS = {"checklist", "stack", "stepbar", "scorebar", "countlist", "digits", "myth", "tip", "bars", "promptcard", "table", "chips", "compare"}  # 같은 시간에 하나만
+PANELS = {"checklist", "stack", "stepbar", "scorebar", "countlist", "digits", "myth", "tip", "bars", "promptcard", "growth", "table", "chips", "compare"}  # 같은 시간에 하나만
+CENTER = {"pricetag", "define"}  # 화면 가운데를 다 쓰는 카드: 패널·서로와 같은 시간 금지
 MAX_PANELS_PER_MIN = 3
 NUM_KO = {"일": 1, "이": 2, "삼": 3, "사": 4, "오": 5, "육": 6, "칠": 7, "팔": 8, "구": 9, "십": 10, "백": 100, "천": 1000}
 MONEY = re.compile(r"(?:\d[\d,]*(?:\.\d+)?\s*(?:~\s*\d[\d,]*\s*)?(?:억|천만|백만|만)?\s*원|[일이삼사오육칠팔구십백천]+\s*(?:억|천만|백만|만)\s*원)")
@@ -242,7 +243,7 @@ def plan(props, words=None, offset=0.0, questions=None, hook=False):
     # 밀도·겹침: 확신 높은 순으로, 패널은 같은 시간에 하나·분당 3개까지, 이름 카드와 로고 동시 금지
     auto, review, taken = [], [], []
     for ev, why, conf in sorted(cand, key=lambda c: -c[2]):
-        clash = ev["type"] in PANELS and any(o["type"] in PANELS and ev["t0"] < o["t1"] and o["t0"] < ev["t1"] for o in taken)
+        clash = ev["type"] in PANELS | CENTER and any(o["type"] in PANELS | CENTER and ev["t0"] < o["t1"] and o["t0"] < ev["t1"] for o in taken)
         dense = ev["type"] in PANELS and sum(1 for o in taken if o["type"] in PANELS and abs(o["t0"] - ev["t0"]) < 60) >= MAX_PANELS_PER_MIN
         name_clash = ev["type"] == "brand" and any(o["type"] == "namecard" and ev["t0"] < o["t1"] and o["t0"] < ev["t1"] for o in taken)
         needs = [k for k in ("title", "role", "logo", "part", "sub") if k in ev and ev[k] == ""]
