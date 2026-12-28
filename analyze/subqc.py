@@ -14,12 +14,20 @@
      종류(정렬 순): num(수 값이 다름) > num_fmt(값 같고 표기만: 천 원/1,000원, 3개/세 개) > latin > word > ocr_like(한 음절이
      OCR 이 잘 틀리는 자모 쌍 하나로만 다름: ㅋ/ㄱ 등 — 12-29 실측 7개 전부 OCR 오독). 고칠 문구 = 자막 줄에서 다른 어절만 원고 어절로 바꾼 것.
   --screen: 원고 자막이 없는 줄을 근처(±15초) 원본 장표 OCR·편집 카드 글자와 대조(자모 1~2개 차이, 조사만 다른 것 제외). 정밀도 낮음.
-출력: <work>/subqc.json {cands[], refs, covered} + 화면 표. --sheet 면 <work>/sheet/cands_NN.jpg(원본 띠 | 자막 | 원고). 캐시: <work>/band/, frame/.
-사용: python analyze/subqc.py JOB --work DIR [--sheet] [--screen]
+  원고 없는 대조(늘 돈다, 2차 2026-12-29): lex = 브랜드·외래어 표기 사전(LEX)과 자모 1~2개 다르거나 띄어쓰기만 다름,
+     rule = '-엇-' 오기·줄 첫머리 조각('.com', '원이 2만'), drop = 클립 시작에 걸친 원본 stt 단어가 자막에서 빠짐(렌더 전, 받아쓰기 없이).
+  --asr: 위에 더해 CPU faster-whisper small 로 job 클립 소리를 받아쓰고(편당 약 5분), heard.json(렌더 후)이 있으면 둘이 같게(또는 둘 다
+     자모 2개 안에서 다르게) 들은 자막 차이(asr·asr_missing·asr_extra)와 카드 낱말+받아쓰기(card)를 낸다. ㅔ/ㅐ·예요/에요·ㅎ 약화·영문/한글·
+     같은 수 표기처럼 귀로 못 가르는 차이는 버린다(by_ear). 원고 띠 후보와 같은 자리면 띠 후보만 남긴다.
+출력: <work>/subqc.json {cands[], refs, covered, hearers} + 화면 표. --sheet 면 <work>/sheet/cands_NN.jpg(원본 띠 | 자막 | 원고). 캐시: <work>/band/, frame/.
+사용: python analyze/subqc.py JOB --work DIR [--sheet] [--screen] [--asr [small]]
       JOB 예: D:/AI윙스랩_새소스/시스템/jobs/<날짜> (원본 폴더는 transqc 와 같음: 기본 <시스템>/../원본, TRANSQC_SRC_ROOT)
 성능(2026-12-29, research/findings/2026-12-29_subqc.md): 원고 자막이 박힌 편에서 검수 직원이 찾은 자막 오기 14 중 12(대소문자 2 는
       일부러 안 봄), 후보 30 중 틀린 후보 8(7 은 ocr_like 로 맨 뒤). 원고 자막이 없는 원본에서는 대조 0~1%.
-한계: 원본에 박힌 원고 자막이 없는 구간(장표만, 서론·결론 카메라)은 대조하지 못한다(covered 비율 출력). 후보이며 사람이 시트로 확정.
+      원고 없는 대조(여행 5편, 2차): 검수 문서 12-28 자막 낱말·브랜드 오기·누락 9곳 중 9(--asr + heard), small 만 6, 받아쓰기 없이 5.
+      후보 146 중 틀림 5·판단 불가 6. 대부분은 drop(빠진 첫 낱말, 받아쓰기로 확인 100/104)과 유령 단어(ghostqc 와 겹침).
+한계: 원본에 박힌 원고 자막이 없는 구간(장표만, 서론·결론 카메라)은 띠 대조를 못 한다(covered 비율 출력). 원고 없는 대조는 받아쓰기 둘이
+      같이 틀린 말(묻고/묶고 -> 묵고)·사전에 없는 고유명사를 못 잡는다. 후보이며 사람이 시트로 확정.
 테스트: python tests/test_subqc.py
 """
 import argparse, difflib, json, re, subprocess, sys
@@ -459,7 +467,7 @@ def sheet(cands, m, band_dir, out_dir, ocr=None, per=12, frame_dir=None):
                 im.paste(b, (0, r * RH + q * (RH // 2)))
             d.text((760, r * RH + 4), f'{fmt_t(c["t"])}  {c["kind"]} {c["tag"]}  [{c["said"] or ""}] -> [{c["ref"]}]', fill="blue", font=small)
             d.text((760, r * RH + 34), "자막: " + c["sub_text"], fill="black", font=font)
-            d.text((760, r * RH + 74), ("화면 기준: " if c["tag"] == "screen" else "원고: ") + c["fix"], fill="darkred", font=font)
+            d.text((760, r * RH + 74), ("화면 기준: " if c["tag"] == "screen" else "원고: " if c["tag"] in ("replace", "missing", "extra") else "받아쓰기·사전: ") + c["fix"], fill="darkred", font=font)
             d.line((0, r * RH + RH - 1, 1500, r * RH + RH - 1), fill="gray")
         f = out_dir / f"cands_{k // per:02d}.jpg"; im.save(f, quality=85); files.append(f)
     return files
@@ -528,7 +536,7 @@ def lev(a, b):
 WORD = re.compile(r"[가-힣]{2,}|[A-Za-z][A-Za-z0-9]+")
 
 
-def screen_check(subs, frame_txt, cards, win=SCREEN_WIN):
+def screen_check(subs, frame_txt, cards, win=SCREEN_WIN, need2=True):
     """자막 어절 앞부분이 근처 화면 글자(장표 OCR·카드) 낱말과 자모 1~2개만 다르고, 자막 쪽 표기는 화면 어디에도 없으면 후보.
     frame_txt: [(초, 글, 출처)] 원본 장표 OCR 줄, cards: [(초, 글)]. 조사는 자막 어절 끝에 붙어 있으므로 화면 낱말 길이만큼 앞부분을 비교한다.
     마지막 음절만 다른 것(돈이/돈의, 건수가/건수로: 조사·어미)은 뺀다."""
@@ -554,7 +562,7 @@ def screen_check(subs, frame_txt, cards, win=SCREEN_WIN):
             best = None
             for v in vocab:
                 # 사전 낱말은 두 번 이상 본 것만: 장표 OCR 두 장 이상(한 장 오독 거름) 또는 카드+장표. 카드 하나만이면 다른 낱말일 때가 많았다(12-26·27)
-                if len(set(where.get(v, []))) < 2 and not ("card" in src[v] and where.get(v)):
+                if need2 and len(set(where.get(v, []))) < 2 and not ("card" in src[v] and where.get(v)):
                     continue
                 if len(v) > len(w) or bool(re.match(r"[가-힣]", v)) != bool(re.match(r"[가-힣]", w)):
                     continue
@@ -573,6 +581,225 @@ def screen_check(subs, frame_txt, cards, win=SCREEN_WIN):
     return cands
 
 
+# ---- 원고 자막이 없을 때(--asr): 다른 받아쓰기 두 개와 대조 + 표기 사전·규칙 ----
+def hear_diff(subs, words, maxlen=8):
+    """자막 전체 글자열과 받아쓰기 words [{w,s,e}] 글자열을 글자 단위로 정렬해 다른 곳 [(자막 i, a, b, 자막 어절, 받아쓰기 말, 받아쓰기 다른 글자)].
+    a==b 면 자막 a 자리에 받아쓰기 말이 빠짐. maxlen 글자 넘는 차이(편집 자름·환각·정렬 어긋남)는 버린다."""
+    S, spos, sown = "", [], []
+    for u in subs:
+        n, p = norm(u["text"]); S += n; spos += p; sown += [u["i"]] * len(n)
+    H, hw = "", []
+    for k, w in enumerate(words):
+        n = norm(w["w"])[0]; H += n; hw += [k] * len(n)
+    ops = merge_ops(difflib.SequenceMatcher(None, S, H, autojunk=False).get_opcodes(), sown)
+    s2h = {i1 + d: j1 + d for t, i1, i2, j1, j2 in ops if t == "equal" for d in range(i2 - i1)}
+    said = lambda js: " ".join(words[k]["w"].strip() for k in sorted({hw[j] for j in js}))
+    out = []
+    for t, i1, i2, j1, j2 in ops:
+        if t == "equal" or max(i2 - i1, j2 - j1) > maxlen or not S:
+            continue
+        if t == "insert":   # 자막에 없는 말: 앞 글자 뒤가 어절 끝이면 그 자리, 아니면 앞 어절째 바꿈
+            x = max(i1 - 1, 0); i = sown[x]; s = subs[i]["text"]; e = spos[x] + 1 if i1 else 0
+            if i1 < len(S) and sown[i1] != i and spos[i1] == 0 and i1:   # 다음 줄 맨 앞
+                i, s, e = sown[i1], subs[sown[i1]]["text"], 0
+            if e == 0 or e == len(s) or not s[e].strip() or PUNCT.match(s[e]):
+                out.append((i, e, e, "", said(range(j1, j2)), H[j1:j2])); continue
+            spans = [(i, s, *words_span(s, e - 1, e))]
+        else:   # 여러 줄에 걸치면 줄마다(받아쓰기 글자는 첫 줄에)
+            spans = []
+            for i in sorted(set(sown[i1:i2])):
+                xs = [x for x in range(i1, i2) if sown[x] == i]; s = subs[i]["text"]
+                spans.append((i, s, *words_span(s, spos[xs[0]], spos[xs[-1]] + 1)))
+        for k, (i, s, a, b) in enumerate(spans):
+            inw = [x for x in range(len(S)) if sown[x] == i and a <= spos[x] < b]
+            js = sorted((set(range(j1, j2)) if k == 0 else set()) | {s2h[x] for x in inw if x in s2h})
+            out.append((i, a, b, s[a:b], said(js) if js else "", H[j1:j2] if k == 0 else ""))
+    return out
+
+
+EAR_SAME = {ord(a): b for a, b in zip("ㅐㅒㅙㅚ", "ㅔㅖㅞㅞ")}   # 소리로 못 가르는 모음(지금 한국어 발음에서 같음)
+
+
+def by_ear(s, h, line):
+    """자막 어절 s 와 받아쓰기 h 의 차이가 귀로 가릴 수 있는 것인가. 아니면(맞춤법·표기만 다름) False:
+    ㅔ/ㅐ 류 모음·예요/에요·돼/되, 한 글자 끼움('떨어진다고'/'떨어진다라고'), 영문/한글 표기(Lite/라이트), 같은 수의 다른 표기(다섯/5),
+    자막이 사전 표기인데 받아쓰기가 아닌 것(숏폼/쇼폼)."""
+    if not s:
+        return True   # 빠진 말은 귀로 가린다
+    if not h:
+        return True
+    sp = lambda x: "".join(("ㅇ" if k and j[0] == "ㅎ" else j[0]) + (j[1] + j[2]).translate(EAR_SAME)   # 낱말 안 ㅎ 은 약하게 나서(제휴/제유) ㅇ 으로
+                           for k, j in enumerate(map(jamo, re.sub("예요", "에요", re.sub("돼", "되", norm(x)[0])))))
+    if sp(s) == sp(h):
+        return False
+    a, b = norm(s)[0], norm(h)[0]
+    ops = [o for o in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes() if o[0] != "equal"]
+    if len(ops) == 1 and ops[0][0] in ("insert", "delete") and max(ops[0][2] - ops[0][1], ops[0][4] - ops[0][3]) == 1:
+        return False
+    if re.search(r"[A-Za-z]", s + h):
+        return False
+    if num_values(h) and set(num_values(h)) <= set(num_values(line)):
+        return False
+    if any(L in re.sub(r"\s", "", s) and L not in re.sub(r"\s", "", h) for L in (re.sub(r"\s", "", x) for x in LEX)):
+        return False
+    return True
+
+
+def heard_diffs(subs, hearers):
+    """받아쓰기마다 귀로 가릴 수 있는 차이만 [[(i, a, b, 자막 어절, 받아쓰기 말, 받아쓰기 글자)], ...]."""
+    return [[d for d in hear_diff(subs, w) if by_ear(d[3], d[4], subs[d[0]]["text"])] for w in hearers]
+
+
+def asr_vote(subs, hearers):
+    """받아쓰기 둘 이상이 같은 자막 자리에서 자막과 다르고 서로는 같게(정규화 80%) 들었으면 후보. hearers: [words, ...]."""
+    diffs = heard_diffs(subs, hearers)
+    cands, seen = [], set()
+    for i, a, b, s, h, hc in diffs[0]:
+        if not norm(h)[0] and not norm(s)[0]:
+            continue
+        jd = lambda x, y: lev(jamo_str(norm(x)[0]), jamo_str(norm(y)[0]))
+        # 같게 들었거나, 둘 다 자모 2개 안에서 자막과 다르게 들었으면(노울 -> 노올/노을: 받아쓰기끼리도 다르지만 자막 표기를 아무도 안 들음)
+        same = lambda d: d[0] == i and (d[1] < b and a < d[2] if b > a else abs(d[1] - a) <= 1) and \
+            (difflib.SequenceMatcher(None, hc, d[5]).ratio() >= 0.8 or (s and h and d[3] and d[4] and jd(s, h) <= 2 and jd(s, d[4]) <= 2))
+        if all(any(same(d) for d in o) for o in diffs[1:]) and (i, a) not in seen:
+            seen.add((i, a)); u = subs[i]; t = u["text"]
+            fix = re.sub(r"\s+", " ", t[:a] + (" " if a == b else "") + h + (" " if a == b else "") + t[b:]).strip()
+            if norm(fix)[0] == norm(t)[0]:
+                continue
+            kd = kind_of(s, h) if s and h else ("num" if num_values(h) or num_values(s) else "word")
+            cands.append(dict(t=u["t0"], sub=i, tag="asr" if s and h else "asr_missing" if h else "asr_extra", kind=kd, said=s, ref=h, span=[a, b],
+                              sub_text=t, fix=fix, unstable=False))
+    return cands
+
+
+def card_check(subs, cards, hearers):
+    """편집 카드 낱말(±15초)과 자모 1~2개 다른 자막 어절 중, 받아쓰기 하나라도 그 자리를 자막과 다르게 들은 것(카드만으로는 다른 낱말일 때가 많다)."""
+    diffs = [d for x in heard_diffs(subs, hearers) for d in x]
+    return [dict(c, tag="card") for c in screen_check(subs, [], cards, need2=False)
+            if any(d[0] == c["sub"] and d[1] < c["span"][1] and c["span"][0] < max(d[2], d[1] + 1) for d in diffs)]
+
+
+# 브랜드·서비스·외래어 표기 사전(lab 문서·검수 문서·AI윙스랩 장표에서 확인한 표기). shortcut: 손으로 모은 목록, 새 편에 새 이름이 나오면 더한다
+LEX = ["앰배서더", "여기어때", "트립닷컴", "마이리얼트립", "아고다", "에어비앤비", "스마트스토어", "인스타그램", "제미나이", "쇼핑숏폼", "쿠팡 파트너스",
+       "인포크링크", "샤오홍슈", "유튜브 쇼츠", "캡컷", "스레드", "틱톡", "숏폼"]   # 2음절은 lex_check 가 안 보고 asr 보호에만
+
+
+def lex_check(subs, lex=LEX, card_words=()):
+    """자막 어절(이웃 어절과 붙여 본 것 포함)이 사전 표기와 자모 1~2개(3음절 이하 1개) 다르거나 띄어쓰기만 다르면 후보.
+    card_words: 편집 카드 글자 낱말(3음절 이상) — 같은 영상 안 표기라 사전에 더한다."""
+    terms = {re.sub(r"\s", "", x): x for x in list(lex) + list(card_words)}
+    cands = []
+    for u in subs:
+        t = u["text"]; toks = list(re.finditer(r"[가-힣A-Za-z]+", t))
+        for k in range(len(toks)):
+            for n in (1, 2, 3):
+                if k + n > len(toks):
+                    break
+                a, b = toks[k].start(), toks[k + n - 1].end()
+                if n > 1 and not re.fullmatch(r"[가-힣A-Za-z ]+", t[a:b]):
+                    break
+                w = re.sub(r"\s", "", t[a:b])
+                for L, show in terms.items():
+                    if len(L) < 3 or len(w) < len(L) or (n > 1 and len(re.sub(r"\s", "", t[a:toks[k + n - 2].end()])) >= len(L)):
+                        continue   # 앞 n-1 어절만으로 이미 사전 길이를 채우면 n 어절째는 안 봄
+                    p = w[:len(L)]
+                    if p == L:
+                        e = a + [k2 for k2, ch in enumerate(t[a:b]) if not ch.isspace()][len(L) - 1] + 1   # 사전 길이만큼 덮는 원문 끝
+                        if " " not in show and " " in t[a:e]:   # 사전은 붙여 쓰는데 자막은 띄움
+                            new = L + w[len(L):]
+                            cands.append(dict(t=u["t0"], sub=u["i"], tag="lex_space", kind="word", said=t[a:b], ref=new, span=[a, b], sub_text=t,
+                                              fix=t[:a] + new + t[b:], unstable=False))
+                        continue
+                    d = lev(jamo_str(p), jamo_str(L))
+                    if 0 < d <= (1 if len(L) <= 3 else 2) and jamo(p[0])[0] == jamo(L[0])[0]:   # 첫 초성은 같아야(엠/앰은 됨)
+                        new = show + w[len(L):]
+                        cands.append(dict(t=u["t0"], sub=u["i"], tag="lex", kind="word", said=t[a:b], ref=new, span=[a, b], sub_text=t,
+                                          fix=t[:a] + new + t[b:], unstable=False, dist=d, n=n))
+    out, seen = [], set()
+    for c in sorted(cands, key=lambda c: (c["sub"], c["span"][0], c.get("dist", 0))):   # 같은 자리는 하나만
+        if (c["sub"], c["span"][0]) not in seen:
+            seen.add((c["sub"], c["span"][0])); out.append(c)   # 같은 시작에서 1어절·2어절 둘 다 걸리면 짧은 쪽(먼저 나온 것)
+    return out
+
+
+# 맞춤법·끊김 규칙(지어낸 예: '먹엇다' -> 먹었다, 줄이 '원이'·'.com' 으로 시작 -> 앞 줄 끝 숫자·낱말이 떨어짐)
+RULES = [(re.compile(r"(?<=[가-힣])(?<!무)엇(?=[다대던고어는지요])"), "었", "-엇- (었/어)"),
+         (re.compile(r"^(?:[.%]|원[이은을]? )"), None, "줄 첫머리 조각(앞 숫자·낱말 빠짐)")]
+
+
+def rule_check(subs):
+    cands = []
+    for u in subs:
+        t = u["text"]
+        for rx, rep, why in RULES:
+            for m in rx.finditer(t):
+                a, b = words_span(t, m.start(), max(m.end(), m.start() + 1))
+                new = t[a:b].replace(m.group(), rep, 1) if rep else "?"
+                cands.append(dict(t=u["t0"], sub=u["i"], tag="rule", kind="word", said=t[a:b], ref=new, span=[a, b], sub_text=t,
+                                  fix=t[:a] + new + t[b:] if rep else why, unstable=False, why=why))
+    return cands
+
+
+def hear_job(job, cache, model="small"):
+    """job 클립 원본 소리를 완성본 시각에 놓고 CPU faster-whisper 로 받아쓴 words [{w,s,e,p}] (cache 있으면 읽음). 배경음악·효과음은 없다."""
+    if Path(cache).exists():
+        return json.loads(Path(cache).read_text(encoding="utf-8"))
+    import numpy as np
+    from cutaudit import from_jobs, SR
+    from faster_whisper import WhisperModel
+    clips = from_jobs(job)
+    au = np.zeros(int(max(c["T"] + c["b"] - c["a"] for c in clips) * SR) + SR, np.float32)
+    for c in clips:
+        x = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{c['a']:.3f}", "-t", f"{c['b'] - c['a']:.3f}", "-i", c["src"], "-vn", "-ac", "1", "-ar", str(SR),
+                                          "-f", "f32le", "-"], capture_output=True, check=True).stdout, np.float32)
+        i = int(round(c["T"] * SR)); au[i:i + len(x)] = x[:len(au) - i]
+    m = WhisperModel(model, device="cpu", compute_type="int8", cpu_threads=4)
+    ws = [dict(w=w.word, s=round(w.start, 3), e=round(w.end, 3), p=round(w.probability, 3))
+          for s in m.transcribe(au, language="ko", word_timestamps=True, vad_filter=True, beam_size=5, condition_on_previous_text=False)[0] for w in s.words]
+    Path(cache).write_text(json.dumps(ws, ensure_ascii=False), encoding="utf-8")
+    return ws
+
+
+def drop_check(subs, clips, words_of, into=0.1):
+    """렌더 전, 받아쓰기 없이: 클립 시작(원본 a)에 걸친 원본 stt 단어(s < a < e - into)가 그 클립 첫 자막 줄 맨 앞에도, 앞 줄 끝에도 없으면 '빠진 첫 낱말'.
+    원본 stt 단어 시각이 실제 소리보다 0.3~0.6초 일러서(검수 문서) 자막 만들기가 클립 시작에 걸친 단어를 버린다.
+    clips: cutaudit.from_jobs 출력, words_of(clip) -> 원본 stt 단어 [{w,s,e}]."""
+    cands = []
+    for k, c in enumerate(clips):
+        if k and clips[k - 1]["src"] == c["src"] and abs(clips[k - 1]["b"] - c["a"]) < 0.05:
+            continue   # 원본이 이어지는 자리
+        w = next((w for w in words_of(c) if w["s"] < c["a"] < w["e"] - into), None)
+        u = min(subs, key=lambda u: abs(u["t0"] - c["T"]), default=None)
+        if not w or u is None or abs(u["t0"] - c["T"]) > 1.0:
+            continue
+        n = norm(w["w"])[0]; prev = subs[u["i"] - 1]["text"] if u["i"] else ""
+        x = 3 if len(n) > 1 or n.isdigit() else 0   # 한 글자 낱말('내', '그')은 맨 앞·맨 끝만(숫자는 '5%를' 처럼 뒤에 붙음)
+        head = norm(u["text"])[0][:len(n)]
+        if not n or n in norm(u["text"])[0][:len(n) + x] or n in norm(prev)[0][-len(n) - x - 1:] or (len(n) > 1 and lev(jamo_str(n), jamo_str(head)) <= 1):   # 마지막: 자막이 고친 표기(쿠킹->후킹)   # 앞 줄 끝에 붙은 것('…가요 5%를')도 있는 것
+            continue
+        cands.append(dict(t=u["t0"], sub=u["i"], tag="drop", kind="num" if num_values(w["w"]) else "word", said="", ref=w["w"], span=[0, 0],
+                          sub_text=u["text"], fix=w["w"] + " " + u["text"], unstable=False))
+    return cands
+
+
+def noref_check(subs, hearers, cards=(), drops=()):
+    """원고 자막 없이: 표기 사전(lex) + 규칙(rule) + 빠진 첫 낱말(drops = drop_check 결과) + 받아쓰기 투표(asr) + 카드 낱말(card). 같은 자막·같은 어절 자리는 하나만(앞 순서가 이김).
+    hearers: 자막과 따로 만든 받아쓰기 [words, ...] (완성본 heard.json, CPU small). 사전 근사가 여러 어절에 걸치면('여기 어디예요'~여기어때)
+    받아쓰기 하나라도 그 자리를 다르게 들었을 때만 낸다."""
+    diffs = [d for x in heard_diffs(subs, hearers) for d in x]
+    heard_term = lambda c: any(d[0] == c["sub"] and d[1] < c["span"][1] and c["span"][0] < max(d[2], d[1] + 1) and
+                               norm(c["ref"])[0][:len(norm(c["ref"])[0]) - 1] in norm(d[4])[0] for d in diffs)
+    lex = [c for c in lex_check(subs) if c["tag"] == "lex_space" or c["n"] == 1 or heard_term(c)]   # 여러 어절 근사는 받아쓰기가 사전 표기로 들었을 때만   # 카드 낱말을 사전에 넣으면 조사만 다른 것이 쏟아짐(12-28: 20개)
+    out, seen = [], []
+    vote = asr_vote(subs, hearers) if len(hearers) >= 2 else []
+    for c in lex + rule_check(subs) + [c for c in vote if c["tag"] == "asr"] + list(drops) + [c for c in vote if c["tag"] != "asr"] + \
+            (card_check(subs, cards, hearers) if hearers else []):   # 고칠 문구가 나은 쪽이 먼저(받아쓰기 바꿈이 빠진 첫 낱말보다)
+        if any(c["sub"] == x["sub"] and c["span"][0] <= x["span"][1] and x["span"][0] <= c["span"][1] for x in seen):
+            continue
+        seen.append(c); out.append(dict(c, rank={"lex": 0, "rule": 0, "drop": 1, "asr": 2, "asr_missing": 2, "card": 3}.get(c["tag"], 4)))
+    return out
+
+
 def fmt_t(t):
     return f"{int(t // 60)}:{t % 60:05.2f}"
 
@@ -584,6 +811,7 @@ def main():
     ap.add_argument("--src-root"); ap.add_argument("--json")
     ap.add_argument("--sheet", action="store_true", help="후보 확인 시트 <work>/sheet/cands_NN.jpg")
     ap.add_argument("--screen", action="store_true", help="원고 자막이 없는 줄을 근처 장표(원본 전체 프레임 OCR)·편집 카드 글자와도 대조")
+    ap.add_argument("--asr", nargs="?", const="small", help="원고 자막 없이 받아쓰기 대조(CPU faster-whisper, 기본 small, 편당 약 5분). heard.json 이 있으면(렌더 후) 둘이 같게 들은 차이만")
     a = ap.parse_args()
     job = Path(a.job); work = Path(a.work); work.mkdir(parents=True, exist_ok=True)
     subs = load_subs(job)
@@ -599,9 +827,6 @@ def main():
         per.append(compare(subs, r, heard)); refs = refs or r
     cands, n_drop = consensus(per)
     cov = sum(1 for u in subs if u.get("cover"))
-    out = Path(a.json) if a.json else work / "subqc.json"
-    out.write_text(json.dumps(dict(job=str(job), n_subs=len(subs), covered=cov, refs=[dict(r, subs=sorted(r["subs"])) for r in refs],
-                                   cands=cands, ocr_dropped=n_drop, per_variant=[len(x) for x in per]), ensure_ascii=False, indent=1), encoding="utf-8")
     if a.screen:   # 원고 자막이 안 보인 자막 줄만
         fm = extract_frames(subs, segs, work / "frame")
         focr = run_ocr(work / "frame") if fm else {}
@@ -613,6 +838,18 @@ def main():
                     ft.append(((subs[i]["t0"] + subs[i]["t1"]) / 2, l["text"], f'h{l["y1"] - l["y0"]}', n))
         sc = screen_check([u for u in subs if not u.get("cover")], ft, load_cards(job))
         cands += sc
+    n_band = len(cands); hearers = []
+    if a.asr:   # 원고 자막 없이: 완성본 받아쓰기(heard.json, 렌더 후에만 있음) + CPU 받아쓰기 둘이 같게 들은 차이
+        hearers = ([heard] if heard else []) + [hear_job(job, work / f"asr_{a.asr}.json", a.asr)]
+    from cutaudit import from_jobs, load_words
+    wcache = {}
+    drops = drop_check(subs, from_jobs(job), lambda c: wcache.setdefault(c["stt"], load_words(c["stt"])))
+    nr = noref_check(subs, hearers, load_cards(job), drops)
+    cands += [c for c in nr if not any(c["sub"] == x["sub"] and c["span"][0] <= x["span"][1] and x["span"][0] <= c["span"][1] for x in cands)]
+    out = Path(a.json) if a.json else work / "subqc.json"
+    out.write_text(json.dumps(dict(job=str(job), n_subs=len(subs), covered=cov, refs=[dict(r, subs=sorted(r["subs"])) for r in refs],
+                                   cands=cands, ocr_dropped=n_drop, per_variant=[len(x) for x in per], hearers=len(hearers)),
+                              ensure_ascii=False, indent=1), encoding="utf-8")
     if a.sheet and cands:
         sheet(cands, m, work / "band", work / "sheet", run_ocr(work / "band") if m else None, frame_dir=work / "frame")
     for c in sorted(cands, key=lambda c: (c["rank"], c["t"])):
@@ -620,7 +857,7 @@ def main():
               f'{" src=" + ",".join(c["src"]) if c.get("src") else ""}'
               f' | {c["sub_text"]} => {c["fix"]}')
     print(f"subs {len(subs)}, 원본 자막 대조 {cov} ({cov / max(len(subs), 1):.0%}), 읽기별 후보 {[len(x) for x in per]},"
-          f" 세 읽기 모두 다른 후보 {len(cands)} (OCR 오독으로 거른 {n_drop}) -> {out}")
+          f" 세 읽기 모두 다른 후보 {n_band} (OCR 오독으로 거른 {n_drop}), 원고 없는 대조 후보 {len(cands) - n_band} (받아쓰기 {len(hearers)}개) -> {out}")
 
 
 if __name__ == "__main__":
