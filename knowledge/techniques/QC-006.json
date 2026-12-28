@@ -1,0 +1,71 @@
+{
+ "id": "QC-006",
+ "name": "자막 유령 단어 검사 ghostqc (클립 소리 밖 말이 자막에 남음)",
+ "category": "검수/자막",
+ "status": "테스트 중",
+ "version": "0.1.0",
+ "analyzed_at": "2026-12-29",
+ "agent": "kb2 (기록), 구현: cut3",
+ "references": [
+  "research/findings/2026-12-29_cut_misses.md",
+  "research/findings/2026-12-29_travel_qc_tools.md"
+ ],
+ "observed": "원본 받아쓰기 단어 시각이 실제 소리보다 이르다(시작 중앙값 +0.24~0.27초). 잘려 나간 단어가 앞 클립 자막 끝에 남는다.",
+ "measured": {
+  "confirmed_ghost_recall": "6/6 (여행 3편)",
+  "suspected_agreement": "23/24",
+  "farm_5videos": "보고 40곳 중 39곳이 사람이 끝을 늘린 자리, 1곳도 유령 확인",
+  "runtime": "편당 2~20초 CPU"
+ },
+ "estimated": {
+  "values": {},
+  "confidence": "한 화자 9편으로 정한 문턱. 청취 안 함"
+ },
+ "unknown": [
+  "다른 화자·편집 시스템",
+  "시작 쪽 누락(반대 경우)은 보지 않음"
+ ],
+ "purpose": "자막에만 있고 그 클립에서 안 들리는 단어를 렌더 전에 찾는다",
+ "apply_when": [
+  "받아쓰기 단어로 자막을 만든 AI윙스랩 편집 job"
+ ],
+ "avoid_when": [
+  "배경음악이 깔린 원본"
+ ],
+ "genres": {
+  "설명·강의": "적용"
+ },
+ "tools": [
+  "ffmpeg",
+  "numpy"
+ ],
+ "license": "",
+ "implementation": {
+  "method": "클립 끝 단어의 stt 시각에 파형으로 잰 어긋남을 더해, 말소리가 클립 안/밖에 얼마나 있는지로 ghost/early/partial 판정.",
+  "code": "analyze/ghostqc.py",
+  "preset": "<시스템>/jobs/<날짜> [--json out.json] [--all]"
+ },
+ "tests": [
+  "tests/test_ghostqc.py",
+  "2026-12-29 04시 kb2 재실행: 합성 시험 ALL OK (실제 영상·원본 시험은 환경 변수 없어 건너뜀)"
+ ],
+ "qc": {
+  "report": "research/findings/2026-12-29_cut_misses.md",
+  "result": "확정 6/6, 추정 23/24"
+ },
+ "comparison": "소리는 멀쩡해 cutaudit·화면 도구가 못 잡는 유형",
+ "failures": [
+  "자막에서 크게 고친 단어는 못 맞춰 빠짐",
+  "끝 꼬리 0.1초 잘림 1건 불일치",
+  "끝 단어만 봄"
+ ],
+ "stable_version": "",
+ "applied_in": [],
+ "performance": "편당 약 10초",
+ "history": [
+  {
+   "at": "2026-12-29",
+   "change": "최초 구현"
+  }
+ ]
+}

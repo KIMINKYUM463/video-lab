@@ -1,0 +1,75 @@
+{
+ "id": "QC-008",
+ "name": "검사 묶음 실행 qcall (렌더 전·후 도구 6개 + 음량을 한 보고서로)",
+ "category": "검수/통합",
+ "status": "테스트 중",
+ "version": "0.1.0",
+ "analyzed_at": "2026-12-29",
+ "agent": "kb2 (기록), 구현: qcall",
+ "references": [
+  "docs/QC.md",
+  "knowledge/techniques/QC-002.json",
+  "knowledge/techniques/QC-007.json"
+ ],
+ "observed": "검사 도구가 6개로 나뉘고 형식(여행쇼핑·강의)마다 옵션이 달라 손으로 돌리면 빠뜨린다.",
+ "measured": {
+  "same_as_solo_runs": "2편에서 도구 후보 빠짐 0·더함 0",
+  "runtime": "390초·553초 (단독 차례 합 541·1200초), --jobs 2",
+  "vs_human_review_travel": "11/23",
+  "vs_human_review_lecture": "9/15",
+  "groups_high_medium_low_info": "3/14/52/24 (9.4분), 25/21/25/71 (19.1분)"
+ },
+ "estimated": {
+  "values": {},
+  "confidence": "표본 2편, 검수 문서마다 판정자 1명. PC 를 나눠 써서 시간은 ±50%"
+ },
+ "unknown": [
+  "묶음 심각도가 사람 판단과 맞는 비율",
+  "원본 폴더가 없는 PC 에서의 실제 동작"
+ ],
+ "purpose": "한 명령으로 검사하고 심각도순 표 하나를 낸다",
+ "apply_when": [
+  "AI윙스랩 편집 job 의 렌더 전·후 검수"
+ ],
+ "avoid_when": [
+  "보고서를 lab(git) 안에 저장 (영상 문구가 들어감)"
+ ],
+ "genres": {
+  "설명·강의": "적용"
+ },
+ "tools": [
+  "python",
+  "ffmpeg",
+  "QC-002~007 도구",
+  "engine/loudness"
+ ],
+ "license": "",
+ "implementation": {
+  "method": "도구를 별도 프로세스로 실행(하나가 죽어도 계속), 형식 자동 판별(travel: overlapqc --sub-swap, lecture: --max-rin 0.95), 1.5초·같은 편집점 묶기.",
+  "code": "analyze/qcall.py",
+  "preset": "<job> [--mp4 <완성.mp4>] [--format auto|lecture|travel] [--jobs 2] [--reuse]"
+ },
+ "tests": [
+  "tests/test_qcall.py",
+  "2026-12-29 04시 kb2 재실행: 합성 시험 ALL OK (실제 영상·원본 시험은 환경 변수 없어 건너뜀)"
+ ],
+ "qc": {
+  "report": "docs/QC.md",
+  "result": "단독 실행과 후보 일치"
+ },
+ "comparison": "단독 실행 차례 합의 46~72% 시간",
+ "failures": [
+  "각 도구의 오탐·놓침이 그대로 남음",
+  "말 조각 0.6초 미만 클립·얼굴 위 남은 오버레이는 어느 도구도 못 잡음",
+  "음량 점프·배경음 계단은 안 봄"
+ ],
+ "stable_version": "",
+ "applied_in": [],
+ "performance": "CPU 만, GPU 단계 없음",
+ "history": [
+  {
+   "at": "2026-12-29",
+   "change": "최초 구현, docs/QC.md"
+  }
+ ]
+}

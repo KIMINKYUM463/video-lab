@@ -1,0 +1,81 @@
+{
+ "id": "QC-005",
+ "name": "원본 파형 기준 편집점 검사 cutaudit (말끝 잘림·앞말 조각·첫소리 잘림)",
+ "category": "검수/오디오·컷",
+ "status": "테스트 중",
+ "version": "0.1.0",
+ "analyzed_at": "2026-12-23",
+ "agent": "kb2 (기록), 구현: cuta-1223·cut3",
+ "references": [
+  "research/findings/2026-12-23_cutaudit_tool.md",
+  "research/findings/2026-12-29_cut_misses.md",
+  "research/findings/2026-12-29_travel_qc_tools.md",
+  "knowledge/techniques/QC-001.json"
+ ],
+ "observed": "받아쓰기 단어 끝을 컷 값으로 그대로 쓰면 실제 소리가 더 늦게 끝나 어미가 잘린다. 완성본 급단절 검사(QC-001)는 페이드·배경음 때문에 못 잡는다.",
+ "measured": {
+  "human_truth_recall_medium_up": "51/51 (5편)",
+  "fix_value_within_0.05s": "49/51",
+  "false_pos_on_keep": "1/42",
+  "travel_3videos_medium_up": "8 중 맞음 6 (12-29 규칙 고침 전)",
+  "final_lag_12-23_12-26": "이음 24곳 0.00~0.01초",
+  "runtime": "편당 5~24초 (jobs), --final 9~14초"
+ },
+ "estimated": {
+  "values": {},
+  "confidence": "한 화자 계열 원본, 정답도 파형·받아쓰기 측정값(청취 안 함). 앞말 조각 C 규칙의 0.5초 문턱은 표본 6곳"
+ },
+ "unknown": [
+  "다른 화자·인터뷰 편집 결과의 정확도 (정답 없음)",
+  "귀로 들은 일치율"
+ ],
+ "purpose": "렌더 전에 컷 끝·시작의 말 잘림을 찾고 고칠 원본 초를 제안한다",
+ "apply_when": [
+  "원본 소리와 편집 목록이 있는 모든 렌더 전 검수"
+ ],
+ "avoid_when": [
+  "배경음악이 깔린 원본",
+  "컷이 많은 화면 녹화 원본 구간"
+ ],
+ "genres": {
+  "설명·강의": "적용",
+  "인터뷰": "어댑터만 확인"
+ },
+ "tools": [
+  "ffmpeg",
+  "numpy"
+ ],
+ "license": "",
+ "implementation": {
+  "method": "원본 10ms 크기 줄로 바닥(말소리 -35dB 또는 잡음+6dB)을 정해 나감·들어옴을 high/medium/low 판정하고 고칠 원본 초 제안. --final 은 완성본 이음 크기·lag.",
+  "code": "analyze/cutaudit.py",
+  "preset": "jobs | build | edl, --final <mp4>"
+ },
+ "tests": [
+  "tests/test_cutaudit.py",
+  "2026-12-29 04시 kb2 재실행: 합성 시험 ALL OK (실제 영상·원본 시험은 환경 변수 없어 건너뜀)"
+ ],
+ "qc": {
+  "report": "research/findings/2026-12-29_cut_misses.md",
+  "result": "정답 51/51, ±0.05초 49/51"
+ },
+ "comparison": "QC-001(완성본 급단절)은 배경 위 재현 0~4/10, 이 검사는 원본 파형 기준",
+ "failures": [
+  "-25~-30dB 꼬리가 0.6초 넘으면 고칠 값이 짧음 (고친 값으로 한 번 더 돌림)",
+  "원본에 바닥 소리가 깔린 곳은 고쳐도 medium 남음",
+  "12-29 고치기 전 여행 편에서 컷 직전 말 조각 2곳 놓침 (고친 뒤 재확인 기록 없음)"
+ ],
+ "stable_version": "",
+ "applied_in": [],
+ "performance": "CPU 만, 편당 1분 안",
+ "history": [
+  {
+   "at": "2026-12-23",
+   "change": "흩어진 스크립트를 도구로 통합, 들어옴 쉼 보조 문턱"
+  },
+  {
+   "at": "2026-12-29",
+   "change": "놓친 4종 고침(high 기준·바닥 찾기·끝 늘림·앞 문장 끝말 C)"
+  }
+ ]
+}

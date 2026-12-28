@@ -7,7 +7,9 @@
   "analyzed_at": "2026-12-23",
   "agent": "ovl-1223",
   "references": [
-    "research/findings/2026-12-23_overlapqc.md"
+    "research/findings/2026-12-23_overlapqc.md",
+    "research/findings/2026-12-23_qc_tuning.md",
+    "research/findings/2026-12-29_travel_qc_tools.md"
   ],
   "observed": "12-23~27 업로드 5편에서 카드·배너가 장표 본문을 덮고, 제목이 패널/화면 끝에서 잘리고, 번호 배지가 제목 첫 글자에 붙는 결함이 반복됐다. 편집 프로그램 qc.json(정지·검은 화면·무음)은 이를 못 본다.",
   "measured": {
@@ -15,7 +17,12 @@
     "new_candidates_per_video": "14/17/19/22/18",
     "false_pos_per_video": "5/9/10/12/5 (12-26 목표 10 초과)",
     "short_window_test_recall": "11/13 (±6초 창)",
-    "runtime": "23분 영상 약 6~8분 CPU"
+    "runtime": "23분 영상 약 6~8분 CPU",
+    "false_pos_9videos_overlap": "104 -> 64 -> 55 -> 49 (1~3차 규칙)",
+    "travel_3videos_overlap": "틀림 34 -> 약 14, --sub-swap (정밀도 32% -> 약 53%, 추정)",
+    "travel_3videos_clip": "23 중 맞음 12",
+    "travel_3videos_badge": "0/3",
+    "recall_6s_window_after_tuning": "11/13 (변화 없음)"
   },
   "estimated": {
     "values": {},
@@ -59,7 +66,10 @@
   "failures": [
     "녹화 화면 내용 변화·자막 교체가 overlap 오탐(12-26 8건)",
     "카메라 속 칠판 글씨가 clip 오탐",
-    "logo 0.06 문턱은 12-23 에서 17개 오탐 → 기본 꺼짐"
+    "logo 0.06 문턱은 12-23 에서 17개 오탐 → 기본 꺼짐",
+    "여행 형식 위쪽 진행 탭 막대를 배지로 오인",
+    "여행 형식에 --max-rin 을 켜면 맞은 가림(0.96·0.98)을 지움",
+    "장표 전환·빌드, 판 아래 각주 애니메이션 오탐"
   ],
   "stable_version": "",
   "applied_in": [],
@@ -70,8 +80,12 @@
       "change": "최초 구현 (ovl-1223), run8 기준 검증"
     },
     {
-      "date": "2026-12-29",
-      "change": "오탐 제외 규칙 추가(1~3차), 여행 형식 옵션"
+      "change": "오탐 제외 규칙 추가(1~3차), 여행 형식 옵션",
+      "at": "2026-12-29"
+    },
+    {
+      "at": "2026-12-29",
+      "change": "qcall 형식 프리셋에 편입, 여행·3차 수치 기록"
     }
   ]
 }

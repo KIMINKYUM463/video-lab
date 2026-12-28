@@ -1,0 +1,85 @@
+{
+ "id": "QC-004",
+ "name": "전환 깜빡임·빈 판 검사 transqc (+ --job 원본 대조)",
+ "category": "검수/화면",
+ "status": "테스트 중",
+ "version": "0.1.0",
+ "analyzed_at": "2026-12-23",
+ "agent": "kb2 (기록), 구현: trans-1223·tune-1223·trans2",
+ "references": [
+  "research/findings/2026-12-23_transqc.md",
+  "research/findings/2026-12-23_qc_tuning.md",
+  "research/findings/2026-12-29_transqc_source.md",
+  "research/findings/2026-12-29_travel_qc_tools.md"
+ ],
+ "observed": "장면 전환에 검은·빈 프레임, 0.5초 미만 카드 번쩍, 디졸브 중 어두운 판, 확대 뒤 한 프레임 튐이 섞인다. 후보 중 상당수는 원본 강의에 이미 있던 전환이었다.",
+ "measured": {
+  "user_truth_recall_A_A2": "12/12 (문턱을 같은 자료로 조정)",
+  "documented_times_recall_A_A2": "24/29",
+  "source_compare_9videos_A_A2": "194 -> 120 (내려간 74개 원본 대조 확인, 판정 틀림 0)",
+  "kept_after_compare_judged": "맞음 32 · low 15 · 틀림 7, 나머지 판정 없음",
+  "travel_3videos_ABC": "본 11 중 맞음 5 (대부분 low)",
+  "B_C_precision": "약 1/5",
+  "runtime": "편당 29~124초 (--job 포함, CPU)"
+ },
+ "estimated": {
+  "values": {},
+  "confidence": "원본 대조 문턱(d>=6, 0.2배, 99% 값 24)은 같은 강의 계열 9편으로 정함. 독립 검증 아님"
+ },
+ "unknown": [
+  "다른 원본(여행·썰 강의)에서 원본 대조 정확도",
+  "props.json 형식이 아닌 편집기 결과물"
+ ],
+ "purpose": "완성본에서 0.5초 미만 화면 결함 후보를 뽑고, 원본에서 온 전환은 분리한다",
+ "apply_when": [
+  "렌더 후 검수 (A/A2 만 본다)"
+ ],
+ "avoid_when": [
+  "B·C 등급을 결함 목록으로 쓰기"
+ ],
+ "genres": {
+  "설명·강의": "적용"
+ },
+ "tools": [
+  "ffmpeg",
+  "numpy"
+ ],
+ "license": "",
+ "implementation": {
+  "method": "192x108 흑백 전 프레임의 밝기·프레임 차이로 black/flash/dip/pop 판정, 3x3 칸 비교로 A2. --job 이면 원본 같은 시각을 디코딩해 같은 변화면 tier S (완전히 검은 판은 유지).",
+  "code": "analyze/transqc.py",
+  "preset": "--job <시스템>/jobs/<날짜>"
+ },
+ "tests": [
+  "tests/test_transqc.py",
+  "2026-12-29 04시 kb2 재실행: 합성 시험 ALL OK (실제 영상·원본 시험은 환경 변수 없어 건너뜀)"
+ ],
+ "qc": {
+  "report": "research/findings/2026-12-29_transqc_source.md",
+  "result": "정답 12/12 유지, A+A2 -38%"
+ },
+ "comparison": "vlab 급단절·정지 검사로는 안 보이는 1~15프레임 결함을 본다",
+ "failures": [
+  "밀기 전환 비침과 정상 밀기를 구분 못 함",
+  "원본이 없으면 시연 녹화 안 변화가 A2 오탐",
+  "원본 변화와 편집 변화가 같은 프레임이면 S 로 내릴 수 있음",
+  "매우 느린 확대 뒤 pop 놓침"
+ ],
+ "stable_version": "",
+ "applied_in": [],
+ "performance": "디코드 편당 약 2분, 원본 대조 9편 합 약 4분",
+ "history": [
+  {
+   "at": "2026-12-23",
+   "change": "최초 구현, 2차에서 칸 비교(A2)·오탐 필터"
+  },
+  {
+   "at": "2026-12-23",
+   "change": "하드 컷을 pop 에서 제외"
+  },
+  {
+   "at": "2026-12-29",
+   "change": "--job 원본 대조(tier S) 추가"
+  }
+ ]
+}

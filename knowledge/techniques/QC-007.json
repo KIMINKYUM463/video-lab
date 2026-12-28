@@ -1,0 +1,77 @@
+{
+ "id": "QC-007",
+ "name": "원고 자막 대조 subqc (원본에 박힌 자막 OCR 과 완성본 자막 비교)",
+ "category": "검수/자막",
+ "status": "테스트 중",
+ "version": "0.1.0",
+ "analyzed_at": "2026-12-29",
+ "agent": "kb2 (기록), 구현: subfix",
+ "references": [
+  "research/findings/2026-12-29_subqc.md",
+  "docs/QC.md"
+ ],
+ "observed": "원본 강의에 정답 원고 자막이 박혀 있는데 완성본 자막은 받아쓰기 표기를 써서 오기(숫자·동음·빠진 말)가 남는다.",
+ "measured": {
+  "known_typos_recall": "8/8 (원고 자막 있는 1편), 검수 문서 항목 12/14 (못 찾은 2건은 대소문자, 비교 안 함)",
+  "false_candidates": "30 중 8 (7개 ocr_like, ocr_like 빼면 23 중 1)",
+  "coverage_with_script": "자막 227/266줄 (85%)",
+  "coverage_without_script": "0~1% (3편)",
+  "screen_fallback": "12-28 10 중 맞음 6, 다른 2편 26 중 0",
+  "qcall_12-28_vs_review": "자막 낱말·브랜드 오기 0/8",
+  "runtime": "첫 실행 편당 8~12분(추출 3~7 + OCR 약 5), 캐시 뒤 1~2분. qcall 실측 333~706초"
+ },
+ "estimated": {
+  "values": {},
+  "confidence": "정답 있는 편이 1편이고 문턱도 그 편과 같은 원본 계열에 맞춤. 독립 검증 아님"
+ },
+ "unknown": [
+  "다른 원고 자막 형식(위치·색·상자)",
+  "원고와 어미·조사가 다른 줄이 실제 오기인지(청취 안 함)"
+ ],
+ "purpose": "자막 오기를 원고 기준으로 후보 목록화한다",
+ "apply_when": [
+  "원본 아래에 원고 자막이 박힌 강의로 편집한 job"
+ ],
+ "avoid_when": [
+  "원고 자막이 없는 원본 (qcall 에서는 --skip subqc)",
+  "--screen 결과를 확인 없이 적용"
+ ],
+ "genres": {
+  "설명·강의": "적용"
+ },
+ "tools": [
+  "ffmpeg",
+  "Windows 내장 OCR (analyze/ocr_win.ps1)",
+  "numpy"
+ ],
+ "license": "",
+ "implementation": {
+  "method": "자막 시각의 원본 아래 띠를 0.4초 간격으로 세 방식 OCR, 글자 단위 정렬, 세 읽기 합의. 종류 num/num_fmt/latin/word/missing/ocr_like.",
+  "code": "analyze/subqc.py",
+  "preset": "<job> --work DIR [--sheet] [--screen]"
+ },
+ "tests": [
+  "tests/test_subqc.py",
+  "2026-12-29 04시 kb2 재실행: 합성 시험 ALL OK (실제 영상·원본 시험은 환경 변수 없어 건너뜀)"
+ ],
+ "qc": {
+  "report": "research/findings/2026-12-29_subqc.md",
+  "result": "원고 있는 편 8/8, 없는 편은 대조 불가"
+ },
+ "comparison": "사람의 원고 1:1 대조를 후보 목록 확인으로 줄임",
+ "failures": [
+  "원본 폭 1920 가정",
+  "OCR 오독(자모 한 쌍 차이)",
+  "가운데 정렬 장표 캡션을 원고로 읽음",
+  "서론·결론 카메라 구간은 대조 못 함"
+ ],
+ "stable_version": "",
+ "applied_in": [],
+ "performance": "GPU·외부 API 없음",
+ "history": [
+  {
+   "at": "2026-12-29",
+   "change": "최초 구현"
+  }
+ ]
+}

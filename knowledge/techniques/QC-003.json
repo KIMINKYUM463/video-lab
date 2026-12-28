@@ -8,7 +8,9 @@
  "agent": "ovl-1223",
  "references": [
   "research/findings/2026-12-23_overlapqc.md (2차 절)",
-  "knowledge/techniques/QC-002.json"
+  "knowledge/techniques/QC-002.json",
+  "research/findings/2026-12-29_propsqc_fonts.md",
+  "research/findings/2026-12-29_travel_qc_tools.md"
  ],
  "observed": "12-24 로고가 카드 첫 글자를 22구간 가렸고, 12-25 '단가'→'단기', 12-26 '5분'→'5ᄇ' 은 편집기 fit() 의 em 추정이 실제 글꼴·이모지 폭보다 작아 글줄이 넘친 것. 완성본 검사(QC-002)로는 로고·넘침을 못 잡았다.",
  "measured": {
@@ -16,11 +18,17 @@
   "extra_recall": "21/22 (overlapqc 13/22)",
   "logo_12_24": "8/8 (overlapqc 0/8)",
   "false_pos_per_video": "0/3/1/2/0 (12-23~27), 애매(녹화 크롭·덮음) 7/7/12/11/8",
-  "runtime": "편당 1~4분, --no-src 1초 안"
+  "runtime": "편당 1~4분, --no-src 1초 안",
+  "serif_line_overflow": "10/10 (잘림 6/6, 오탐 0/4). 고치기 전 잘림 1/6",
+  "truth_12-23_after_fonts": "high 13/13, extra 12/22 (변화 없음)",
+  "new_candidates_10videos_after_fonts": "26건: 맞음 19 · 애매 6 · 틀림 1",
+  "travel_3videos_card_text": "본 11 중 맞음 10",
+  "travel_3videos_crop_clip": "본 23 중 맞음 22 (대부분 low)",
+  "travel_3videos_badge_subtext": "badge 0/2, sub_text 0/3"
  },
  "estimated": {
   "values": {
-   "emoji_width_em": 1.2
+   "emoji_width_em": 1.373
   },
   "confidence": "이 채널 5편, 테마 k2·k3·k4·k6·t9 만 확인"
  },
@@ -32,7 +40,8 @@
  "purpose": "렌더 전에 글자 가림·잘림을 막는다(완성본 검사보다 싸고 로고·넘침을 정확히 잡음)",
  "apply_when": [
   "시스템/jobs/<날짜> props 가 있는 AI윙스랩 편집 결과 검수",
-  "렌더 전 미리보기 단계"
+  "렌더 전 미리보기 단계",
+  "명조 글줄이 있는 편: --no-src 로 overflow 0 확인 (1초 안)"
  ],
  "avoid_when": [
   "props 구조(win/crops/events)가 다른 편집 엔진"
@@ -64,7 +73,9 @@
  "comparison": "overlapqc(QC-002) 대비 로고 8건·글줄 넘침 1건 추가로 잡고 틀림 영상당 5~12 → 0~3. 녹화 화면 크롭 '애매' 후보는 영상당 7~12 남음.",
  "failures": [
   "1초짜리 녹화 잘림은 2샘플 규칙에 걸려 놓침(12-23 17:29)",
-  "녹화 화면 위 카드·확대 크롭은 의도 여부를 못 가림(애매로 남김)"
+  "녹화 화면 위 카드·확대 크롭은 의도 여부를 못 가림(애매로 남김)",
+  "여행 편에서 카드 겹침 3곳·크롭 잘림 3곳 놓침 (글꼴 실측 반영 전 측정)",
+  "대체 글꼴 폭·창 테두리 일부는 프레임 확인 없음"
  ],
  "stable_version": "",
  "applied_in": [],
@@ -75,9 +86,13 @@
    "change": "최초 구현 (ovl-1223 2차), props4 기준 검증"
   },
   {
-   "date": "2026-12-23",
    "agent": "ovl-1223",
-   "change": "crop_panel 분리: 정답 밖 crop_clip 7/7/9/6/6 → 0/3/3/2/1, high 13/13 유지. 고치기 전·후 비교(compare_fix.py) 추가."
+   "change": "crop_panel 분리: 정답 밖 crop_clip 7/7/9/6/6 → 0/3/3/2/1, high 13/13 유지. 고치기 전·후 비교(compare_fix.py) 추가.",
+   "at": "2026-12-23"
+  },
+  {
+   "at": "2026-12-29",
+   "change": "글꼴 파일 실측 폭(명조 가짜 굵게·이모지 1.373em), 여행 테마 k7~k11, 줄마다 overflow"
   }
  ]
 }
