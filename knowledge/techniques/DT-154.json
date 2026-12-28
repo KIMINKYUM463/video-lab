@@ -1,74 +1,79 @@
 {
- "id": "DT-154",
- "name": "진입장벽 막대 비교 (높은 회색 2개 vs 낮은 초록 1개)",
- "category": "diagram",
- "status": "분석 완료",
- "version": "0.1.0",
- "analyzed_at": "2026-12-29",
- "agent": "kb",
- "references": [
-  {
-   "channel": "ZnOIxdtojSQ",
-   "video_url": "https://www.youtube.com/watch?v=ZnOIxdtojSQ",
-   "range": {
-    "t0": 105,
-    "t1": 110,
-    "f0": null,
-    "f1": null
-   }
-  }
- ],
- "observed": "진행자 옆에 회색 높은 막대(유튜브·애드센스)와 초록 낮은 막대(애드포스트).",
- "measured": {
-  "evidence": "daily 기록 인용 — ZnOIxdtojSQ 약 105~110초 | 배치·색 화면 확인. 솟는 움직임·방사 강조는 Gemini 설명만",
-  "source_entry": "research/daily/2026-12-27.md",
-  "verified_by": "kb 는 프레임을 다시 보지 않고 daily 기록을 옮김"
- },
- "estimated": {
-  "values": {
-   "channel_fit": "높음",
-   "fit_by_format": "인터뷰 높음 / 강의 높음 / 숏폼 높음",
-   "build_cost": "작음",
-   "shoot": "편집만",
-   "existing_effect_pair": "compare 는 글자 VS 상자. 막대 높이 비교 없음"
+  "id": "DT-154",
+  "name": "진입장벽 막대 비교 (높은 회색 2개 vs 낮은 초록 1개)",
+  "category": "diagram",
+  "status": "구현 완료",
+  "version": "0.1.0",
+  "analyzed_at": "2026-12-29",
+  "agent": "kb",
+  "references": [
+    {
+      "channel": "ZnOIxdtojSQ",
+      "video_url": "https://www.youtube.com/watch?v=ZnOIxdtojSQ",
+      "range": {
+        "t0": 105,
+        "t1": 110,
+        "f0": null,
+        "f1": null
+      }
+    }
+  ],
+  "observed": "진행자 옆에 회색 높은 막대(유튜브·애드센스)와 초록 낮은 막대(애드포스트).",
+  "measured": {
+    "evidence": "daily 기록 인용 — ZnOIxdtojSQ 약 105~110초 | 배치·색 화면 확인. 솟는 움직임·방사 강조는 Gemini 설명만",
+    "source_entry": "research/daily/2026-12-27.md",
+    "verified_by": "kb 는 프레임을 다시 보지 않고 daily 기록을 옮김"
   },
-  "confidence": "가설(시청 효과 미검증, 조회수와는 상관일 뿐)"
- },
- "unknown": [
-  "움직임·등장 방식은 정지 프레임이라 확인 못 함",
-  "원본 해상도 글자·색 값",
-  "시청 효과",
-  "kb 는 원본 프레임을 다시 확인하지 않음"
- ],
- "purpose": "초보도 시작할 수 있는 이유를 말할 때",
- "apply_when": [
-  "초보도 시작할 수 있는 이유를 말할 때"
- ],
- "avoid_when": [
-  "[가설, 원본 기록에 없음] 높이에 정량 근거가 있는 것처럼 보이면 안 될 때"
- ],
- "genres": {},
- "tools": [],
- "license": "",
- "implementation": {
-  "method": "구현 없음(연구 기록만)",
-  "code": "",
-  "preset": ""
- },
- "tests": [],
- "qc": {
-  "report": "",
-  "result": ""
- },
- "comparison": "compare 는 글자 VS 상자. 막대 높이 비교 없음",
- "failures": [],
- "stable_version": "",
- "applied_in": [],
- "performance": "",
- "history": [
-  {
-   "at": "2026-12-29",
-   "change": "kb: daily 12-27 항목을 기술 DB 로 등록. 근거: ZnOIxdtojSQ 약 105~110초"
-  }
- ]
+  "estimated": {
+    "values": {
+      "channel_fit": "높음",
+      "fit_by_format": "인터뷰 높음 / 강의 높음 / 숏폼 높음",
+      "build_cost": "작음",
+      "shoot": "편집만",
+      "existing_effect_pair": "compare 는 글자 VS 상자. 막대 높이 비교 없음"
+    },
+    "confidence": "가설(시청 효과 미검증, 조회수와는 상관일 뿐)"
+  },
+  "unknown": [
+    "움직임·등장 방식은 정지 프레임이라 확인 못 함",
+    "원본 해상도 글자·색 값",
+    "시청 효과",
+    "kb 는 원본 프레임을 다시 확인하지 않음"
+  ],
+  "purpose": "초보도 시작할 수 있는 이유를 말할 때",
+  "apply_when": [
+    "초보도 시작할 수 있는 이유를 말할 때"
+  ],
+  "avoid_when": [
+    "[가설, 원본 기록에 없음] 높이에 정량 근거가 있는 것처럼 보이면 안 될 때"
+  ],
+  "genres": {},
+  "tools": [],
+  "license": "",
+  "implementation": {
+    "method": "구현 없음(연구 기록만)",
+    "code": "effects/wings/Bars.tsx (bars)",
+    "preset": "",
+    "doc": "research/findings/2026-12-29_new_effects.md"
+  },
+  "tests": [],
+  "qc": {
+    "report": "",
+    "result": ""
+  },
+  "comparison": "compare 는 글자 VS 상자. 막대 높이 비교 없음",
+  "failures": [],
+  "stable_version": "",
+  "applied_in": [],
+  "performance": "",
+  "history": [
+    {
+      "at": "2026-12-29",
+      "change": "kb: daily 12-27 항목을 기술 DB 로 등록. 근거: ZnOIxdtojSQ 약 105~110초"
+    },
+    {
+      "date": "2026-12-29",
+      "change": "효과 구현·설치기 등록(47개판)"
+    }
+  ]
 }

@@ -1,4 +1,4 @@
-"""AI윙스 편집 프로그램에 화면 효과를 넣는다 (사용법: docs/EFFECTS.md). 원본은 Wings.tsx.bak·render_wings.mjs.bak 으로 남긴다.
+"""AI윙스 편집 프로그램에 화면 효과 47개를 넣는다 (사용법: docs/EFFECTS.md. 새 파일 10개: DT·Evidence·Score·Count·Guide·Myth·Keys·Note·Bars.tsx, fit.ts). 원본은 Wings.tsx.bak·render_wings.mjs.bak 으로 남긴다.
 
 python scripts/install_effects.py "<ai-wings-interview-edit 폴더>"              설치 (v0.3.0~v0.8.0 설치본도 같은 명령으로 올라간다)
 python scripts/install_effects.py "<ai-wings-interview-edit 폴더>" --uninstall  효과를 넣기 전 원본으로 되돌리기
@@ -10,9 +10,9 @@ from pathlib import Path
 
 WINGS, RENDER = "editor/src/wings/Wings.tsx", "editor/render_wings.mjs"
 EFFECTS = Path(__file__).resolve().parents[1] / "effects"
-NEW = {f"editor/src/wings/{n}": EFFECTS / "wings" / n for n in ("DT.tsx", "Evidence.tsx", "Score.tsx", "Count.tsx", "Guide.tsx", "Myth.tsx", "fit.ts")}
+NEW = {f"editor/src/wings/{n}": EFFECTS / "wings" / n for n in ("DT.tsx", "Evidence.tsx", "Score.tsx", "Count.tsx", "Guide.tsx", "Myth.tsx", "Keys.tsx", "Note.tsx", "Bars.tsx", "fit.ts")}
 MARK = "editor/.wings-effects.json"  # 설치한 파일의 해시. 되돌릴 때 그 뒤에 사용자가 고쳤는지 안다
-DONE = ["sumtype: SumType", "numswap: NumSwap", "capture: Capture", "scorebar: ScoreBar", "myth: Myth", "countlist: CountList", "callout: Callout"]
+DONE = ["sumtype: SumType", "numswap: NumSwap", "capture: Capture", "scorebar: ScoreBar", "myth: Myth", "countlist: CountList", "callout: Callout", "keys: Keys", "promptcard: PromptCard", "bars: Bars"]
 # 예전 배포판이 설치한 결과 (줄바꿈을 LF 로 맞춘 sha256). 이 목록에 없으면 사용자가 고친 것으로 보고 멈춘다
 OLD = {
     WINGS: {"cb37064e051587350a784b5444cd1b441b7434c68e7a98462b0d12b807d7fdec",   # v0.3.0
@@ -116,7 +116,7 @@ def install(root):
     rec = json.dumps({r: sha(b) for r, b in made.items()}, indent=1).encode()
     # Wings.tsx 를 맨 나중에: 그 전에 강제 종료돼도 같은 명령을 다시 실행하면 이어서 된다
     commit(root, {**{r + ".bak": b for r, b in base.items()}, **{r: b for r, b in made.items() if r != WINGS}, MARK: rec, WINGS: made[WINGS]})
-    print("설치 완료: 화면 효과 39개 (docs/EFFECTS.md)")
+    print("설치 완료: 화면 효과 47개 (docs/EFFECTS.md)")
 
 
 def main(args):

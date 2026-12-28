@@ -1,74 +1,79 @@
 {
- "id": "DT-143",
- "name": "'일시정지해서 복사하세요' 프롬프트 카드",
- "category": "overlay",
- "status": "분석 완료",
- "version": "0.1.0",
- "analyzed_at": "2026-12-29",
- "agent": "kb",
- "references": [
-  {
-   "channel": "bqNiyRe1gaY",
-   "video_url": "https://www.youtube.com/watch?v=bqNiyRe1gaY",
-   "range": {
-    "t0": 100,
-    "t1": null,
-    "f0": null,
-    "f1": null
-   }
-  }
- ],
- "observed": "흐린 화자 화면 위 프롬프트 전문 카드(제목 \"PROMPTING IN PROGRESS...\") + 하단 주황 알약 배지.",
- "measured": {
-  "evidence": "daily 기록 인용 — bqNiyRe1gaY 약 100초 | 카드와 제목은 화면 확인. 배지 문구·슬라이드 인은 Gemini 설명만",
-  "source_entry": "research/daily/2026-12-25.md",
-  "verified_by": "kb 는 프레임을 다시 보지 않고 daily 기록을 옮김"
- },
- "estimated": {
-  "values": {
-   "channel_fit": "높음",
-   "fit_by_format": "인터뷰 낮음 / 강의 높음 / 숏폼 높음",
-   "build_cost": "작음",
-   "shoot": "편집만",
-   "existing_effect_pair": "typed 는 25자 안쪽 알약. 긴 프롬프트 전문 카드는 없음"
+  "id": "DT-143",
+  "name": "'일시정지해서 복사하세요' 프롬프트 카드",
+  "category": "overlay",
+  "status": "구현 완료",
+  "version": "0.1.0",
+  "analyzed_at": "2026-12-29",
+  "agent": "kb",
+  "references": [
+    {
+      "channel": "bqNiyRe1gaY",
+      "video_url": "https://www.youtube.com/watch?v=bqNiyRe1gaY",
+      "range": {
+        "t0": 100,
+        "t1": null,
+        "f0": null,
+        "f1": null
+      }
+    }
+  ],
+  "observed": "흐린 화자 화면 위 프롬프트 전문 카드(제목 \"PROMPTING IN PROGRESS...\") + 하단 주황 알약 배지.",
+  "measured": {
+    "evidence": "daily 기록 인용 — bqNiyRe1gaY 약 100초 | 카드와 제목은 화면 확인. 배지 문구·슬라이드 인은 Gemini 설명만",
+    "source_entry": "research/daily/2026-12-25.md",
+    "verified_by": "kb 는 프레임을 다시 보지 않고 daily 기록을 옮김"
   },
-  "confidence": "가설(시청 효과 미검증, 조회수와는 상관일 뿐)"
- },
- "unknown": [
-  "움직임·등장 방식은 정지 프레임이라 확인 못 함",
-  "원본 해상도 글자·색 값",
-  "시청 효과",
-  "kb 는 원본 프레임을 다시 확인하지 않음"
- ],
- "purpose": "시청자가 따라 칠 프롬프트를 말할 때 3~5초",
- "apply_when": [
-  "시청자가 따라 칠 프롬프트를 말할 때 3~5초"
- ],
- "avoid_when": [
-  "[가설, 원본 기록에 없음] API 키·개인정보가 든 글, 카드에 안 들어가는 긴 글"
- ],
- "genres": {},
- "tools": [],
- "license": "",
- "implementation": {
-  "method": "구현 없음(연구 기록만)",
-  "code": "",
-  "preset": ""
- },
- "tests": [],
- "qc": {
-  "report": "",
-  "result": ""
- },
- "comparison": "typed 는 25자 안쪽 알약. 긴 프롬프트 전문 카드는 없음",
- "failures": [],
- "stable_version": "",
- "applied_in": [],
- "performance": "",
- "history": [
-  {
-   "at": "2026-12-29",
-   "change": "kb: daily 12-25 항목을 기술 DB 로 등록. 근거: bqNiyRe1gaY 약 100초"
-  }
- ]
+  "estimated": {
+    "values": {
+      "channel_fit": "높음",
+      "fit_by_format": "인터뷰 낮음 / 강의 높음 / 숏폼 높음",
+      "build_cost": "작음",
+      "shoot": "편집만",
+      "existing_effect_pair": "typed 는 25자 안쪽 알약. 긴 프롬프트 전문 카드는 없음"
+    },
+    "confidence": "가설(시청 효과 미검증, 조회수와는 상관일 뿐)"
+  },
+  "unknown": [
+    "움직임·등장 방식은 정지 프레임이라 확인 못 함",
+    "원본 해상도 글자·색 값",
+    "시청 효과",
+    "kb 는 원본 프레임을 다시 확인하지 않음"
+  ],
+  "purpose": "시청자가 따라 칠 프롬프트를 말할 때 3~5초",
+  "apply_when": [
+    "시청자가 따라 칠 프롬프트를 말할 때 3~5초"
+  ],
+  "avoid_when": [
+    "[가설, 원본 기록에 없음] API 키·개인정보가 든 글, 카드에 안 들어가는 긴 글"
+  ],
+  "genres": {},
+  "tools": [],
+  "license": "",
+  "implementation": {
+    "method": "구현 없음(연구 기록만)",
+    "code": "effects/wings/Note.tsx (promptcard)",
+    "preset": "",
+    "doc": "research/findings/2026-12-29_new_effects.md"
+  },
+  "tests": [],
+  "qc": {
+    "report": "",
+    "result": ""
+  },
+  "comparison": "typed 는 25자 안쪽 알약. 긴 프롬프트 전문 카드는 없음",
+  "failures": [],
+  "stable_version": "",
+  "applied_in": [],
+  "performance": "",
+  "history": [
+    {
+      "at": "2026-12-29",
+      "change": "kb: daily 12-25 항목을 기술 DB 로 등록. 근거: bqNiyRe1gaY 약 100초"
+    },
+    {
+      "date": "2026-12-29",
+      "change": "효과 구현·설치기 등록(47개판)"
+    }
+  ]
 }
