@@ -26,6 +26,7 @@
 사용
   렌더 전:  python analyze/qcall.py <jobs>/<날짜>
   렌더 후:  python analyze/qcall.py <jobs>/<날짜> --mp4 <완성>/<날짜>_최종.mp4 [--format auto|lecture|travel] [--out DIR] [--jobs 2] [--skip subqc,ghostqc]
+  자막 받아쓰기 대조: ... --asr [small]   (subqc 에 넘김, 렌더 후 heard.json 이 있을 때 의미 있음, CPU 약 5분 + CPU_ASR 잠금은 호출하는 쪽이 잡는다)
   다시 묶기만: python analyze/qcall.py <job> --mp4 ... --reuse   (tools/ 에 있는 결과 json 을 다시 읽음, 도구 재실행 안 함)
             (도구 상태·실행 초는 지난 qcall.json 에서 이어받음)
 설정: --jobs 동시에 돌릴 도구 수(기본 2, PC 공유), --timeout 도구당 초(기본 3600). 진행 표시: 30초마다 실행 중 도구와 경과 시간.
@@ -114,7 +115,7 @@ def detect_format(job):
 
 
 # ---------- 도구 실행 ----------
-def plan(job, mp4, fmt, out, skip=()):
+def plan(job, mp4, fmt, out, skip=(), asr=None):
     """[(이름, 명령, 환경 덮어쓰기, 결과 json 경로)]"""
     py, T = sys.executable, out / "tools"
     job = Path(job)
@@ -123,7 +124,7 @@ def plan(job, mp4, fmt, out, skip=()):
         ("cutaudit", [py, str(AN / "cutaudit.py"), "jobs", str(job), "--json", str(T / "cutaudit.json")] + (["--final", str(mp4)] if mp4 else []),
          {}, T / "cutaudit.json"),
         ("ghostqc", [py, str(AN / "ghostqc.py"), str(job), "--json", str(T / "ghostqc.json")], {}, T / "ghostqc.json"),
-        ("subqc", [py, str(AN / "subqc.py"), str(job), "--work", str(T / "subqc"), "--json", str(T / "subqc.json")], {}, T / "subqc.json"),
+        ("subqc", [py, str(AN / "subqc.py"), str(job), "--work", str(T / "subqc"), "--json", str(T / "subqc.json")] + (["--asr", asr] if asr else []), {}, T / "subqc.json"),
     ]
     if mp4:
         mp4 = Path(mp4)
@@ -282,15 +283,34 @@ def from_transqc(r):
     return out
 
 
+# subqc 원고 없는 검사(2026-12-29_subqc.md 2차)의 심각도·문구. 띠 대조(replace/extra/missing)는 kind 로 SEV_MAP 을 쓴다.
+# lex·rule 22편 8/8 맞음, drop 22편 104 중 100 이 완성본 받아쓰기에 있음 → medium. asr·card 는 받아쓰기 둘의 일치라 low, 띄어쓰기만(lex_space) low.
+SUBQC_TAG = {
+    "lex": ("medium", "사전 표기와 다름: 자막 [{said}] → 사전 [{ref}]"),
+    "lex_space": ("low", "띄어쓰기만 사전과 다름: 자막 [{said}] → 사전 [{ref}]"),
+    "rule": ("medium", "표기 규칙('-엇-'·줄 첫머리 조각): 자막 [{said}] → [{ref}]"),
+    "drop": ("medium", "클립 첫 낱말이 자막에서 빠짐: [{ref}]"),
+    "asr": ("low", "받아쓰기와 다름: 자막 [{said}] → 들은 말 [{ref}]"),
+    "asr_missing": ("low", "받아쓰기에만 있는 말(자막 누락): [{ref}]"),
+    "asr_extra": ("low", "자막에만 있는 말(유령 단어일 수 있음): [{said}]"),
+    "card": ("low", "카드 낱말과 다름: 자막 [{said}] → 카드 [{ref}]"),
+    "screen": ("low", "장표 글자와 다름: 자막 [{said}] → 장표 [{ref}]"),
+}
+
+
 def from_subqc(r):
     out = []
     for c in r.get("cands", []):
-        sev = SEV_MAP.get(("subqc", c.get("kind")), "low")
+        tag = c.get("tag")
+        if tag in SUBQC_TAG:
+            sev, fmt = SUBQC_TAG[tag]
+            what = fmt.format(said=c.get("said") or "", ref=c.get("ref") or "")
+        else:   # 원본에 박힌 원고 자막 띠 대조(replace/extra/missing)
+            sev = SEV_MAP.get(("subqc", c.get("kind")), "low")
+            what = f"원고 자막과 다름: 자막 [{c.get('said') or ''}] → 원고 [{c.get('ref')}]"
         if c.get("unstable") and sev != "low":
             sev = "low"
-        if c.get("tag") == "screen":
-            sev = "low"
-        out.append(it(c["t"], c["t"], "subqc", f"{c.get('tag')}:{c.get('kind')}", sev, f"자막 [{c.get('said') or ''}] → 원고 [{c.get('ref')}]" + (" (OCR 불안정)" if c.get("unstable") else ""),
+        out.append(it(c["t"], c["t"], "subqc", f"{tag}:{c.get('kind')}", sev, what + (" (OCR 불안정)" if c.get("unstable") else ""),
                       f"자막 줄 '{c.get('sub_text')}' → '{c.get('fix')}'"))
     return out
 
@@ -391,6 +411,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description="렌더 전·후 검사 한 번에")
     ap.add_argument("job"); ap.add_argument("--mp4"); ap.add_argument("--format", default="auto", choices=["auto", "lecture", "travel"])
     ap.add_argument("--out"); ap.add_argument("--jobs", type=int, default=2); ap.add_argument("--timeout", type=int, default=3600)
+    ap.add_argument("--asr", nargs="?", const="small", help="subqc 에 --asr [모델] 을 넘김(기본 끔). CPU faster-whisper small, 편당 약 5분. "
+                    "job 의 heard.json(완성본 받아쓰기)이 있어야 받아쓰기 둘의 투표로 asr 후보가 나오므로 렌더 후에만 의미 있음(렌더 전엔 card 만 더함)")
     ap.add_argument("--skip", default="", help="건너뛸 도구 이름(쉼표)"); ap.add_argument("--reuse", action="store_true", help="tools/ 결과를 다시 읽기만")
     a = ap.parse_args(argv)
     job = Path(a.job).resolve()
@@ -404,7 +426,7 @@ def main(argv=None):
     if a.format != "auto":
         fmt, why = a.format, f"--format {a.format} (자동 판별은 {fmt}: {why})"
     skip = [x for x in a.skip.split(",") if x]
-    steps = plan(job, a.mp4, fmt, out, skip)
+    steps = plan(job, a.mp4, fmt, out, skip, a.asr)
     print(f"qcall {job.name} 형식 {fmt} ({why}), 도구 {len(steps)}개: {', '.join(s[0] for s in steps)}")
     t0 = time.time()
     if a.reuse:   # 지난 실행의 상태·초는 qcall.json 에서 이어받는다

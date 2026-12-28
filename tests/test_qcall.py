@@ -69,6 +69,17 @@ def test_normalize():
     s = q.from_subqc(dict(cands=[dict(t=1, kind="num", tag="replace", said="3", ref="5", sub_text="3개", fix="5개", unstable=False),
                                  dict(t=2, kind="num", tag="replace", said="3", ref="5", sub_text="3개", fix="5개", unstable=True)]))
     assert [i["sev"] for i in s] == ["medium", "low"]
+    assert "원고" in s[0]["what"]
+    # 원고 없는 검사(2026-12-29_subqc.md 2차): 종류별 문구·심각도
+    tags = ["lex", "lex_space", "rule", "drop", "asr", "asr_missing", "asr_extra", "card"]
+    s2 = q.from_subqc(dict(cands=[dict(t=i, kind="word", tag=g, said="엠베서더" if g != "drop" else "", ref="앰배서더", sub_text="x", fix="y", unstable=False)
+                                  for i, g in enumerate(tags)]))
+    assert [i["sev"] for i in s2] == ["medium", "low", "medium", "medium", "low", "low", "low", "low"], s2
+    assert all("원고" not in i["what"] for i in s2), [i["what"] for i in s2]
+    assert "사전" in s2[0]["what"] and "빠짐" in s2[3]["what"] and "받아쓰기" in s2[4]["what"] and "카드" in s2[7]["what"]
+    # --asr 는 subqc 명령에만 붙는다
+    cmd = lambda asr: next(c for n, c, *_ in q.plan(Path("j"), None, "travel", Path("o"), asr=asr) if n == "subqc")
+    assert cmd(None)[-1] != "small" and cmd("small")[-2:] == ["--asr", "small"]
     lo = q.from_loudness(dict(integrated_lufs=-16.0, true_peak_dbtp=-0.5))
     assert [(i["kind"], i["sev"]) for i in lo] == [("lufs", "medium"), ("tp", "medium")]
     assert q.from_loudness(dict(integrated_lufs=-14.1, true_peak_dbtp=-1.6)) == []

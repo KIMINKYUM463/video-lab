@@ -7,13 +7,14 @@
 ```
 python analyze/qcall.py <시스템>/jobs/<날짜>                                   # 렌더 전 (props·원본만)
 python analyze/qcall.py <시스템>/jobs/<날짜> --mp4 <완성>/<날짜>/<날짜>_최종.mp4  # 렌더 전 + 렌더 후
-  [--format auto|lecture|travel] [--out DIR] [--jobs 2] [--skip subqc,ghostqc] [--timeout 3600] [--reuse]
+  [--format auto|lecture|travel] [--out DIR] [--jobs 2] [--skip subqc,ghostqc] [--timeout 3600] [--reuse] [--asr [small]]
 ```
 - 결과: `<out>/qcall.md`(심각도순 표: 시각·심각도·도구·무엇·고치는 법 + 도구별 실행 상태·초), `<out>/qcall.json`, `<out>/tools/`(도구별 원래 json·log, overlapqc 후보 프레임 jpg).
 - out 기본값: `QCALL_OUT` 환경 변수 > `lab/../lab-work/qcall` 아래 `<job 이름>`. 보고서에는 영상 문구가 들어가므로 lab 안(git)에 두지 않는다.
 - 도구마다 별도 프로세스로 돈다. 하나가 죽거나 시간을 넘기면 보고서 '도구 실행' 표에 `fail` 과 오류 끝 두 줄이 적히고 나머지는 끝까지 돈다.
 - 30초마다 실행 중인 도구와 경과 초를 찍는다. `--jobs` 는 동시에 돌릴 도구 수(PC 공유 규칙상 기본 2).
 - `--reuse`: 도구를 다시 돌리지 않고 `tools/` 결과만 다시 묶는다(심각도 표·묶기 규칙을 바꿨을 때).
+- `--asr [모델]`: subqc 에 `--asr` 를 넘긴다(기본 끔). CPU faster-whisper small 로 job 클립 소리를 받아써(편당 약 5~7분) 완성본 받아쓰기(job 의 heard.json)와 투표한다. heard.json 은 렌더 뒤에 생기므로 렌더 후에만 의미 있다(렌더 전엔 card 후보만 더함). 공유 규칙의 CPU_ASR 잠금은 부르는 쪽이 잡는다.
 - GPU 를 쓰는 단계는 없다. cutaudit `--asr`(CPU Whisper)·vlab words 는 넣지 않았다(보고서에 '건너뜀').
 
 ### 무엇을 언제 돌리나
@@ -22,7 +23,8 @@ python analyze/qcall.py <시스템>/jobs/<날짜> --mp4 <완성>/<날짜>/<날�
 | 렌더 전 | propsqc(원본 장표 프레임 포함) | props.json, 원본 | 73~107초 |
 | 렌더 전 | cutaudit jobs | props.json, 원본 소리, stt | 5~24초 |
 | 렌더 전 | ghostqc | props.json subs, 원본 소리, stt, heard.json(있으면) | 2~20초 |
-| 렌더 전 | subqc | props.json subs, 원본 하단 원고 자막, Windows 내장 OCR | 333~706초(OCR). 원본에 박힌 자막이 없으면 대조 0줄 |
+| 렌더 전 | subqc | props.json subs, 원본 하단 원고 자막(Windows 내장 OCR), 원본 stt | 333~706초(띠 OCR, 캐시 있으면 수 초). 원고 없는 검사 lex·rule·drop 은 늘 돈다(1초 안팎) |
+| 렌더 후(선택) | subqc --asr (`qcall --asr`) | 위 + heard.json | 12-28-19 409초(띠 OCR 캐시 있음, CPU small) |
 | 렌더 후 | overlapqc + 형식 옵션 | 완성 mp4 | 9.4분 영상 79~103초, 19분 영상 221~283초 |
 | 렌더 후 | transqc --job | 완성 mp4, job, 원본 | 29~124초 (전 프레임 192x108 디코드 + 후보마다 원본 3초) |
 | 렌더 후 | cutaudit --final | 위 + 완성 mp4 | 9~14초 |
@@ -36,10 +38,10 @@ python analyze/qcall.py <시스템>/jobs/<날짜> --mp4 <완성>/<날짜>/<날�
 catalog 를 못 읽으면 테마 이름: k7 탑승권·k8 엽서·k9 지도 핀·k10 사진 앨범·k11 호텔 키카드·t10·t11(여행 오렌지·민트) = travel.
 테마만으로는 못 가른다: k1~k6 은 12-19-07~12-21-19(여행 원본)와 12-21-21~12-26(농수산 원본)에 둘 다 쓰였다.
 
-| 형식 | overlapqc | 배지 후보(overlapqc·propsqc badge) | propsqc card_small | 근거 |
-|---|---|---|---|---|
-| travel | `--sub-swap` (폭이 바뀌는 자막 상자 교체 제외) | info 로 내림 | medium | 여행 3편 overlap 틀림 34 → 약 14, 맞음 10곳 유지. 배지 맞음 0/5(위쪽 진행 탭 막대 오인) — 2026-12-23_qc_tuning.md 3차, 2026-12-29_travel_qc_tools.md. card_small 여행 5편 20개 중 맞음 15·애매 5·틀림 0 — 2026-12-29_propsqc_fonts.md 2차 |
-| lecture | `--max-rin 0.95` (녹화 창 안 변화 제외) | low | info | AI윙스랩 9편에서 지운 4개 전부 틀림, 진짜 가림 최대 0.85. 여행 형식에서 켜면 맞은 가림(0.96·0.98)을 지운다 — 2026-12-23_qc_tuning.md. card_small 강의 10개 중 맞음 0(녹화 화면 속 작은 UI 글자) — propsqc_fonts 2차 |
+| 형식 | overlapqc | 배지 후보(overlapqc·propsqc badge) | propsqc card_small | subqc | 근거 |
+|---|---|---|---|---|---|
+| travel | `--sub-swap` (폭이 바뀌는 자막 상자 교체 제외) | info 로 내림 | medium | 원본에 원고 자막이 없는 편이 많아(12-28-19 띠 대조 0/290) lex·rule·drop 이 주력. 렌더 후 `--asr` 권장(12-28-19 자막 항목 5/9 → 9/9) | 여행 3편 overlap 틀림 34 → 약 14, 맞음 10곳 유지. 배지 맞음 0/5(위쪽 진행 탭 막대 오인) — 2026-12-23_qc_tuning.md 3차, 2026-12-29_travel_qc_tools.md. card_small 여행 5편 20개 중 맞음 15·애매 5·틀림 0 — 2026-12-29_propsqc_fonts.md 2차 |
+| lecture | `--max-rin 0.95` (녹화 창 안 변화 제외) | low | info | 원고 자막 띠 대조 + lex·rule·drop | AI윙스랩 9편에서 지운 4개 전부 틀림, 진짜 가림 최대 0.85. 여행 형식에서 켜면 맞은 가림(0.96·0.98)을 지운다 — 2026-12-23_qc_tuning.md. card_small 강의 10개 중 맞음 0(녹화 화면 속 작은 UI 글자) — propsqc_fonts 2차 |
 
 공통: transqc 는 언제나 `--job`(원본 대조, 원본 유래 = tier S). propsqc 는 원본 장표 프레임까지 본다(`--no-src` 는 1초 안에 끝나는 로고·넘침만 검사 — 급할 때 손으로).
 
@@ -63,10 +65,13 @@ qcall 심각도: 도구가 등급을 내면 그대로(cutaudit·ghostqc), 없으
 | transqc A | 검은·빈 프레임, 디졸브 중 어두운 판, 확대 뒤 튐 | 사용자 정답 12/12(같은 자료로 문턱 조정, 독립 검증 아님). --job 로 9편 A+A2 194 → 120, 내려간 74 판정 틀림 0 (transqc_source) | 밀기 전환 비침과 정상 밀기 구분 못 함, 매우 느린 확대 뒤 pop | medium |
 | transqc A2 | 카드 번쩍(칸 3개 이상 번쩍 뒤 되돌아옴) | 남은 A/A2 120 중 문서 판정 맞음 32·low 15·틀림 7 | 시연 녹화 안 변화(원본이 없으면 대조 못 함) | low |
 | transqc B·C·S | 짧은 장면(약함) / 원본 유래 | B·C 맞음 약 1/5, 여행 A/B/C 본 11 중 맞음 5(대부분 low) | — | info |
-| subqc | 자막 표기 ≠ 원본에 박힌 원고 자막(숫자·영문·낱말 오기, 빠진 말) | research/findings/2026-12-29_subqc.md: 원고 자막 박힌 편에서 알려진 오기 8/8, 검수 항목 12/14, 틀린 후보 8/30. 원본에 박힌 자막이 없는 편은 대조 0줄(12-28-19: 0/290) | 원본 자막이 없는 구간(장표만·카메라), OCR 오독(세 읽기 합의로 거름) | num medium, 나머지 low (정밀도 미측정 + 12-24 장표 글자를 원고로 읽은 num 오탐) |
+| subqc 띠 대조 (replace·extra·missing) | 자막 표기 ≠ 원본에 박힌 원고 자막(숫자·영문·낱말 오기, 빠진 말) | 2026-12-29_subqc.md: 원고 자막 박힌 편에서 알려진 오기 8/8, 검수 항목 12/14, 틀린 후보 8/30 | 원본 자막이 없는 구간·편(12-28-19 0/290줄), OCR 오독(세 읽기 합의로 거름) | num medium, 나머지 low (12-24 장표 글자를 원고로 읽은 num 오탐) |
+| subqc lex · rule | 브랜드·외래어 사전(18개)과 자모 1~2개 다름, '-엇-' 오기·줄 첫머리 조각 | 22편 lex·rule 8/8 맞음 (subqc.md 2차) | 사전에 없는 고유명사. lex_space(띄어쓰기만 다름)는 low | medium (lex_space low) |
+| subqc drop | 클립 시작에 걸친 stt 첫 낱말이 자막에서 빠짐(렌더 전) | 22편 104곳 중 100곳이 완성본 받아쓰기에 있음 | 편집이 일부러 자른 말도 나옴(틀림 2/여행 5편) | medium |
+| subqc asr · asr_missing · asr_extra · card (`--asr`) | 받아쓰기 둘(heard + CPU small)이 같게 들은 자막 차이, 카드 낱말과 다른 자막 어절 | 12-28-19 검수 자막 항목 9/9(기본 5/9, small 만 6/9). 여행 5편 후보 146 중 틀림 5·판단 불가 6(판정 대부분 다른 받아쓰기·ghostqc 와의 일치) | 받아쓰기 둘이 같이 틀리는 말, 렌더 전(heard 없음)엔 asr 안 나옴. asr_extra 는 대개 ghostqc 유령 단어와 같은 자리 | low |
 | 소리 LUFS/TP | 통합 음량, 트루 피크 | 목표 −14 LUFS ±0.3, TP ≤ −1.5 dBTP (presets/audio/deliver-remotion-14.json) | 짧은 구절 음량 점프, 배경음 계단(2026-12-29_travel_audio.md) — qcall 에 없음 | 1 LU·−1.0 dBTP 넘으면 medium, 아니면 low |
 
-어느 도구도 못 잡는 것(2026-12-29_travel_qc_tools.md 3절): 오버레이가 풀샷 얼굴 위에 남음, 0.6초 미만 말 조각 클립, 장표 글자 vs 자막 고유명사 대조(subqc `--screen` 이 일부 — qcall 은 켜지 않음).
+어느 도구도 못 잡는 것(2026-12-29_travel_qc_tools.md 3절): 오버레이가 풀샷 얼굴 위에 남음, 0.6초 미만 말 조각 클립, 장표 글자 vs 자막 고유명사 대조(subqc `--screen`·`--asr` card 가 일부 — qcall 은 `--screen` 을 켜지 않음). 카드 글자 자체의 띄어쓰기 오기(자막이 아님).
 
 ## 4. 묶기와 실측 (2026-12-29)
 
@@ -84,9 +89,10 @@ propsqc 는 props3 판(lab 6a6cf94, card_small·myth 추가)으로 두 편만 CL
 
 - 대조 방법: 도구마다 CLI 를 같은 옵션으로 따로 돌린 결과(`solo/<편>/<도구>.json`)의 후보 시각 목록과 qcall.json 의 같은 도구 후보 시각을 ±0.01초로 1:1 맞춤(`D:/video-lab-work/night1229/qcall/compare.py`, 출력 `compare_<편>.txt`).
 - 다른 기록과 맞음: 12-24 transqc --job 뒤 A+A2 17개 = 2026-12-29_transqc_source.md 표의 12-24 '이후 A+A2' 17. 12-28-19 transqc 후보 21 = travel_qc_tools 의 28편 A/B/C 21.
-- 시간 대부분은 subqc OCR(368초·540초)과 overlapqc(103초·221초). 원본에 박힌 원고 자막이 없는 여행 편은 subqc 가 6분을 쓰고 대조 0줄 → 그런 원본이면 `--skip subqc`.
+- 시간 대부분은 subqc OCR(368초·540초)과 overlapqc(103초·221초). 원본에 박힌 원고 자막이 없는 여행 편은 띠 OCR 이 6분을 쓰고 대조 0줄이지만, 원고 없는 검사(lex·rule·drop)가 같이 돌므로 subqc 를 빼지 않는다.
 - 사람 검수 표와 대조(맞는 종류의 도구가 ±1.5초 안 묶음에 있는가, `recall28.py`·`recall24.py`):
-  - 12-28-19(독립 검수 23곳): 화면 가림·잘림 10/10(7:46 표 행 가림을 card_small 이 새로 잡음), 말 조각·끝 잘림·유령 단어 4/5, 자막 낱말·브랜드 오기 0/8(원본에 원고 자막이 없어 subqc 대조 0줄 — 어느 도구도 못 잡음), 내용 0/1. 합 12/23.
+  - 12-28-19(독립 검수 23곳): 화면 가림·잘림 10/10(7:46 표 행 가림을 card_small 이 새로 잡음), 말 조각·끝 잘림·유령 단어 4/5, 자막 낱말·브랜드 오기·누락 9/9(`--asr`; 기본 실행 5/9 — 처음 셈 0/9 는 원고 없는 검사가 생기기 전), 내용 0/1. 합 21/23(기본 17/23).
+    subqc 는 새 판(lab d07832a)으로 이 편만 CLI 로 다시 돌려 `run/2026-12-28-19/tools` 에 덮고 `--reuse` 로 다시 묶었다. 기본 37후보(drop 30·lex 3·lex_space 2·rule 2), `--asr` 49후보(drop 29·asr_missing 5·lex 4·asr_extra 3·lex_space 2·rule 2·asr 2·card 2). 단독 결과와 대조 빠짐 0·더함 0. 표의 subqc 시간·후보 수는 처음 실행 값.
   - 12-24(업로드 전 검수 22곳, 도구 대상인 것만): 로고 가림 8/8, 말끝 잘림 2/2, 시연 제목 확대 잘림 1/1, 전환·번쩍 6/9(놓친 3곳 중 2곳은 transqc C·B 등급 = info 에만 있음), 라벨-자막 겹침 0/1. 합 17/22.
     처음 셈(9/15)에서 로고 '놓침'은 대조 스크립트가 검수 문서의 '3:08.67~19:06 전 구간' 행을 3:08.67~3:20 으로 잘라 넣은 탓이었다. 그 구간엔 실제 가림이 없고(첫 가림 3:37.7, propsqc_fonts 2차 1절), 검수 문서의 가린 시각 8곳으로 바꿔 다시 셌다.
   - 표본 2편, 판정자는 각 검수 문서 1명. 묶음이 시각만 겹친 다른 종류 후보는 '잡음'으로 세지 않았다.
@@ -95,4 +101,4 @@ propsqc 는 props3 판(lab 6a6cf94, card_small·myth 추가)으로 두 편만 CL
 - 도구 결과를 그대로 모으는 것이라 각 도구의 오탐·놓침은 그대로 남는다(3절). 심각도는 도구별 정밀도로 정한 값이지 결함 하나하나의 판정이 아니다.
 - 도구 CLI 출력 형식(json 키)이 바뀌면 qcall 정규화(`from_<도구>`)가 깨진다 → 그 도구만 '결과 읽기 실패'로 표시되고 나머지는 나온다. 도구를 고치면 `python tests/test_qcall.py` 와 `--reuse` 로 확인.
 - ghostqc 묶음 시각은 단어가 아니라 그 자막 줄 시작이라, 같은 편집점이 아니면 1.5초 묶기로 cutaudit 과 안 묶일 수 있다.
-- subqc 는 원본에 원고 자막이 박혀 있는지 미리 모르므로 늘 돈다(약 10분). 없는 원본이면 `--skip subqc`.
+- subqc 띠 OCR 은 원본에 원고 자막이 박혀 있는지 미리 모르므로 늘 돈다(약 6~12분, 캐시 있으면 수 초). 원고 없는 검사도 같은 실행에서 나오므로 `--skip subqc` 는 권하지 않는다.
