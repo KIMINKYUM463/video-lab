@@ -178,4 +178,18 @@ for a, b in ((E("notify"), E("qbar")), (E("notify"), E("disclaimer")), (E("notif
              (E("msg"), E("qbar")), (E("msg"), E("redact")), (E("msg"), E("callout")), (E("msg"), E("lens")), (E("msg"), E("factcheck")), (E("msg"), E("level")), (E("msg"), FB()), (E("msg"), FL()), (E("msg", side="left"), FB()),
              (E("frame"), E("qbar")), (E("frame"), E("disclaimer")), (E("frame"), E("redact")), (E("frame"), E("checklist")), (E("frame"), E("income")), (E("frame"), E("level")), (E("frame"), E("namecard")), (E("frame"), FL()), (E("frame"), FB())):
     assert not clashes(a, b) and not clashes(b, a), (a, b)
+# 8차 효과(12-30): wipe = Wipe.tsx WIPE_BUSY(t∓0.25), laugh = Laugh.tsx LAUGH_BUSY(옆 패널·화면 덮는 효과·왼쪽 위·말풍선), preview = Preview.tsx PREVIEW_BUSY(왼쪽 위만) + quad·rank·tier·toolmap·slide·notify 는 상대 쪽이 멈춤
+from plan_effects import wipe_span, sfx_anchors
+W = lambda: wipe_span({"type": "wipe", "t": 2.5})
+assert (W()["t0"], W()["t1"]) == (2.25, 2.75) and wipe_span(E("checklist")) == E("checklist")
+for a, b in ((W(), E("chapter")), (W(), E("bumper")), (W(), E("titlecard")), (W(), E("flash")), (W(), W()), (W(), E("slide")), (W(), E("notify")), (W(), E("rank")), (W(), E("quad")),
+             (E("laugh"), E("checklist")), (E("laugh"), E("burst")), (E("laugh"), E("msg")), (E("laugh"), E("level")), (E("laugh"), E("title")), (E("laugh"), E("preview")), (E("laugh"), E("laugh")),
+             (E("laugh"), E("pip")), (E("laugh"), E("frame")), (E("laugh"), E("teaser")), (E("laugh"), E("income")), (E("laugh"), E("tier")),
+             (E("preview"), E("level")), (E("preview"), E("title")), (E("preview"), E("badge")), (E("preview"), E("preview")), (E("preview"), E("pip", side="left")), (E("preview"), E("toolmap")), (E("preview"), E("slide"))):
+    assert clashes(a, b) and clashes(b, a), (a, b)
+for a, b in ((W(), E("question")), (W(), E("qbar")), (W(), E("checklist")), (W(), E("burst")), (W(), E("level")), (W(), E("frame")), (W(), E("msg")), (W(), E("redact")), (W(), FL()), (W(), FB()), (W(), E("laugh")), (W(), E("preview")),
+             (E("laugh"), E("qbar")), (E("laugh"), E("disclaimer")), (E("laugh"), E("redact")), (E("laugh"), E("nametag")), (E("laugh"), E("namecard")), (E("laugh"), E("callout")), (E("laugh"), E("question")), (E("laugh"), FL()), (E("laugh"), FB()),
+             (E("preview"), E("pip")), (E("preview"), E("checklist")), (E("preview"), E("bigtype")), (E("preview"), E("burst")), (E("preview"), E("qbar")), (E("preview"), E("namecard")), (E("preview"), E("brand")), (E("preview"), FL()), (E("preview"), FB())):
+    assert not clashes(a, b) and not clashes(b, a), (a, b)
+assert [a[:2] for a in sfx_anchors({"events": [{"type": "wipe", "t": 10.0}]})] == [(9.75, "wipe")], "wipe 소리 자리 = t−0.25 (t 만 있어도 안 멈춤)"
 print("plan_effects ok")

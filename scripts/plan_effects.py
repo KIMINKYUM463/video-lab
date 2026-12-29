@@ -28,6 +28,12 @@ MSG_BUSY = {"msg", "burst", "checklist", "stack", "countlist", "digits", "bars",
             "pricetag", "punch", "yearroll", "quad", "dict", "canvas", "split", "blurfill", "bigtype", "pip", "loop", "rank", "pile", "toolmap", "tier", "income", "slide", "notify", "frame", "titlecard", "chapter", "bumper"}  # 받은 메시지 말풍선 msg 와 같은 시간 금지 (Msg.tsx MSG_BUSY)
 FRAME_BUSY = {"frame", "split", "blurfill", "quad", "canvas", "slide", "tier", "rank", "toolmap", "notify", "define", "punch", "yearroll", "promptcard", "teaser",
               "callout", "ring", "krw", "lens", "click", "pick", "marker", "box", "scan", "capture", "capchip", "keys", "burst", "factcheck", "msg"}  # 장면 틀 frame 과 같은 시간 금지 (Frame.tsx FRAME_BUSY + msg 쪽 MSG_BUSY 의 frame. 가림은 5f9a7ef 부터 금지 아님)
+WIPE_BUSY = {"wipe", "chapter", "bumper", "titlecard", "flash"}  # 와이프 wipe 와 같은 시간 금지 (Wipe.tsx WIPE_BUSY). wipe 는 시각 t 하나 → wipe_span 으로 t∓0.25 (Wings derive 와 같음)
+LAUGH_BUSY = {"checklist", "stack", "countlist", "digits", "bars", "growth", "table", "compare", "flow", "chips", "panel", "numswap", "promptcard", "define", "pricetag", "punch", "yearroll",
+              "burst", "quad", "dict", "canvas", "split", "blurfill", "capture", "bigtype", "pip", "loop", "rank", "pile", "toolmap", "myth",  # Cycle.tsx SIDE_BUSY
+              "msg", "laugh", "level", "preview", "title", "brand", "step", "timecall", "badge", "slide", "notify", "frame", "tier", "income", "teaser"}  # 'ㅋ·ㅎ' 글자 laugh (Laugh.tsx LAUGH_BUSY)
+PREVIEW_BUSY = {"level", "title", "badge", "laugh", "preview"}  # 티저 '미리보기' 배지 preview (Preview.tsx PREVIEW_BUSY, pip 은 side:'left' 일 때만)
+FULL_BUSY = {"quad", "rank", "tier", "toolmap"}  # 질문 바·고지·가림·xfade 말고 전부 멈추는 효과(Inset QUAD_OK·Rank·Tier·ToolMap OK) — 새 효과(wipe·laugh·preview)도 같은 시간이면 그쪽이 멈춤. wipe·laugh·preview 는 자동 배치 안 함(채널 색·웃음 듣기·티저 끝 컷)
 CORNER = {"title", "brand", "step", "timecall", "badge", "level"}  # 위쪽 이름·단계 효과: level(왼쪽 위 배지)과 같은 시간 금지 (Level.tsx LEVEL_BUSY, 오른쪽 pip 은 됨)
 MAX_PANELS_PER_MIN = 3
 NUM_KO = {"일": 1, "이": 2, "삼": 3, "사": 4, "오": 5, "육": 6, "칠": 7, "팔": 8, "구": 9, "십": 10, "백": 100, "천": 1000}
@@ -275,6 +281,9 @@ def clashes(a, b):
             return not (y["type"] in NOTIFY_OK or (y["type"] == "facecam" and y.get("mode") != "big"))
         if (x["type"] == "msg" and y["type"] in MSG_BUSY) or (x["type"] == "frame" and y["type"] in FRAME_BUSY):
             return True  # 아니면 아래 규칙으로(msg side:'left' + facecam left 는 Face.tsx 가 멈춤)
+        if x["type"] in ("wipe", "laugh", "preview") and (y["type"] in FULL_BUSY or y["type"] in {"wipe": WIPE_BUSY, "laugh": LAUGH_BUSY, "preview": PREVIEW_BUSY}[x["type"]]
+                                                         or (x["type"] == "preview" and y["type"] == "pip" and y.get("side") == "left")):
+            return True
     if b["type"] == "facecam":
         a, b = b, a
     if a["type"] == "facecam":  # 얼굴 원 자리 바꾸기 (Face.tsx faceCheck): left = 왼쪽에 둔 효과(side:'left')·income 금지, big = 화면 가리키는 효과 금지
@@ -358,6 +367,11 @@ def short_gaps(events, R=None):
             out.append((round(end, 2), round(max(0.0, a - end), 2)))
         end = b if end is None else max(end, b)
     return out
+
+
+def wipe_span(e):
+    """wipe 는 컷 시각 t 하나만 받는다 → Wings derive 처럼 t0 = t−0.25, t1 = t+0.25 를 붙인 사본 (다른 효과는 그대로)."""
+    return {**e, "t0": e["t"] - 0.25, "t1": e["t"] + 0.25} if e["type"] == "wipe" and "t0" not in e else e
 
 
 def inner_times(e):
@@ -444,6 +458,7 @@ def sfx_anchors(props):
     for k, e in enumerate(props.get("events", [])):
         if e["type"] in ("xfade", "flash"):
             continue
+        e = wipe_span(e)  # 와이프 소리는 원이 구석에서 나오는 t−0.25 에
         ts = [e["t0"]] + inner_times(e) + ([e["foot"]["t"]] if "t" in (e.get("foot") or {}) else [])
         if e["type"] == "subscribe":
             ts += [e["t0"] + 0.9, e["t0"] + 2.2]  # Wings.tsx Subscribe: 구독 눌림·종
