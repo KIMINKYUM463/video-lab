@@ -1,4 +1,4 @@
-# AI윙스 편집 프로그램용 화면 효과 68개
+# AI윙스 편집 프로그램용 화면 효과 71개
 
 > 이 문서는: AI윙스 편집 프로그램(Wings.tsx)에 설치하는 화면 효과 목록과 쓰는 규칙. 효과를 넣을 때 무엇을 언제 어떻게 쓰는지 찾아본다.
 
@@ -9,7 +9,7 @@ v2 프로그램에서 빠져 있던 질문 카드도 이 설치로 나온다. v0
 ```powershell
 python "$HOME\Desktop\video-lab\scripts\install_effects.py" "<ai-wings-interview-edit 폴더>"
 ```
-- v0.3.0~v0.8.0 효과를 이미 깐 프로그램도 같은 명령으로 올라간다. 원본은 Wings.tsx.bak·render_wings.mjs.bak 으로 남고, 새 파일 29개(DT.tsx·Evidence.tsx·Score.tsx·Count.tsx·Guide.tsx·Myth.tsx·Keys.tsx·Note.tsx·Bars.tsx·Width.tsx·Burst.tsx·Tag.tsx·Recall.tsx·Growth.tsx·Inset.tsx·Lookup.tsx·Scan.tsx·Teaser.tsx·Cycle.tsx·Rank.tsx·Pile.tsx·ToolMap.tsx·Level.tsx·Tier.tsx·Income.tsx·Lens.tsx·Click.tsx·FactCheck.tsx·fit.ts)가 생긴다. 47·53·58·63개판(12-29 1·2·3·4차)을 깐 프로그램도 같은 명령으로 올라간다.
+- v0.3.0~v0.8.0 효과를 이미 깐 프로그램도 같은 명령으로 올라간다. 원본은 Wings.tsx.bak·render_wings.mjs.bak 으로 남고, 새 파일 32개(DT.tsx·Evidence.tsx·Score.tsx·Count.tsx·Guide.tsx·Myth.tsx·Keys.tsx·Note.tsx·Bars.tsx·Width.tsx·Burst.tsx·Tag.tsx·Recall.tsx·Growth.tsx·Inset.tsx·Lookup.tsx·Scan.tsx·Teaser.tsx·Cycle.tsx·Rank.tsx·Pile.tsx·ToolMap.tsx·Level.tsx·Tier.tsx·Income.tsx·Lens.tsx·Click.tsx·FactCheck.tsx·Face.tsx·Slide.tsx·Pick.tsx·fit.ts)가 생긴다. 47·53·58·63·68개판(12-29 1·2·3·4·5차)을 깐 프로그램도 같은 명령으로 올라간다.
 - 배포 전 39개판(main 브랜치 c4136c0·e12e28b)을 깐 프로그램은 자동으로 안 올라간다(멈추고 파일은 안 바뀜). 그 판 설치기로 `--uninstall` 한 뒤 새 설치기로 다시 설치한다.
 - 되돌리기: 같은 명령 뒤에 `--uninstall`. 효과를 넣기 전 원본으로 돌아간다(직전 버전이 아니라).
 - 멈추는 경우(파일은 안 바뀐다): 직접 고친 Wings.tsx, 구조가 다른 v1, 백업이 없거나 지금 파일과 다를 때, 같은 이름의 다른 파일이 있을 때.
@@ -69,6 +69,9 @@ python "$HOME\Desktop\video-lab\scripts\install_effects.py" "<ai-wings-interview
 | 원형 돋보기 (lens) | 실습 강의에서 **작은 UI 한 곳**("여기 왼쪽 위 버튼")을 말할 때 1~3초(1~8초). t0 = 그 곳 이름을 말하기 0.3~0.8초 앞. x·y 는 원본 px(카메라를 따라감), `r` 80~240(기본 160), `zoom` 1.4~3(기본 2). 원 안은 영상만 확대(위 효과·자막은 확대 안 됨). 원이 화면 밖이거나 자막 줄(질문 바 포함)에 걸리면 멈춤. **안 쓸 때**: 넓은 영역(→ zone_zoom), 긴 문단(→ capture lift), 같은 시간 scan·다른 lens·화면 덮는 효과·tier·rank·toolmap(멈춤), **가림(redact) 위**(원 안에 가린 원본이 보인다 — 검사 없음) | `{"type":"lens","t0":106.8,"t1":112.5,"x":1080,"y":70,"r":160,"zoom":2}` |
 | 클릭 위치 원 (click) | 설치·설정·가입 실습에서 **누르는 순서**. 점마다 `t`−0.25초에 반투명 민트 원(반지름 50)이 나타나 `t` 에 눌림 + 고리, 다음 점 앞에서 사라짐(커서 경로는 지어내지 않는다). `pts.t` = 녹화 속 버튼이 바뀌는 프레임 또는 "누르고"를 말한 시각. 점 1~8개, 0.3초 넘게 띄움, 0.6~20초, 점이 화면 밖이면 멈춤. **안 쓸 때**: 녹화 프로그램 커서 강조가 이미 켜진 녹화(원 두 개), 같은 시간 다른 click·화면 덮는 효과(멈춤) | `{"type":"click","t0":20,"t1":26,"pts":[{"t":21.2,"x":1190,"y":690},{"t":23.9,"x":720,"y":540}]}` |
 | 흑백 반론 구간 (factcheck) | 성과 뒤 **광고비·구독료·들인 시간·위험을 짚는 반론 구간** 한 번 5~20초(2~40초). 영상·가림·얼굴 원·B롤만 흑백(자막·로고·다른 효과는 컬러) + 오른쪽 위 '짚고 갈 것 · FACT CHECK' 배지, 선택 `pair` = 처음/지금 숫자 한 쌍(자막 줄 위). 흑백은 한 프레임에 켜고 끄므로 t0·t1 은 반론 시작·끝 단어 근처의 **컷**에 둔다. label·pair 는 말한 말. **안 쓸 때**: 색을 봐야 하는 실습 화면, 같은 시간 화면 덮는 효과·오른쪽 위(pip·brand·step·timecall), pair 가 있으면 아래 줄 효과(sumtype·typed·ifthen·scorebar·teaser·income·bigtype·hookline)(멈춤) | `{"type":"factcheck","t0":68.2,"t1":85.4,"label":"짚고 갈 게","pair":{"t":74.0,"a":{"label":"처음","value":"200달러"},"b":{"label":"지금 광고비","value":"4,200만 원"}}}` (label·pair 선택) |
+| 얼굴 원 자리 바꾸기 (facecam) | 몸통(body, 화면 녹화 강의)에서만. `mode:"left"` = 녹화 속 **오른쪽 아래 버튼·글을 말하는 구간**에 얼굴 원을 왼쪽 아래로(질문 바는 그동안 원 오른쪽에서 시작). `mode:"big"` = 실습 전 **"왜 하나" 설명 구간**에 녹화를 50% 어둡게 + 얼굴 원 지름 620 을 가운데 위로, 실습 화면으로 넘어가는 컷에서 끝. 한 프레임에 바뀌므로 t0·t1 은 **컷**(클립 경계·카메라 즉시 전환·xfade·구간 처음/끝, 1프레임 오차)만, 1초 이상. 큰 원은 얼굴 파일 해상도가 낮으면 흐리다. **안 쓸 때**: 컷이 아닌 곳(얼굴이 뛰어 보임 — 같은 원본을 나눠 이은 클립 경계는 검사를 통과하므로 조심), 인터뷰(hook·intro·outro), 화면을 읽어야 하는 구간에 big, 다른 facecam·big 동안 화면을 가리키는 효과(callout·lens·click·pick·marker·box·ring·scan·capture·capchip·keys·pip)·left 동안 `side:"left"` 효과·income(멈춤). left 는 그 밖의 왼쪽 아래 효과(왼쪽에 둔 callout 라벨, 긴 typed 알약)와의 겹침은 검사하지 않는다 → 정지 화면으로 확인 | `{"type":"facecam","t0":30.2,"t1":41.0,"mode":"left"}` / `{"type":"facecam","t0":0,"t1":18.4,"mode":"big"}` |
+| 주제 슬라이드 + 말하는 사람 창 (slide) | 강의·인터뷰(hook·intro·outro)에서 **질문·주제를 바꾸며 근거 2~4줄**을 쌓을 때 5~15초(2~30초): 흰 슬라이드, 왼쪽 위 작은 알약 `label`(10자) + 굵은 `title` + ■ 줄, 오른쪽 아래 560x315 창에 카메라가 적용된 인물 화면 전체. 해외·남의 사례 뒤 **"그럼 우리는?" 적용 카드**는 `theme:"navy"`, `face:false`(남색 모눈, 창 없음). 제목·label 은 편집 글(챕터 제목처럼), **줄은 말한 말 그대로**(±3초, "월 구독 + 추가 크레딧" 같은 요약 표기 불가). 줄 `t` = 그 말을 다 한 직후(navy 는 그 줄 첫 단어), t0·t1 은 말 바로 뒤 컷. 흰 슬라이드 동안 말 자막은 검은 글씨. **안 쓸 때**: body(→ facecam big), 줄 5개 넘음·34px 로도 두 줄 넘는 줄, 질문 바·성과 고지·가림·xfade 말고 다른 효과와 같은 시간(화면 전체, 멈춤) | `{"type":"slide","t0":3.9,"t1":12.3,"label":"인터뷰","title":"왜 공짜로 알려주나","items":[{"text":"알려준 척하면서","t":5.9}]}` / `{"type":"slide","t0":85.4,"t1":93.8,"theme":"navy","face":false,"title":"한국 적용","items":[{"text":"월 구독에 추가 크레딧","t":86.9}]}` |
+| 후보 번호 배지 (pick) | 후보 2~9개(썸네일 시안·상품·숙소 사진)를 띄우고 **"몇 번?"을 물을 때** 2~6초(1~20초). 빨간 고리 + 빨간 숫자 배지(지름 104), 번호는 `pts` 순서대로 1부터, 기본 t0 에 다 같이(t0 = 질문 직후 후보 화면 컷). `x·y` = 원본 px(카메라를 따라감), 선택 `t` = 그 번호를 말한 시각. 빨간 화면 위에서는 대비가 낮다. **안 쓸 때**: 후보 1개(→ lens·callout), 누르는 순서(→ click), 순위(→ rank), 배지끼리 104px 안·화면 밖·자막 줄(질문 바 포함)·얼굴 원(body, facecam 반영)에 걸림, 같은 시간 화면 덮는 효과(quad·define·canvas·blurfill·promptcard·split·titlecard·bumper·chapter·rank·toolmap·tier·punch·yearroll·slide)·다른 pick(멈춤). click·lens 와는 같이 써도 된다. 배지가 후보 안 글자를 덮는지는 검사 안 함 | `{"type":"pick","t0":113.5,"t1":115.9,"pts":[{"x":300,"y":420},{"x":760,"y":420},{"x":300,"y":800}]}` |
 | 진행자 자막 색 | 진행자 질문을 자막으로 보여 줄 때 (질문 카드 대신 짧은 질문). 진행자 노랑, 출연자 흰색. **진행자 목소리 아래 화면은 출연자가 말하지 않는 구간(듣는 모습·B-roll)이어야 한다** — 출연자 입이 움직이면 출연자가 묻는 것처럼 보인다(v0.4.0 검수에서 실제로 발생, 그 자리는 질문 카드로 되돌림). 데모 영상엔 맞는 구간이 없어 미사용 | subs 한 줄에 `"who":"host"` → `{"t0":8.27,"t1":10.27,"text":"원래 영상 편집 전문가셨나요?","hi":[],"who":"host"}` |
 | 종이 캔버스 (VJ-01) | 캡처·문서·표 이미지를 보여 줄 때. 화면 전체가 종이 배경이 되고 사람은 가려진다 → **한 번에 7초 이하**. 이미지는 우리 자료만 | `{"type":"canvas","t0":84.34,"t1":90.98,"src":"qsheet.png","w":1400,"h":760,"hl":[{"x":80,"y":358,"w":810,"h":42,"t":84.74,"d":1.2}]}` |
 | 형광펜 — 캔버스 안 (VJ-10) | 이미지 속 지금 말하는 줄. `hl` 좌표 = 이미지 픽셀 | 위 canvas 의 `hl` |
@@ -100,7 +103,7 @@ python "$HOME\Desktop\video-lab\scripts\install_effects.py" "<ai-wings-interview
 - 왼쪽 위 로고를 AI윙스랩으로: 구간 props 에 `"logoTail":"랩"` (기본은 스쿨).
 - 결론 구독 애니메이션의 채널 이름: 그 이벤트에 `"name":"AI윙스랩"` (없으면 "AI윙스스쿨"). AI윙스랩 편이면 반드시 넣는다.
 - 글씨가 얼굴을 가리면 `top` 을 키운다. 숫자는 영상에서 실제로 말한 것만 쓴다.
-- 한 화면에 패널을 2개 이상 겹치지 않는다(체크리스트·카드 쌓기·단계 바·채점 바·번호 목록·빈 자릿수 카드·오해 취소선·팁 메모·진입장벽 막대·프롬프트 카드·성장 곡선·결과물 재생창·반복 순환 고리·비용 블록 쌓기·수입원 좌우 쌓기·표는 같은 시간에 하나만. 가격표·용어 정의 카드·4분할·순위 카운트다운·도구 위치 지도·부업 티어표는 화면 가운데(순위·도구 지도·티어표는 화면 전체)를 다 쓰므로 이 패널들과도 같은 시간에 쓰지 않는다. 학습자 수준 배지는 이 패널·카드들과 위쪽 이름·단계 효과(제목 카드·로고·단계·시간 콜아웃·배지)와도 같은 시간에 쓰지 않는다).
+- 한 화면에 패널을 2개 이상 겹치지 않는다(체크리스트·카드 쌓기·단계 바·채점 바·번호 목록·빈 자릿수 카드·오해 취소선·팁 메모·진입장벽 막대·프롬프트 카드·성장 곡선·결과물 재생창·반복 순환 고리·비용 블록 쌓기·수입원 좌우 쌓기·표는 같은 시간에 하나만. 가격표·용어 정의 카드·4분할·순위 카운트다운·도구 위치 지도·부업 티어표·주제 슬라이드는 화면 가운데(순위·도구 지도·티어표·주제 슬라이드는 화면 전체)를 다 쓰므로 이 패널들과도 같은 시간에 쓰지 않는다. 학습자 수준 배지는 이 패널·카드들과 위쪽 이름·단계 효과(제목 카드·로고·단계·시간 콜아웃·배지)와도 같은 시간에 쓰지 않는다).
 - 렌더 후 1프레임 튐 검사: `python tests/check_flash.py <영상.mp4>` (vlab cutqc 가 못 잡는 컷 직전 튐)
 
 ## v0.6.0 추가 효과 규칙 (3차: 흐림 채움·분할·빨간 X·제목 카드·시간 콜아웃 / 4차: 질문 바·괄호 코멘트·태그·가림·고지)
@@ -132,6 +135,8 @@ python "$HOME\Desktop\video-lab\scripts\install_effects.py" "<ai-wings-interview
 | 화면 분할 + 캡처 · 줄 떠오름 · 숫자 바꾸기 · 누적 타이포 · 두 줄 소개 | 자료를 가린다. 쓰지 않는다 |
 | 화면 분할 + 동그라미 · 원화 환산 | **자리가 어긋난다**(분할로 줄어든 인물 칸을 따라가지 않음). 쓰지 않는다 |
 | 원화 환산 + 가림 | 환산 딱지가 가림 상자 위에 그려진다. 가린 곳 근처에 두지 않는다 |
+| 얼굴 원 왼쪽(facecam left) + 질문 바 | 바가 얼굴 원 오른쪽에서 시작한다(big 동안은 화면 끝까지) |
+| 흑백 반론(factcheck) + 몸통 얼굴 원 | 얼굴 원도 흑백이 된다 |
 
 - 화면 분할 중에는 말 자막이 질문 바 높이만큼 올라가지 않는다. v0.6.0 에서는 올라가서 검은 글씨가 어두운 인물 칸에 걸쳐 안 읽혔다.
 - 누적 타이포는 후킹에서 큰 자막을 피해 70px 위에 놓인다(`bottom` 으로 바꿀 수 있음).
@@ -160,4 +165,4 @@ python "$HOME\Desktop\video-lab\analyze\track_callouts.py" props.json <public �
 ```
 - add_textrects: 녹화 속 글자 사각형을 0.5초마다 뽑아 `textRects` 로 넣는다 → callout 라벨·typed 알약이 녹화 글자를 피한다. `--keep` = 글자는 아니지만 덮으면 안 되는 곳(녹화 속 카메라 PIP 등, 원본 px).
 - track_callouts: callout 상자를 t0 화면에서 떠서 스크롤·이동을 따라가게 `track` 을 넣는다. 대상을 놓치면 그 시각에 t1 을 끝내고 경고한다.
-- 시험: `python tests/test_textrects.py`, `python tests/test_track.py`. 효과 배치 시험(`node tests/test_guide.cjs`, `node tests/test_count.mjs`)은 편집 프로그램 node_modules 경로를 환경 변수 `WINGS_NODE_MODULES` 에 넣고 돌린다. `node tests/test_keys.mjs`·`test_note.mjs`·`test_bars.mjs`·`test_myth.mjs`·`test_burst.mjs`·`test_tag.mjs`·`test_recall.mjs`·`test_growth.mjs`·`test_inset.mjs`·`test_lookup.mjs`·`test_scan.mjs`·`test_teaser.mjs`·`test_cycle.mjs`·`test_rank.mjs`·`test_pile.mjs`·`test_toolmap.mjs`·`test_level.mjs`·`test_tier.mjs`·`test_income.mjs`·`test_lens.mjs`·`test_click.mjs`·`test_factcheck.mjs` 는 Node 24(stripTypeScriptTypes)만 있으면 된다.
+- 시험: `python tests/test_textrects.py`, `python tests/test_track.py`. 효과 배치 시험(`node tests/test_guide.cjs`, `node tests/test_count.mjs`)은 편집 프로그램 node_modules 경로를 환경 변수 `WINGS_NODE_MODULES` 에 넣고 돌린다. `node tests/test_keys.mjs`·`test_note.mjs`·`test_bars.mjs`·`test_myth.mjs`·`test_burst.mjs`·`test_tag.mjs`·`test_recall.mjs`·`test_growth.mjs`·`test_inset.mjs`·`test_lookup.mjs`·`test_scan.mjs`·`test_teaser.mjs`·`test_cycle.mjs`·`test_rank.mjs`·`test_pile.mjs`·`test_toolmap.mjs`·`test_level.mjs`·`test_tier.mjs`·`test_income.mjs`·`test_lens.mjs`·`test_click.mjs`·`test_factcheck.mjs`·`test_face.mjs`·`test_slide.mjs`·`test_pick.mjs` 는 Node 24(stripTypeScriptTypes)만 있으면 된다.

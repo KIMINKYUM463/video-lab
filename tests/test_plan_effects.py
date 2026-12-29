@@ -160,4 +160,12 @@ assert not clashes(E("level"), E("pip")) and clashes(E("level"), E("pip", side="
 for a, b in (("income", "pile"), ("income", "loop"), ("income", "checklist"), ("income", "income"), ("tier", "rank"), ("tier", "checklist"), ("tier", "income"), ("tier", "tier"), ("level", "income"), ("level", "tier")):
     assert clashes(E(a), E(b)) and clashes(E(b), E(a)), (a, b)
 assert not clashes(E("income"), E("namecard")) and not clashes(E("namecard"), E("income")), "income 은 아래 이름 카드와 같이 (SIDE_BUSY 에 없음)"
+# 6차 효과(12-29): slide = 화면 전체(질문 바·고지·가림·xfade 만 같이), facecam left = 왼쪽 효과·income 금지, big = 화면 가리키는 효과 금지 (Slide.tsx OK·Face.tsx faceCheck 와 같은 쪽)
+FL, FB = (lambda **k: E("facecam", mode="left", **k)), (lambda **k: E("facecam", mode="big", **k))
+for a, b in ((E("slide"), E("checklist")), (E("slide"), E("rank")), (E("slide"), E("namecard")), (E("slide"), E("question")), (E("slide"), E("level")), (E("slide"), E("slide")),
+             (FL(), E("pip", side="left")), (FL(), E("checklist", side="left")), (FL(), E("income")), (FL(), FB()), (FB(), E("callout")), (FB(), E("lens")), (FB(), E("pip")), (FB(), E("pick"))):
+    assert clashes(a, b) and clashes(b, a), (a, b)
+for a, b in ((E("slide"), E("qbar")), (E("slide"), E("disclaimer")), (E("slide"), E("redact")), (E("slide"), E("xfade")),
+             (FL(), E("pip")), (FL(), E("checklist", side="right")), (FL(), E("callout")), (FB(), E("income")), (FB(), E("checklist", side="left")), (FL(), E("level"))):
+    assert not clashes(a, b) and not clashes(b, a), (a, b)
 print("plan_effects ok")

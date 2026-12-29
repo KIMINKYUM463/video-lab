@@ -21,6 +21,8 @@ rules = lambda name: json.loads((PRESETS / name).read_text(encoding="utf-8"))
 FPS = 30
 PANELS = {"checklist", "stack", "stepbar", "scorebar", "countlist", "digits", "myth", "tip", "bars", "promptcard", "growth", "pip", "loop", "pile", "income", "table", "chips", "compare"}  # 같은 시간에 하나만
 CENTER = {"pricetag", "define", "quad", "rank", "toolmap", "tier"}  # 화면 가운데(rank·toolmap·tier 는 화면 전체)를 다 쓰는 카드: 패널·서로와 같은 시간 금지 (dict·teaser 의 아래 띠 겹침은 효과가 렌더 때 직접 멈춘다. lens·click·factcheck 는 좌표·반론 판단이 필요해 자동 배치 안 함 — 겹침은 각 .tsx 가 멈춘다)
+SLIDE_OK = {"qbar", "disclaimer", "redact", "xfade"}  # slide(화면 전체 슬라이드)와 같은 시간에 둘 수 있는 것 (Slide.tsx OK). slide·facecam·pick 은 자동 배치 안 함(줄 고르기·컷 판단·좌표가 필요)
+FACE_BIG_BUSY = {"callout", "lens", "click", "pick", "marker", "box", "ring", "scan", "capture", "capchip", "keys", "pip"}  # facecam big 동안 금지: 화면 녹화를 가리키는 효과 (Face.tsx)
 CORNER = {"title", "brand", "step", "timecall", "badge", "level"}  # 위쪽 이름·단계 효과: level(왼쪽 위 배지)과 같은 시간 금지 (Level.tsx LEVEL_BUSY, 오른쪽 pip 은 됨)
 MAX_PANELS_PER_MIN = 3
 NUM_KO = {"일": 1, "이": 2, "삼": 3, "사": 4, "오": 5, "육": 6, "칠": 7, "팔": 8, "구": 9, "십": 10, "백": 100, "천": 1000}
@@ -261,6 +263,12 @@ def plan(props, words=None, offset=0.0, questions=None, hook=False):
 
 def clashes(a, b):
     """두 효과를 같은 시간에 둘 수 없으면 True (시간 겹침은 부르는 쪽이 본다)."""
+    if "slide" in (a["type"], b["type"]):  # 화면 전체 슬라이드: 질문 바·고지·가림·xfade 말고 전부
+        return (b if a["type"] == "slide" else a)["type"] not in SLIDE_OK
+    if b["type"] == "facecam":
+        a, b = b, a
+    if a["type"] == "facecam":  # 얼굴 원 자리 바꾸기 (Face.tsx faceCheck): left = 왼쪽에 둔 효과(side:'left')·income 금지, big = 화면 가리키는 효과 금지
+        return b["type"] == "facecam" or (b["type"] in FACE_BIG_BUSY if a.get("mode") == "big" else b.get("side") == "left" or b["type"] == "income")
     if b["type"] == "level":
         a, b = b, a
     if a["type"] == "level":  # 왼쪽 위 배지: 옆 패널·가운데 카드·왼쪽 위 효과와 금지, 오른쪽 pip 만 됨

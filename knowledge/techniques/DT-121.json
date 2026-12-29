@@ -2,7 +2,7 @@
   "id": "DT-121",
   "name": "화면 녹화 위에 인물 누끼를 크게 겹쳤다가 실습이 시작되면 우하단으로 축소",
   "category": "layout",
-  "status": "분석 완료",
+  "status": "구현 완료",
   "version": "0.1.0",
   "analyzed_at": "2026-12-23",
   "agent": "know-1223",
@@ -52,10 +52,13 @@
   "license": "",
   "implementation": {
     "method": "구현 없음(연구 기록만)",
-    "code": "",
-    "preset": ""
+    "code": "effects/wings/Face.tsx (facecam)",
+    "preset": "",
+    "doc": "research/findings/2026-12-29_new_effects6.md"
   },
-  "tests": [],
+  "tests": [
+    "node tests/test_face.mjs"
+  ],
   "qc": {
     "report": "",
     "result": ""
@@ -69,6 +72,10 @@
     {
       "at": "2026-12-23",
       "change": "know-1223: daily 12-20 항목을 기술 DB 로 등록. 근거: Rq4ot7EOL08 약 45~65초·70초 이후"
+    },
+    {
+      "at": "2026-12-29",
+      "change": "효과 구현·설치기 등록(71개판)"
     }
   ]
 }

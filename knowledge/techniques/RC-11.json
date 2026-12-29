@@ -2,7 +2,7 @@
  "id": "RC-11",
  "name": "인터뷰 주제 슬라이드 + 우하단 PIP",
  "category": "layout",
- "status": "분석 완료",
+ "status": "구현 완료",
  "version": "0.1.0",
  "analyzed_at": "2026-12-09",
  "agent": "knowledge-manager(T-DB 정리 세션)",
@@ -41,10 +41,13 @@
  "license": "",
  "implementation": {
   "method": "canvas 변형 + PIP",
-  "code": "",
-  "preset": ""
+  "code": "effects/wings/Slide.tsx (slide)",
+  "preset": "",
+  "doc": "research/findings/2026-12-29_new_effects6.md"
  },
- "tests": [],
+ "tests": [
+  "node tests/test_slide.mjs"
+ ],
  "qc": {
   "report": "",
   "result": ""
@@ -58,6 +61,10 @@
   {
    "at": "2026-12-09",
    "change": "후보 등록(구현 없음, status 는 '분석 완료' = 연구만 됨): daily 12-08 _a_s53i1q9k 5~15s (화면 확인)"
+  },
+  {
+   "at": "2026-12-29",
+   "change": "효과 구현·설치기 등록(71개판)"
   }
  ]
 }
