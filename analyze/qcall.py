@@ -458,7 +458,10 @@ def main(argv=None):
             st.update(status="fail", error=f"결과 읽기 실패 {type(e).__name__}: {e}"); continue
         st["n"] = len(its)
         if s[0] == "subqc":
-            st["note"] = f"원본 원고 자막 대조 {raw.get('covered')}/{raw.get('n_subs')} 줄"
+            c, n = raw.get("covered") or 0, raw.get("n_subs") or 0
+            # 10% 미만이면 원본에 박힌 원고 자막이 없는 편(장표 위주)이라 실패처럼 읽히지 않게
+            st["note"] = (f"원본 원고 자막 대조 {c}/{n} 줄" if n and c >= 0.1 * n
+                          else f"원본에 원고 자막 없음(띠 대조 생략, {c}/{n} 줄)")
         if s[0] == "loudness":
             st["note"] = f"{raw.get('integrated_lufs')} LUFS, TP {raw.get('true_peak_dbtp')}, LRA {raw.get('lra_lu')}"
         items += its
