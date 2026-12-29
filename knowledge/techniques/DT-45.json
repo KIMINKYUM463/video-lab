@@ -2,7 +2,7 @@
  "id": "DT-45",
  "name": "늦은 밤 알림 목업으로 'AI에게 맡기고 자는' 상황 재현",
  "category": "motion-graphics",
- "status": "분석 완료",
+ "status": "구현 완료",
  "version": "0.1.0",
  "analyzed_at": "2026-12-16",
  "agent": "knowledge-keeper(daily 258항목 정리, 후속 확인)",
@@ -54,11 +54,14 @@
  "tools": [],
  "license": "",
  "implementation": {
-  "method": "구현 없음(연구 기록만)",
-  "code": "",
-  "preset": ""
+  "method": "편집 프로그램 효과 notify (effects/wings/Notify.tsx Notify): 밝은 화면 가운데 흰 시각 카드(expo-out 0.4초) → tt 에 한 프레임에 검은 요청 카드 + '작업 중' 막대 → 선택 done. 화면 전체(질문 바·고지·가림·xfade·facecam left 만 같이), scripts/install_effects.py 로 설치",
+  "code": "effects/wings/Notify.tsx (notify)",
+  "preset": "",
+  "doc": "research/findings/2026-12-29_new_effects7.md"
  },
- "tests": [],
+ "tests": [
+  "node tests/test_notify.mjs"
+ ],
  "qc": {
   "report": "",
   "result": ""
@@ -80,6 +83,10 @@
   {
    "at": "2026-12-29",
    "change": "kb: daily 12-23 근거·변형 추가 — 35vj7vsL7JU: 업무 메신저 알림 카드를 오른쪽 아래에 띄워 문의가 많음을 묘사. 화면 확인, 카카오톡 UI·슬라이드업은 Gemini 설명만"
+  },
+  {
+   "at": "2026-12-29",
+   "change": "효과 구현·설치기 등록(74개판)"
   }
  ]
 }

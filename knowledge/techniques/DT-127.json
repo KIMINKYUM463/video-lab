@@ -2,7 +2,7 @@
   "id": "DT-127",
   "name": "재연 인물 옆에 상대 메시지 말풍선 띄우기",
   "category": "overlay",
-  "status": "분석 완료",
+  "status": "구현 완료",
   "version": "0.1.0",
   "analyzed_at": "2026-12-23",
   "agent": "know-1223",
@@ -51,11 +51,14 @@
   "tools": [],
   "license": "",
   "implementation": {
-    "method": "구현 없음(연구 기록만)",
-    "code": "",
-    "preset": ""
+    "method": "편집 프로그램 효과 msg (effects/wings/Msg.tsx Msg): 받은 메시지를 말한 시각(items.t)마다 인물 옆 회색 말풍선(+ 사람 모양 프로필 원, 내 답 me 는 노랑)이 spring 으로 나옴. 말한 말 그대로·자막 중복·얼굴(face)·자막 줄 검사, scripts/install_effects.py 로 설치",
+    "code": "effects/wings/Msg.tsx (msg)",
+    "preset": "",
+    "doc": "research/findings/2026-12-29_new_effects7.md"
   },
-  "tests": [],
+  "tests": [
+    "node tests/test_msg.mjs"
+  ],
   "qc": {
     "report": "",
     "result": ""
@@ -69,6 +72,10 @@
     {
       "at": "2026-12-23",
       "change": "know-1223: daily 12-22 항목을 기술 DB 로 등록. 근거: Sm0k1FeIsgQ 약 50초"
+    },
+    {
+      "at": "2026-12-29",
+      "change": "효과 구현·설치기 등록(74개판)"
     }
   ]
 }

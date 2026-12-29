@@ -2,7 +2,7 @@
  "id": "DT-24",
  "name": "과거 셀카 영상을 흰 여백 속 작은 액자로 띄우기",
  "category": "layout",
- "status": "분석 완료",
+ "status": "구현 완료",
  "version": "0.1.0",
  "analyzed_at": "2026-12-16",
  "agent": "knowledge-keeper(daily 258항목 정리, 후속 확인)",
@@ -64,11 +64,14 @@
  "tools": [],
  "license": "",
  "implementation": {
-  "method": "구현 없음(연구 기록만)",
-  "code": "",
-  "preset": ""
+  "method": "편집 프로그램 효과 frame look:'photo' (effects/wings/Frame.tsx Frame): 컷에서 컷까지 흰 여백 가운데 작은 액자(768x432) 안에 인물 화면, 그동안 자막 검은 글씨, scripts/install_effects.py 로 설치",
+  "code": "effects/wings/Frame.tsx (frame, look photo)",
+  "preset": "",
+  "doc": "research/findings/2026-12-29_new_effects7.md"
  },
- "tests": [],
+ "tests": [
+  "node tests/test_frame.mjs"
+ ],
  "qc": {
   "report": "",
   "result": ""
@@ -94,6 +97,10 @@
   {
    "at": "2026-12-29",
    "change": "kb: daily 12-26 근거·변형 추가 — FAfChEGS9Es: 출연자 일상 사진을 어두운 음파 배경 위 세로 카드로, 대사 자막 유지. 화면 확인"
+  },
+  {
+   "at": "2026-12-29",
+   "change": "효과 구현·설치기 등록(74개판)"
   }
  ]
 }

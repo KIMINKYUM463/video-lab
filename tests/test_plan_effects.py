@@ -168,4 +168,14 @@ for a, b in ((E("slide"), E("checklist")), (E("slide"), E("rank")), (E("slide"),
 for a, b in ((E("slide"), E("qbar")), (E("slide"), E("disclaimer")), (E("slide"), E("redact")), (E("slide"), E("xfade")),
              (FL(), E("pip")), (FL(), E("checklist", side="right")), (FL(), E("callout")), (FB(), E("income")), (FB(), E("checklist", side="left")), (FL(), E("level"))):
     assert not clashes(a, b) and not clashes(b, a), (a, b)
+# 7차 효과(12-29): notify = 화면 전체(질문 바·고지·가림·xfade·facecam left 만 같이), msg = Msg.tsx MSG_BUSY, frame = Frame.tsx FRAME_BUSY (5f9a7ef 부터 가림은 같이 써도 됨)
+for a, b in ((E("notify"), E("checklist")), (E("notify"), E("namecard")), (E("notify"), E("question")), (E("notify"), E("level")), (E("notify"), E("msg")), (E("notify"), E("notify")),
+             (E("notify"), FB()), (E("notify"), E("slide")), (E("notify"), E("frame")),
+             (E("msg"), E("checklist")), (E("msg"), E("burst")), (E("msg"), E("pip")), (E("msg"), E("msg")), (E("msg"), E("frame")), (E("msg"), E("income")), (E("msg", side="left"), FL()),
+             (E("frame"), E("callout")), (E("frame"), E("lens")), (E("frame"), E("factcheck")), (E("frame"), E("burst")), (E("frame"), E("frame")), (E("frame"), E("teaser")), (E("frame"), E("rank"))):
+    assert clashes(a, b) and clashes(b, a), (a, b)
+for a, b in ((E("notify"), E("qbar")), (E("notify"), E("disclaimer")), (E("notify"), E("redact")), (E("notify"), E("xfade")), (E("notify"), FL()),
+             (E("msg"), E("qbar")), (E("msg"), E("redact")), (E("msg"), E("callout")), (E("msg"), E("lens")), (E("msg"), E("factcheck")), (E("msg"), E("level")), (E("msg"), FB()), (E("msg"), FL()), (E("msg", side="left"), FB()),
+             (E("frame"), E("qbar")), (E("frame"), E("disclaimer")), (E("frame"), E("redact")), (E("frame"), E("checklist")), (E("frame"), E("income")), (E("frame"), E("level")), (E("frame"), E("namecard")), (E("frame"), FL()), (E("frame"), FB())):
+    assert not clashes(a, b) and not clashes(b, a), (a, b)
 print("plan_effects ok")

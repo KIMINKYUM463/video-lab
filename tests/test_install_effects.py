@@ -1,6 +1,6 @@
 """설치기 시험. python tests/test_install_effects.py <효과를 넣은 적 없는 v2 ai-wings-interview-edit 폴더> [예전 설치본 폴더...]
-받은 폴더는 읽기만 하고 임시 폴더에서 시험한다."""
-import importlib.util, subprocess, sys, tempfile
+받은 폴더는 읽기만 하고 임시 폴더에서 시험한다. 마지막 예전 설치본은 효과 파일·설치 기록(.wings-effects.json)까지 통째로 복사해 올리는 시험도 한다."""
+import importlib.util, shutil, subprocess, sys, tempfile
 from pathlib import Path
 HERE = Path(__file__).resolve().parents[1]
 S = HERE / "scripts/install_effects.py"
@@ -34,6 +34,15 @@ with tempfile.TemporaryDirectory() as T:
         d = clone(old, T / f"o{i}"); code, out = run(d); assert code == 0, (old, out)
         assert snap(d) == done, old
         assert run(d, "--uninstall")[0] == 0 and snap(d) == o0, old
+    def full(dst):  # 마지막 예전 설치본 통째(효과 파일·설치 기록 포함, node_modules 빼고)
+        shutil.copytree(Path(olds[-1]) / "editor", dst / "editor", ignore=shutil.ignore_patterns("node_modules")); return dst
+    K = lambda r: str(Path(r))                                                                   # snap 키
+    d = full(T / "full"); code, out = run(d); assert code == 0, out                              # 예전 효과 파일이 바뀌었어도(기록 해시 그대로) 새 판으로 올라감
+    s = snap(d); assert all(s[K(r)] == f.read_bytes() for r, f in ins.NEW.items()) and s[K(ins.WINGS)] == done[K(ins.WINGS)] and s[K(ins.RENDER)] == done[K(ins.RENDER)], out
+    assert run(d, "--uninstall")[0] == 0 and all(snap(d)[k] == v for k, v in o0.items()), "통째 올린 뒤 되돌리기"
+    d = full(T / "full2"); mine = sorted(r for r in ins.NEW if (d / r).exists())                  # 예전에 깐 효과 파일을 사용자가 고침 → 멈춤, 파일 그대로
+    assert mine, "마지막 예전 설치본에 효과 파일이 없음"
+    (d / mine[0]).write_bytes((d / mine[0]).read_bytes() + b"\n// mine\n"); b = snap(d); code, out = run(d); assert code and "같은 이름의 다른 파일" in out and snap(d) == b, out
     d = clone(olds[-1], T / "edit"); w = d / ins.WINGS                                   # 예전 설치본을 사용자가 고침 → 멈춤
     w.write_bytes(w.read_bytes() + "\n// 내 수정\n".encode()); b = snap(d); code, out = run(d); assert code and snap(d) == b, out
     d = clone(orig, T / "e2"); run(d); w = d / ins.WINGS                                 # 설치 뒤 고침 → 되돌리기 멈춤

@@ -2,7 +2,7 @@
   "id": "DT-21",
   "name": "자체 강의 장면 삽입에 거친 색 테두리 프레임 두르기",
   "category": "layout",
-  "status": "분석 완료",
+  "status": "구현 완료",
   "version": "0.1.0",
   "analyzed_at": "2026-12-16",
   "agent": "knowledge-keeper(daily 258항목 정리, 후속 확인)",
@@ -44,11 +44,14 @@
   "tools": [],
   "license": "",
   "implementation": {
-    "method": "구현 없음(연구 기록만)",
-    "code": "",
-    "preset": ""
+    "method": "편집 프로그램 효과 frame look:'torn' (effects/wings/Frame.tsx Frame): 컷에서 컷까지 색 바탕(기본 #3341D6) + 찢긴 흰 종이 테두리 안(1808x1017)에 인물 화면, scripts/install_effects.py 로 설치",
+    "code": "effects/wings/Frame.tsx (frame, look torn)",
+    "preset": "",
+    "doc": "research/findings/2026-12-29_new_effects7.md"
   },
-  "tests": [],
+  "tests": [
+    "node tests/test_frame.mjs"
+  ],
   "qc": {
     "report": "",
     "result": ""
@@ -66,6 +69,10 @@
     {
       "at": "2026-12-16",
       "change": "품질 마무리: purpose 를 daily 항목 '넣는 법'의 첫 완결 문장으로 교체, 원본에 없는 avoid_when 에 가설 표시(DT-01 은 원본 주의로 교체)"
+    },
+    {
+      "at": "2026-12-29",
+      "change": "효과 구현·설치기 등록(74개판)"
     }
   ]
 }
