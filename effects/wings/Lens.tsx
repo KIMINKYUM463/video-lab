@@ -11,7 +11,7 @@
  * 검사(렌더를 멈춤): x·y, 1~8초, r·zoom 범위, 원(카메라 반영, t0·가운데·t1)이 화면 밖·자막 줄(질문 바 포함)에 걸침, 같은 시간 화면을 덮는 효과·scan·다른 lens.
  * 출력: React 요소(1920x1080). 원 안은 인물(녹화) 영상을 zoom 배로 다시 그린다(그 위 효과·자막은 확대 안 됨).
  * 쓰는 때: 실습 강의에서 "여기 왼쪽 위 버튼 누르세요"처럼 작은 UI 한 곳을 말할 때 1~3초. t0 = 그 곳을 말하기 0.3~0.8초 앞.
- * 안 쓰는 때: 넓은 영역(→ 구역 확대 zone_zoom), 글을 읽혀야 하는 긴 문단(→ capture lift), 개인정보가 있는 곳(확대된다 — 가림 아래 영상을 다시 그리므로 가린 곳에 두지 않는다).
+ * 안 쓰는 때: 넓은 영역(→ 구역 확대 zone_zoom), 글을 읽혀야 하는 긴 문단(→ capture lift), 개인정보가 있는 곳(가림이 있으면 원 안에도 커진 회색 상자가 보인다 — 다른 곳을 고른다).
  * 사용 예: {"type":"lens","t0":106.8,"t1":112.5,"x":1080,"y":70,"r":160,"zoom":2}
  * 시험: node tests/test_lens.mjs
  */
@@ -67,7 +67,7 @@ export const Lens: React.FC<{e: Ev; cams: Cam[]}> = ({e, cams}) => {
       <div style={{position: 'absolute', left: L.X - r, top: L.Y - r, width: 2 * r, height: 2 * r, opacity: Math.min(1, p * 1.5), transform: `scale(${0.7 + 0.3 * p})`}}>
         <div style={{position: 'absolute', inset: 0, borderRadius: '50%', overflow: 'hidden', background: '#fff', boxShadow: '0 0 0 1px rgba(0,0,0,.08), 0 12px 40px rgba(0,0,0,.38)'}}>
           {/* 원 안: 화면(카메라 적용된 영상)을 원 가운데(= 확대할 곳) 기준 z 배 */}
-          <MainLayer clips={e._clips} tf={`translate(${r - L.X * z}px, ${r - L.Y * z}px) scale(${z}) translate(${960 - c.x * c.s}px, ${540 - c.y * c.s}px) scale(${c.s})`} />
+          <MainLayer clips={e._clips} evs={e._evs} tf={`translate(${r - L.X * z}px, ${r - L.Y * z}px) scale(${z}) translate(${960 - c.x * c.s}px, ${540 - c.y * c.s}px) scale(${c.s})`} />
         </div>
         <div style={{position: 'absolute', inset: 0, borderRadius: '50%', boxShadow: `inset 0 0 0 ${LENS.RIM}px #fff, inset 0 0 18px rgba(0,0,0,.25)`}} />
       </div>

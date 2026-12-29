@@ -94,7 +94,7 @@ export const Slide: React.FC<{e: Ev; cams: Cam[]}> = ({e, cams}) => {
         <div style={{position: 'absolute', left: L.win.x, top: L.win.y, width: L.win.w, height: L.win.h, overflow: 'hidden', borderRadius: 12, background: '#000',
           boxShadow: '0 14px 36px rgba(0,0,0,.28)', outline: '4px solid #fff'}}>
           {/* 창 안 = 카메라가 적용된 인물 화면 전체를 k 배로 */}
-          <MainLayer clips={e._clips} tf={`scale(${k}) translate(${960 - c.x * c.s}px, ${540 - c.y * c.s}px) scale(${c.s})`} />
+          <MainLayer clips={e._clips} evs={e._evs} tf={`scale(${k}) translate(${960 - c.x * c.s}px, ${540 - c.y * c.s}px) scale(${c.s})`} />
         </div>
       ) : null}
     </AbsoluteFill>

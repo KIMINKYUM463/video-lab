@@ -22,7 +22,7 @@
  * 시험: node tests/test_inset.mjs (아래 순수 함수 블록 + Width.tsx), 정지 화면: D:/video-lab-work/night1229/fx3/run_stills.sh
  */
 import React from 'react';
-import {AbsoluteFill, Img, OffthreadVideo, Sequence, staticFile, useVideoConfig} from 'remotion';
+import {AbsoluteFill, Img, OffthreadVideo, Sequence, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {saidNear, textW} from './Width';
 import {Cam, camAt, Clip, Ev, useInOut} from './Wings';
 
@@ -30,9 +30,13 @@ import {Cam, camAt, Clip, Ev, useInOut} from './Wings';
 // 같은 시간(0.05초 넘게 겹침)에 같은 자리를 쓰는 효과가 있으면 멈춘다. types = 막을 효과 목록 또는 판정 함수. 자기 자신(type·t0·t1 같음)은 뺀다
 export const clash = (e: any, types: string[] | ((ty: string) => boolean), what: string) => {
   const hit = (ty: string) => (typeof types === 'function' ? types(ty) : types.includes(ty));
-  const o = (e._evs ?? []).find((x: any) => !(x.type === e.type && x.t0 === e.t0 && x.t1 === e.t1) && hit(x.type) && Math.min(x.t1, e.t1) - Math.max(x.t0, e.t0) > 0.05);
-  if (o) throw new Error(`${what} 효과: 같은 시간에 ${o.type}(${o.t0}~${o.t1}) 이 같은 자리에 있습니다. 시간을 나누세요`);
+  // t0·t1 이 없으면 구간 전체 (가림 redact 는 시각을 빼면 전체 — Wings derive. 다른 효과는 _evs 에 시각 없이 오지 않는다)
+  const o = (e._evs ?? []).find((x: any) => !(x.type === e.type && x.t0 === e.t0 && x.t1 === e.t1) && hit(x.type) && Math.min(x.t1 ?? 1e9, e.t1) - Math.max(x.t0 ?? -1e9, e.t0) > 0.05);
+  if (o) throw new Error(`${what} 효과: 같은 시간에 ${o.type}(${o.t0 ?? '처음'}~${o.t1 ?? '끝'}) 이 같은 자리에 있습니다. 시간을 나누세요`);
 };
+// f 프레임에 켜진 가림(redact). Wings Redact 와 같은 프레임 판정(Math.round, 양 끝 포함), 시각이 없으면 구간 전체
+export const redactsOn = (evs: any[] | undefined, f: number, fps: number) =>
+  (evs ?? []).filter((x: any) => x.type === 'redact' && f >= Math.round((x.t0 ?? -1e9) * fps) && f <= Math.round((x.t1 ?? 1e9) * fps));
 // 화면 좌표(카메라 적용). Wings.toScreen 과 같은 식 (이 블록은 Wings 를 못 부른다)
 const scr = (c: {s: number; x: number; y: number}, px: number, py: number) => ({X: (px - c.x) * c.s + 960, Y: (py - c.y) * c.s + 540});
 const circleHitsRect = (cx: number, cy: number, r: number, x: number, y: number, w: number, h: number) =>
@@ -134,9 +138,11 @@ const Media: React.FC<{m: any; t0: number; t1: number; w: number; h: number; fit
 };
 
 // 인물 영상(클립 전체)을 그대로 다시 그린다. tf = 원본 1920x1080 층에 줄 transform (원 안 얼굴·돋보기용). 카메라는 부르는 쪽이 tf 에 넣는다
-// shortcut: 컷 전환(xfade) 확대·디졸브는 따라 하지 않는다. 확대 장면 안에서 쓰게 되면 Wings 의 zoomOf 를 같이 넘긴다
-export const MainLayer: React.FC<{clips: Clip[]; tf: string}> = ({clips, tf}) => {
+// evs = 부르는 효과의 _evs: 가림(redact)은 Wings 가 원본 영상 층에만 그리므로 다시 그린 영상 위에도 같은 자리(원본 px)에 덮는다
+// shortcut: 컷 전환(xfade) 확대·디졸브(멈춘 앞 컷의 가림 포함)는 따라 하지 않는다. 확대 장면 안에서 쓰게 되면 Wings 의 zoomOf 를 같이 넘긴다
+export const MainLayer: React.FC<{clips: Clip[]; tf: string; evs?: any[]}> = ({clips, tf, evs}) => {
   const {fps} = useVideoConfig();
+  const f = useCurrentFrame();
   return (
     <div style={{position: 'absolute', left: 0, top: 0, width: 1920, height: 1080, transform: tf, transformOrigin: '0 0'}}>
       {(clips ?? []).map((k, i) => {
@@ -147,6 +153,7 @@ export const MainLayer: React.FC<{clips: Clip[]; tf: string}> = ({clips, tf}) =>
           </Sequence>
         );
       })}
+      {redactsOn(evs, f, fps).map((r, i) => <div key={`r${i}`} style={{position: 'absolute', left: r.x, top: r.y, width: r.w, height: r.h, borderRadius: r.round ? '50%' : 8, background: 'rgb(110,110,110)'}} />)}
     </div>
   );
 };
@@ -188,7 +195,7 @@ export const Quad: React.FC<{e: Ev}> = ({e}) => {
       <div style={{position: 'absolute', left: cx - d / 2, top: cy - d / 2, width: d, height: d, borderRadius: '50%', overflow: 'hidden', background: '#222',
         border: '6px solid #fff', boxSizing: 'border-box', boxShadow: '0 10px 30px rgba(0,0,0,.3)'}}>
         {/* 원 안: 원본 얼굴 가운데(fc)가 원 가운데, 반지름 r 이 원 반지름이 되게 k 배 */}
-        <MainLayer clips={e._clips} tf={`translate(${d / 2 - 6 - fc.x * k}px, ${d / 2 - 6 - fc.y * k}px) scale(${k})`} />
+        <MainLayer clips={e._clips} evs={e._evs} tf={`translate(${d / 2 - 6 - fc.x * k}px, ${d / 2 - 6 - fc.y * k}px) scale(${k})`} />
       </div>
     </AbsoluteFill>
   );

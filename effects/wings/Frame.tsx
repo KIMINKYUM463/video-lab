@@ -13,10 +13,10 @@
  *  frame {type:'frame', t0, t1 (1~20초), look: 'tv'|'photo'|'torn', color? (torn 바탕색, 기본 '#3341D6'), label? (틀 안 왼쪽 아래 작은 출처 표시 20자 안 — '출처 : 픽사'처럼, DT-22 레퍼런스)}
  *        t0·t1 은 컷이어야 한다(클립 경계·카메라 즉시 전환·xfade·구간 처음/끝, 1프레임 오차) — 레퍼런스 셋 다 컷에서 들어가고 나온다. 틀 안은 카메라가 적용된 인물 화면 그대로.
  *        깜빡임(tv 켜짐)은 따라 하지 않는다: 밝기가 1프레임마다 크게 뒤집혀 번쩍임 검사(check_flash)에 걸리고, 곡선으로도 안 맞았다.
- * 검사(렌더를 멈춤): body(얼굴 원 화면 녹화 — 틀이 얼굴 원을 덮음), look, label 20자 넘음, 1~20초, t0·t1 이 컷이 아님, 같은 시간 화면 전체 효과·원본 좌표 효과(틀 안으로 안 따라감)·가림(redact — 틀 안 화면은 가림 없이 다시 그린다).
+ * 검사(렌더를 멈춤): body(얼굴 원 화면 녹화 — 틀이 얼굴 원을 덮음), look, label 20자 넘음, 1~20초, t0·t1 이 컷이 아님, 같은 시간 화면 전체 효과·원본 좌표 효과(틀 안으로 안 따라감). 가림(redact)은 같이 써도 된다(틀 안 다시 그린 화면에도 Inset MainLayer 가 덮는다).
  * 출력: React 요소(1920x1080). photo 동안 말 자막은 검은 글씨(Wings Subs onPaper).
  * 쓰는 때: 인터뷰에서 "예전엔 이렇게 했어요"(tv), 출연자의 지난 영상·옛 모습(photo), 따로 찍은 재연·강의 장면을 끼울 때(torn) 그 컷 동안 2~10초.
- * 안 쓰는 때: 지금 말하는 출연자 본 장면(틀이 '다른 때'로 읽힌다), 화면 녹화 강의(body), 가림이 필요한 장면, 한 편에 같은 look 을 서너 번 넘게(틀이 뜻을 잃는다).
+ * 안 쓰는 때: 지금 말하는 출연자 본 장면(틀이 '다른 때'로 읽힌다), 화면 녹화 강의(body), 한 편에 같은 look 을 서너 번 넘게(틀이 뜻을 잃는다).
  * 사용 예: {"type":"frame","t0":58.2,"t1":67.4,"look":"torn"} / {"type":"frame","t0":26.5,"t1":33.1,"look":"tv"}
  * 시험: node tests/test_frame.mjs
  */
@@ -34,7 +34,7 @@ export const FRAME = {
   torn: {x: 56, y: 40, w: 1808, h: 1017},
 } as Record<string, {x: number; y: number; w: number; h: number}>;
 export const FRAME_BUSY = ['frame', 'split', 'blurfill', 'quad', 'canvas', 'slide', 'tier', 'rank', 'toolmap', 'notify', 'define', 'punch', 'yearroll', 'promptcard', 'teaser',
-  'callout', 'ring', 'krw', 'lens', 'click', 'pick', 'marker', 'box', 'scan', 'capture', 'capchip', 'keys', 'redact', 'burst', 'factcheck'];
+  'callout', 'ring', 'krw', 'lens', 'click', 'pick', 'marker', 'box', 'scan', 'capture', 'capchip', 'keys', 'burst', 'factcheck'];
 export const frameCheck = (e: any) => {
   const no = (m: string): never => { throw new Error(`frame 효과: ${m}`); };
   if (e._style === 'body') no('body(화면 녹화)에서는 쓰지 않습니다 — 틀이 얼굴 원을 덮습니다');
@@ -44,9 +44,6 @@ export const frameCheck = (e: any) => {
   const onCut = (v: number) => (e._cuts ?? []).some((c: number) => Math.abs(c - v) <= 1 / 30 + 1e-6);
   for (const v of [e.t0, e.t1]) if (!onCut(v)) no(`${v}초는 컷이 아닙니다. 틀은 컷(클립 경계·카메라 즉시 전환·xfade·구간 처음/끝)에서만 씌우고 벗깁니다`);
   clash(e, FRAME_BUSY, 'frame');
-  // 가림은 t0·t1 을 빼면 구간 전체(Wings derive) — clash 는 시각이 없는 것을 못 잡으므로 따로 본다. 틀 안 화면은 가림 없이 다시 그려 가린 곳이 드러난다
-  const rd = (e._evs ?? []).find((x: any) => x.type === 'redact' && Math.min(x.t1 ?? 1e9, e.t1) - Math.max(x.t0 ?? -1e9, e.t0) > 0.05);
-  if (rd) no('같은 시간에 가림(redact)이 있습니다 — 틀 안 화면은 가림 없이 다시 그려 가린 곳이 보입니다. 시간을 나누세요');
   return FRAME[e.look];
 };
 // 찢긴 종이 가장자리: 사각형 둘레를 step px 마다 안쪽·바깥으로 0~amp 흔든 점들(같은 seed 면 같은 모양). clip-path polygon 용 '%' 없는 px 목록
@@ -67,7 +64,7 @@ export const Frame: React.FC<{e: Ev; cams: Cam[]}> = ({e, cams}) => {
   const t = useCurrentFrame() / useVideoConfig().fps;
   if (t < e.t0 || t >= e.t1) return null; // 컷에서 한 프레임에 씌우고 벗긴다
   const c = camAt(cams, t), k = R.w / 1920;
-  const inner = <MainLayer clips={e._clips} tf={`scale(${k}) translate(${960 - c.x * c.s}px, ${540 - c.y * c.s}px) scale(${c.s})`} />;
+  const inner = <MainLayer clips={e._clips} evs={e._evs} tf={`scale(${k}) translate(${960 - c.x * c.s}px, ${540 - c.y * c.s}px) scale(${c.s})`} />;
   // 출처 표시: 틀 안 왼쪽 아래(로고·성과 고지·자막 줄과 안 겹치는 자리)
   const label = e.label ? (
     <div style={{position: 'absolute', left: 40, bottom: 30, padding: '3px 12px 5px', borderRadius: 6, background: 'rgba(0,0,0,.55)', color: '#fff', fontSize: 24, fontWeight: 600, whiteSpace: 'nowrap', fontFamily: 'Pretendard'}}>{e.label}</div>

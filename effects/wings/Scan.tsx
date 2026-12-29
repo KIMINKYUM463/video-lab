@@ -15,7 +15,7 @@
  *   카메라를 적용한 상자가 화면 밖·200x120 보다 작음, 칩 글이 22px 로도 상자 폭 절반에 안 들어감, 같은 시간 화면을 덮는 효과(quad·define·canvas 등).
  * 출력: React 요소(1920x1080). 설정: 위 필드뿐, 색은 이 파일 상수.
  * 쓰는 때: 강의·인터뷰에서 "심사(검수)를 거쳐서 → 승인이 났다"를 말할 때(애드센스·스마트스토어·블로그 광고·앱 심사). 화면 녹화·캡처 위 한 번, 3~6초.
- * 안 쓰는 때: 승인 결과를 말하지 않은 화면(지어낸 승인), 인물만 나오는 구간(훑을 화면이 없다), 개인정보가 보이는 화면(돋보기가 키운다 → redact 를 먼저. 단 돋보기 안은 가림 아래 영상을 다시 그리므로 가린 곳 위로 지나가지 않게 상자를 잡는다).
+ * 안 쓰는 때: 승인 결과를 말하지 않은 화면(지어낸 승인), 인물만 나오는 구간(훑을 화면이 없다), 개인정보가 보이는 화면(돋보기가 키운다 → redact 를 먼저. 돋보기 안에도 가림이 같이 커져 덮인다).
  * 사용 예: {"type":"scan","t0":80,"t1":86.5,"x":560,"y":260,"w":800,"h":460,"ta":84.9,"label":"승인","wait":"검수 중"}
  * 시험: node tests/test_scan.mjs (아래 순수 함수 블록 + Width.tsx + Inset.tsx 순수 함수), 정지 화면: D:/video-lab-work/night1229/fx3/run_stills.sh
  */
@@ -103,7 +103,7 @@ export const Scan: React.FC<{e: Ev; cams: Cam[]}> = ({e, cams}) => {
           <div style={{position: 'absolute', inset: 0, borderRadius: '50%', overflow: 'hidden', background: '#fff', border: `${bw}px solid #2b2f36`,
             boxSizing: 'border-box', boxShadow: '0 8px 22px rgba(0,0,0,.35)'}}>
             {/* 돋보기 안: 화면(카메라 적용된 인물 영상)을 렌즈 가운데 기준 m 배. 안쪽 상자는 테두리(bw)만큼 안에서 시작 */}
-            <MainLayer clips={e._clips} tf={`translate(${r - bw - L.X * m}px, ${r - bw - L.Y * m}px) scale(${m}) translate(${960 - c.x * c.s}px, ${540 - c.y * c.s}px) scale(${c.s})`} />
+            <MainLayer clips={e._clips} evs={e._evs} tf={`translate(${r - bw - L.X * m}px, ${r - bw - L.Y * m}px) scale(${m}) translate(${960 - c.x * c.s}px, ${540 - c.y * c.s}px) scale(${c.s})`} />
             <div style={{position: 'absolute', inset: 0, borderRadius: '50%', background: 'radial-gradient(circle at 32% 28%, rgba(255,255,255,.35) 0%, rgba(255,255,255,0) 45%)'}} />
           </div>
         </div>

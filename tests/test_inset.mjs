@@ -13,6 +13,15 @@ const CAM = {s: 1, x: 960, y: 540};
 const me = {type: 'pip', t0: 2, t1: 6};
 I.clash({...me, _evs: [me, {type: 'brand', t0: 6, t1: 8}, {type: 'qbar', t0: 0, t1: 9}]}, ['brand'], 'pip');
 assert.throws(() => I.clash({...me, _evs: [me, {type: 'brand', t0: 5, t1: 8}]}, ['brand'], 'pip'), /brand.*5~8/);
+// 시각 없는 가림(redact) = 구간 전체 (Wings derive). 예전엔 NaN 이라 못 잡았다
+assert.throws(() => I.clash({...me, _evs: [{type: 'redact', x: 1, y: 1, w: 9, h: 9}]}, ['redact'], 'pip'), /redact\(처음~끝\)/);
+assert.throws(() => I.clash({...me, _evs: [{type: 'redact', t0: 4, x: 1, y: 1, w: 9, h: 9}]}, ['redact'], 'pip'), /redact\(4~끝\)/);
+I.clash({...me, _evs: [{type: 'redact', t1: 2, x: 1, y: 1, w: 9, h: 9}]}, ['redact'], 'pip');                         // 끝 2초 = pip 시작: 안 겹침
+// 다시 그린 인물 영상(MainLayer: slide 창·quad 원·lens·scan·frame)에 덮을 가림: Wings Redact 와 같은 프레임 판정
+const R0 = {type: 'redact', x: 1, y: 1, w: 9, h: 9}, R1 = {type: 'redact', t0: 1, t1: 2, x: 1, y: 1, w: 9, h: 9};
+assert.deepEqual([0, 29, 30, 60, 61].map((f) => I.redactsOn([R1, {type: 'callout', t0: 0, t1: 9}], f, 30).length), [0, 0, 1, 1, 0]);
+assert.deepEqual([0, 9999].map((f) => I.redactsOn([R0], f, 30).length), [1, 1]);
+assert.equal(I.redactsOn(undefined, 0, 30).length, 0);
 
 // 1) pip: 레퍼런스(-YnlVYfoamI 5~15초) 오른쪽 위 ≈683x374 → 672x378, 위 96(성과 고지 34~72 아래), 오른쪽 50
 const W1 = words('제가 직접 만든 쇼츠 결과물 이에요', 0.3);
