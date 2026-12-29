@@ -2,7 +2,7 @@
  "id": "DT-32",
  "name": "전문 용어 뜻풀이 한 줄 (대사 자막 위)",
  "category": "subtitle",
- "status": "분석 완료",
+ "status": "구현 완료",
  "version": "0.1.0",
  "analyzed_at": "2026-12-16",
  "agent": "knowledge-keeper(daily 258항목 정리, 후속 확인)",
@@ -55,8 +55,9 @@
  "license": "",
  "implementation": {
   "method": "구현 없음(연구 기록만)",
-  "code": "",
-  "preset": ""
+  "code": "effects/wings/Lookup.tsx (dict)",
+  "preset": "",
+  "doc": "research/findings/2026-12-29_new_effects3.md"
  },
  "tests": [],
  "qc": {
@@ -80,6 +81,10 @@
   {
    "at": "2026-12-29",
    "change": "kb: daily 12-28 근거·변형 추가 — tT3XwwuPelM: 우하단 웹 사전 검색 결과 모양 카드로 용어 뜻·퀴즈 정답. 화면 확인, 등장 방식은 Gemini 설명만"
+  },
+  {
+   "at": "2026-12-29",
+   "change": "효과 구현·설치기 등록(58개판)"
   }
  ]
 }

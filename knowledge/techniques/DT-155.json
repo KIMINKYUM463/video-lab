@@ -2,7 +2,7 @@
  "id": "DT-155",
  "name": "심사 과정을 돋보기 스캔 → 초록 승인 테두리로 보여주기",
  "category": "graphics",
- "status": "분석 완료",
+ "status": "구현 완료",
  "version": "0.1.0",
  "analyzed_at": "2026-12-29",
  "agent": "kb",
@@ -52,8 +52,9 @@
  "license": "",
  "implementation": {
   "method": "구현 없음(연구 기록만)",
-  "code": "",
-  "preset": ""
+  "code": "effects/wings/Teaser.tsx (teaser)",
+  "preset": "",
+  "doc": "research/findings/2026-12-29_new_effects3.md"
  },
  "tests": [],
  "qc": {
@@ -69,6 +70,10 @@
   {
    "at": "2026-12-29",
    "change": "kb: daily 12-27 항목을 기술 DB 로 등록. 근거: ZnOIxdtojSQ 약 80~85초"
+  },
+  {
+   "at": "2026-12-29",
+   "change": "효과 구현·설치기 등록(58개판)"
   }
  ]
 }

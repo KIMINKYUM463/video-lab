@@ -2,7 +2,7 @@
  "id": "DT-142",
  "name": "2x2 4분할 동시 재생 (결과물 4개 + 중앙 원형 얼굴 / 현장 4앵글)",
  "category": "layout",
- "status": "분석 완료",
+ "status": "구현 완료",
  "version": "0.1.0",
  "analyzed_at": "2026-12-29",
  "agent": "kb",
@@ -62,8 +62,9 @@
  "license": "",
  "implementation": {
   "method": "구현 없음(연구 기록만)",
-  "code": "",
-  "preset": ""
+  "code": "effects/wings/Inset.tsx (quad)",
+  "preset": "",
+  "doc": "research/findings/2026-12-29_new_effects3.md"
  },
  "tests": [],
  "qc": {
@@ -79,6 +80,10 @@
   {
    "at": "2026-12-29",
    "change": "kb: daily 12-25 항목을 기술 DB 로 등록. 근거: bqNiyRe1gaY 약 0~15초; yo73CZEj4LY 약 35~40초"
+  },
+  {
+   "at": "2026-12-29",
+   "change": "효과 구현·설치기 등록(58개판)"
   }
  ]
 }

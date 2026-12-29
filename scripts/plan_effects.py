@@ -19,8 +19,8 @@ PRESETS = Path(os.environ.get("VLAB_PRESETS") or Path(__file__).resolve().parent
 rules = lambda name: json.loads((PRESETS / name).read_text(encoding="utf-8"))
 
 FPS = 30
-PANELS = {"checklist", "stack", "stepbar", "scorebar", "countlist", "digits", "myth", "tip", "bars", "promptcard", "growth", "table", "chips", "compare"}  # 같은 시간에 하나만
-CENTER = {"pricetag", "define"}  # 화면 가운데를 다 쓰는 카드: 패널·서로와 같은 시간 금지
+PANELS = {"checklist", "stack", "stepbar", "scorebar", "countlist", "digits", "myth", "tip", "bars", "promptcard", "growth", "pip", "table", "chips", "compare"}  # 같은 시간에 하나만
+CENTER = {"pricetag", "define", "quad"}  # 화면 가운데를 다 쓰는 카드: 패널·서로와 같은 시간 금지 (dict·teaser 의 아래 띠 겹침은 효과가 렌더 때 직접 멈춘다)
 MAX_PANELS_PER_MIN = 3
 NUM_KO = {"일": 1, "이": 2, "삼": 3, "사": 4, "오": 5, "육": 6, "칠": 7, "팔": 8, "구": 9, "십": 10, "백": 100, "천": 1000}
 MONEY = re.compile(r"(?:\d[\d,]*(?:\.\d+)?\s*(?:~\s*\d[\d,]*\s*)?(?:억|천만|백만|만)?\s*원|[일이삼사오육칠팔구십백천]+\s*(?:억|천만|백만|만)\s*원)")

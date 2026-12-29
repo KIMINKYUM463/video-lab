@@ -2,7 +2,7 @@
   "id": "DT-112",
   "name": "출연자 위 우상단 결과물 재생창",
   "category": "layout",
-  "status": "분석 완료",
+  "status": "구현 완료",
   "version": "0.1.0",
   "analyzed_at": "2026-12-23",
   "agent": "know-1223",
@@ -52,8 +52,9 @@
   "license": "",
   "implementation": {
     "method": "구현 없음(연구 기록만)",
-    "code": "",
-    "preset": ""
+    "code": "effects/wings/Inset.tsx (pip)",
+    "preset": "",
+    "doc": "research/findings/2026-12-29_new_effects3.md"
   },
   "tests": [],
   "qc": {
@@ -69,6 +70,10 @@
     {
       "at": "2026-12-23",
       "change": "know-1223: daily 12-17 항목을 기술 DB 로 등록. 근거: -YnlVYfoamI 약 5~15초"
+    },
+    {
+      "at": "2026-12-29",
+      "change": "효과 구현·설치기 등록(58개판)"
     }
   ]
 }
