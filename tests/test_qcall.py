@@ -51,6 +51,13 @@ def test_normalize():
     g = q.from_ghostqc([dict(T=8.0, sec="body", text="안녕 하세요", word="하세요", kind="ghost", conf="확정", sev="medium", key="a", b=5.0, R=[5.1, 5.5], next="b@3.0"),
                         dict(T=9.0, sec="body", text="x", word="x", kind="ok", conf="추정", sev="ok", key="a", b=5.0)])
     assert len(g) == 1 and g[0]["edge"] == "a@5.0" and "하세요" in g[0]["fix"]
+    # qc5: cutaudit 머리(M·T) 와 ghostqc 시작 쪽 유령(head·dup) — 도구 심각도 그대로, head/dup 은 클립 끝(b)이 없어 edge 없음
+    h = q.from_cutaudit(dict(cuts=[dict(sec="hook", T=15.3, in_key="k", in_y=655.2, contiguous=False, worst="high", **{"in": dict(sev="low", mode="", fix=None)},
+                                        head=dict(mode="T", sev="high", fix=655.97, blob=.26, pause=.61, word="해볼게요"))], end=dict(sev="ok")))
+    assert [(i["kind"], i["sev"]) for i in h] == [("들어옴", "low"), ("머리T", "high")] and "655.97" in h[1]["fix"] and "꼬리" in h[1]["what"], h
+    g = q.from_ghostqc([dict(T=8.0, sec="intro", text="하겠습니다", word="하겠습니다", kind="head", conf="추정", sev="medium", key="a", p=50.2, ep=-.01),
+                        dict(T=9.0, sec="body", text="죠. 그럼", word="죠.", kind="dup", conf="추정", sev="medium", key="a", p=0.0, prev="거죠.")])
+    assert [(i["kind"], i["sev"], i["edge"]) for i in g] == [("head", "medium", None), ("dup", "medium", None)] and "거죠." in g[1]["fix"], g
     p = q.from_propsqc(dict(candidates=[dict(type="badge", t0=1, t1=2, part="body", detail={}),
                                         dict(type="overflow", t0=3, t1=4, part="intro", detail=dict(what="lines", text="긴 줄", need=1000, w=850, fs=90)),
                                         dict(type="sub_text", t0=5, t1=6, part="body", detail=dict(text="s", px=200))]), "travel")
@@ -70,12 +77,15 @@ def test_normalize():
                                  dict(t=2, kind="num", tag="replace", said="3", ref="5", sub_text="3개", fix="5개", unstable=True)]))
     assert [i["sev"] for i in s] == ["medium", "low"]
     assert "원고" in s[0]["what"]
+    h = q.from_subqc(dict(cands=[dict(t=1, kind="word", tag="rule", said="a", ref="b", sub_text="x", fix="y", unstable=False, hidden=True)]))
+    assert [i["sev"] for i in h] == ["low"] and "숨은 자막" in h[0]["what"], h   # subqc 3차: 숨은 자막은 low
     # 원고 없는 검사(2026-12-29_subqc.md 2차): 종류별 문구·심각도
-    tags = ["lex", "lex_space", "rule", "drop", "asr", "asr_missing", "asr_extra", "card"]
+    tags = ["lex", "lex_space", "rule", "drop", "asr", "asr_missing", "asr_extra", "card", "asr_num", "split"]
     s2 = q.from_subqc(dict(cands=[dict(t=i, kind="word", tag=g, said="엠베서더" if g != "drop" else "", ref="앰배서더", sub_text="x", fix="y", unstable=False)
                                   for i, g in enumerate(tags)]))
-    assert [i["sev"] for i in s2] == ["medium", "low", "medium", "medium", "low", "low", "low", "low"], s2
+    assert [i["sev"] for i in s2] == ["medium", "low", "medium", "medium", "low", "low", "low", "low", "medium", "low"], s2
     assert all("원고" not in i["what"] for i in s2), [i["what"] for i in s2]
+    assert [i["sev"] for i in q.from_subqc(dict(cands=[dict(t=1, kind="word", tag="asr", said="a", ref="b", sub_text="x", fix="y", unstable=False)]), "lecture")] == ["info"]   # subqc 3차
     assert "사전" in s2[0]["what"] and "빠짐" in s2[3]["what"] and "받아쓰기" in s2[4]["what"] and "카드" in s2[7]["what"]
     # --asr 는 subqc 명령에만 붙는다
     cmd = lambda asr: next(c for n, c, *_ in q.plan(Path("j"), None, "travel", Path("o"), asr=asr) if n == "subqc")

@@ -5,6 +5,8 @@
    - 문장 끝 쉼에서 자른 클립, 자막 끝에 다음 문장 첫 단어 → ghost 확정. 같은 자리를 cutaudit 은 ok(소리는 멀쩡) = 옛 도구로는 못 잡음.
    - 같은 단어를 바로 다음 클립이 말함 → early.  - 끝 단어가 클립 안에서 다 들림 → 보고 없음.  - 단어 한가운데서 자름 → partial.
    - heard(완성본 받아쓰기): 추정인 곳에서 없으면 확정, 있으면 partial. 한 글자 단어 포함 비교 안 함.
+3) qc5 시작 쪽 유령(audit_head): 합성 head·dup 정답 + 진짜 첫 단어·앞 클립 자기 끝말·되풀이 아님은 안 잡음.
+   GHOSTQC_V6(rebase 6차 빌드)가 있으면 공개 편 6차 유령 10줄, CUTAUDIT_SYS 가 있으면 공개 여행 3편 오탐 0.
 2) CUTAUDIT_SYS 가 있으면 여행 3편(12-26·27·28-19) 검수 확정 유령 6건이 ghost 확정, 파형으로 '들림'으로 판정한 9건은 ghost 아님.
 """
 import json, os, pathlib, sys, tempfile, wave
@@ -106,9 +108,72 @@ def test_real():
     print(f"real: 확정 유령 6/6, 들림 9/9 (전체 유령 보고 {sum(r['kind'] == 'ghost' for r in got.values())})")
 
 
+def test_head_synthetic(tmp):
+    """qc5 audit_head: 앞 문장 끝말(stt 시작이 클립 앞, 끝이 클립 시작 +0.15초 전)이 클립 자막 줄 머리에 있으면 head, 받아쓰기 되풀이('…다' 뒤 '다')는 dup"""
+    sysd, R, St = make_job(tmp)
+    st = json.loads((sysd / "stt" / "k1.json").read_text(encoding="utf-8"))[0]["words"]
+    for w in st:   # 문장 끝 단어에 '다' 를 붙여 문장 끝말로
+        if w["w"].endswith("4"): w["w"] += "다"
+    e24 = next(w for w in st if w["w"] == "w24다")
+    dup = dict(w="다", s=e24["e"], e=round(e24["e"] + .15, 2)); st.insert(st.index(e24) + 1, dup)
+    (sysd / "stt" / "k1.json").write_text(json.dumps([dict(words=st)]), encoding="utf-8")
+    sub = lambda t0, t1, tx: dict(t0=t0, t1=t1, text=tx)
+    a1, b1 = R["S0"]["s"] - .1, R["w04"]["e"] + .2; L1 = round(b1 - a1, 3)
+    p = round(R["w24"]["e"] - .05, 3)   # w24 소리 거의 다 클립 앞: stt 끝 − p = −0.2
+    job = put(sysd, "head", [(a1, b1), (p, p + 3)], [sub(0, L1, "S0 w01 w02 w03 w04다"), sub(L1, L1 + 3, "w24다 S3 w31")])
+    r = gq.audit_head(*gq.from_jobs(job, sysd))
+    assert [x["word"] for x in r if x["kind"] == "head"] == ["w24다"] and r[0]["ep"] < 0, r
+    job = put(sysd, "nohead", [(a1, b1), (p, p + 3)], [sub(0, L1, "S0 w01 w02 w03 w04다"), sub(L1, L1 + 3, "S3 w31")])
+    assert [x for x in gq.audit_head(*gq.from_jobs(job, sysd)) if x["kind"] == "head"] == []
+    q = round(R["S3"]["s"] - .02, 3)   # 진짜 첫 단어 S3: stt 시작 < q 이지만 끝 − q = 0.17 이고 문장 끝말 아님
+    job = put(sysd, "real", [(a1, b1), (q, q + 3)], [sub(0, L1, "S0 w01 w02 w03 w04다"), sub(L1, L1 + 3, "S3 w31 w32")])
+    assert gq.audit_head(*gq.from_jobs(job, sysd)) == []
+    # 합쳐진 줄: 앞 클립 줄 끝에 붙은 유령은 잡고, 앞 클립 자기 끝말(같은 글자)은 안 잡음
+    a2, b2 = R["S5"]["s"] - .1, R["w53"]["e"] + .1; L2 = round(b2 - a2, 3)   # 앞 클립은 다른 자리(실제 6차 유령 꼴: 앞 줄 '…들거든요' + 유령 '하겠습니다')
+    job = put(sysd, "merged", [(a2, b2), (p, p + 3)], [sub(0, L2 + .05, "S5 w51 w52 w53 w24다"), sub(L2 + .05, L2 + 3, "S3 w31")])
+    r = gq.audit_head(*gq.from_jobs(job, sysd)); assert [x["word"] for x in r] == ["w24다"], (r, gq.from_jobs(job, sysd))
+    a0, b0 = R["S2"]["s"] - .1, R["w24"]["e"] + .1   # 앞 클립이 w24 를 들려줌 → 그 줄 끝 w24다 는 앞 클립 것
+    job = put(sysd, "own", [(a0, b0), (R["S6"]["s"] - .1, R["S6"]["s"] + 3)], [sub(0, b0 - a0, "S2 w21 w22 w23 w24다"), sub(b0 - a0, b0 - a0 + 3, "S6 w61")])
+    assert gq.audit_head(*gq.from_jobs(job, sysd)) == []
+    # dup: 'w24다' 바로 뒤 '다'(되풀이)가 줄 머리에
+    d0 = R["w24"]["s"] - .3
+    job = put(sysd, "dup", [(d0, d0 + 4)], [sub(0, .55, "w24다"), sub(.55, 4, "다 S3 w31")])
+    r = gq.audit_head(*gq.from_jobs(job, sysd)); assert [(x["kind"], x["word"]) for x in r] == [("dup", "다")], r
+    job = put(sysd, "nodup", [(d0, d0 + 4)], [sub(0, .55, "w24다"), sub(.55, 4, "S3 w31")])
+    assert gq.audit_head(*gq.from_jobs(job, sysd)) == []
+    assert gq.tok_eq("숏폼부터", "쇼폼부터") and not gq.tok_eq("자", "다") and not gq.tok_eq("2만원", "3만원") and gq.FINAL("됩니다") and gq.FINAL("죠.") and not gq.FINAL("첫")
+    print("head synthetic ok")
+
+
+def test_head_real():
+    """GHOSTQC_V6(rebase 6차 빌드 시스템 폴더, 예 D:/video-lab-work/night1229/rtest/new6/시스템)가 있으면 공개 편의 6차 유령 줄
+    (rebase 렌더 검수 3차 Whisper '안 들림' 확정)을 head/dup 로 잡고, Whisper 로 들린 진짜 줄('써줘'·'누르시고')은 안 잡는지.
+    CUTAUDIT_SYS(공개판 빌드)가 있으면 공개 여행 3편에서 head/dup 0."""
+    v6 = os.environ.get("GHOSTQC_V6")
+    if v6 and (pathlib.Path(v6) / "jobs" / "2026-12-21-19").exists():
+        want = {("2026-12-16", "하겠습니다"), ("2026-12-16", "됩니다"), ("2026-12-17", "거예요."), ("2026-12-19-19", "있습니다"), ("2026-12-19-19", "죠."),
+                ("2026-12-21-19", "하겠습니다"), ("2026-12-21-19", "마시고요"), ("2026-12-21-19", "해보세요"), ("2026-12-21-21", "에요."), ("2026-12-25-19", "같습니다.")}
+        got, srcs = set(), {}
+        for d in sorted({d for d, _ in want}):
+            got |= {(d, r["word"]) for r in gq.audit_head(*gq.from_jobs(pathlib.Path(v6) / "jobs" / d, v6), srcs)}
+        assert want <= got, want - got
+        assert not {w for d, w in got if w in ("써줘", "누르시고")}, got
+        print(f"head real v6: 유령 {len(want)}/{len(want)}, 전체 보고 {len(got)}")
+    else:
+        print("head real v6: GHOSTQC_V6 없음 → 건너뜀")
+    sysd = os.environ.get("CUTAUDIT_SYS")
+    if sysd and (pathlib.Path(sysd) / "jobs" / "2026-12-27-19").exists():
+        srcs = {}
+        for d in ("2026-12-25-19", "2026-12-26-19", "2026-12-27-19"):
+            r = gq.audit_head(*gq.from_jobs(pathlib.Path(sysd) / "jobs" / d, sysd), srcs); assert r == [], (d, r)
+        print("head real 공개 여행 3편: 0")
+
+
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     with tempfile.TemporaryDirectory() as t:
         test_synthetic(pathlib.Path(t))
-    test_real()
+    with tempfile.TemporaryDirectory() as t:
+        test_head_synthetic(pathlib.Path(t))
+    test_real(); test_head_real()
     print("ALL OK")

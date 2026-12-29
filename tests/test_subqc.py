@@ -72,22 +72,31 @@ def main():
 
 def noref():
     """원고 자막 없이(2차): 받아쓰기 둘이 같게 들은 차이, 표기 사전, 규칙, 카드 낱말+받아쓰기. 문장은 지어낸 것."""
-    subs = mk(["오늘은 바다 넘어 섬으로", "파트너스 장점은 이거예요.", "숏폼 하나로 시작", "가서 묻고 나와요"])
+    subs = mk(["오늘은 바다 건노 섬으로", "파트너스 장점은 이거예요.", "숏폼 하나로 시작", "가서 묻고 나와요"])
     hw = lambda txt, t0: [dict(w=" " + w, s=t0 + k * 0.3, e=t0 + k * 0.3 + 0.25) for k, w in enumerate(txt.split())]
-    h1 = hw("오늘은 바다 너머 섬으로 쿠팡 파트너스 장점은 이거에요.", 0) + hw("쇼폼 하나로 시작 가서 묻고 나와요", 4)
-    h2 = hw("오늘은 바다 너머 섬으로 쿠팡 파트너스 장점은 이거예요", 0) + hw("쇼폰 하나로 시작 가서 묶고 나와요", 4)
+    h1 = hw("오늘은 바다 건너 섬으로 쿠팡 파트너스 장점은 이거에요.", 0) + hw("쇼폼 하나로 시작 가서 묻고 나와요", 4)
+    h2 = hw("오늘은 바다 건너 섬으로 쿠팡 파트너스 장점은 이거예요", 0) + hw("쇼폰 하나로 시작 가서 묶고 나와요", 4)
     c = subqc.asr_vote(subs, [h1, h2])
     got = {(x["sub"], x["tag"], x["said"], x["ref"]) for x in c}
-    assert (0, "asr", "넘어", "너머") in got, c
+    assert (0, "asr", "건노", "건너") in got, c
     assert (1, "asr_missing", "", "쿠팡") in got, c                      # 줄 첫 낱말이 자막에서 빠짐
     assert not any(x["sub"] == 2 for x in c), c                          # 자막이 사전 표기(숏폼)면 받아쓰기 쪽이 틀림
     assert not any("예요" in x["said"] for x in c), c                    # 예요/에요만 다름
     assert not any(x["sub"] == 3 for x in c), c                          # 받아쓰기 둘이 서로 다르면(묻고/묶고) 투표 아님
-    assert subqc.asr_vote(subs, [h1, hw("오늘은 바다 넘어 섬으로", 0)]) == [] or all(x["sub"] != 0 for x in subqc.asr_vote(subs, [h1, hw("오늘은 바다 넘어 섬으로", 0)]))
+    assert subqc.asr_vote(subs, [h1, hw("오늘은 바다 건노 섬으로", 0)]) == [] or all(x["sub"] != 0 for x in subqc.asr_vote(subs, [h1, hw("오늘은 바다 건노 섬으로", 0)]))
+    # 3차: 소리가 같은 차이(연음·유음화), 받아쓰기 어절이 이웃 어절을 품은 것, 띄어 읽힌 수, 줄 첫머리 군말 빠짐은 후보 아님
+    s3 = mk(["바다 넘어 섬으로", "농협한라봉 2위", "감귤을 판 분은 약", "월 5만 5천원부터요", "여러분 시작해요", "끝내면 안 돼요", "작목반은 같은", "이거 퀄리티 높지는 않아요", "9:16 비율로"])
+    h3 = hw("바다 너머 섬으로 농협할라봉 2위 감귤을 판부는 약 월 55 ,000원부터요 자 여러분 시작해요 끝내는 안 돼요 장목반은 같은 요거 퀄리티 높진 않아요 9대 16 비율로", 0)
+    assert subqc.asr_vote(s3, [h3, h3]) == [], subqc.asr_vote(s3, [h3, h3])
+    # 3차 asr_num: 받아쓰기 하나만 다른 수를 들어도 후보, 띄어 읽힌 같은 수('6천 2백원'/'6 ,200원')는 아님
+    s4 = mk(["한 세트에 약 17,000원이 남아요", "약 6천 2백원 빠져요"])
+    n4 = subqc.num_heard(s4, [hw("한 세트에 약 만 7백원이 남아요 약 6천 2백원 빠져요", 0), hw("한 세트에 약 17,000원이 남아요 약 6 ,200원 빠져요", 0)])
+    assert [(x["sub"], x["tag"], x["hearer"]) for x in n4] == [(0, "asr_num", 0)], n4
     # 사전: 자모 1~2개 다름 / 띄어쓰기만 다름 / 정확히 같으면 아님 / 여러 어절에 걸친 근사는 받아쓰기가 다르게 들었을 때만
     s2 = mk(["아고다 엠베서더를 보세요", "마이 리얼트립은 7%", "아고다 파트너스", "여기 어디예요?"])
     lx = {(x["sub"], x["tag"], x["ref"]) for x in subqc.lex_check(s2)}
     assert (0, "lex", "앰배서더를") in lx and (1, "lex_space", "마이리얼트립은") in lx and not any(k[0] == 2 for k in lx), lx
+    assert {(x["said"], x["ref"]) for x in subqc.lex_check(mk(["첫째, 홈텍스에서 등록", "로켓 배송 써요"]))} == {("홈텍스에서", "홈택스에서"), ("로켓 배송", "로켓배송")}
     assert any(k[0] == 3 for k in lx) and not any(x["sub"] == 3 for x in subqc.noref_check(s2, [], [])), lx
     # 규칙: -엇- 오기, 줄 첫머리 조각('.3%', '원이'), '무엇'은 아님
     r = {(x["sub"], x["said"]) for x in subqc.rule_check(mk(["어제 먹엇다", "무엇을 볼까", ".3%로 늘었다", "원이 2만 원 아래로", "원래 그래요"]))}
@@ -104,6 +113,28 @@ def noref():
     assert [(x["sub"], x["ref"]) for x in d] == [(1, "모든")], d          # 15.0 은 원본이 이어지는 자리라 안 봄
     assert subqc.drop_check([dict(sd[0]), dict(sd[1], text="모든 건 링크에서")], cl[:2], lambda c: st) == []
     assert subqc.drop_check(sd[:2], cl[:2], lambda c: [dict(w="모든", s=9.6, e=10.05)]) == []   # 클립 안으로 0.1초도 안 들어옴
+    # 3차: 앞 줄 끝에 고친 표기로 이미 있음(stt '모뜬' -> 앞 줄 '…모든'), 자막 시작 때 shout 가 떠 자막이 안 보임(hid0)
+    assert subqc.drop_check([dict(sd[0], text="첫 줄 모든"), sd[1]], cl[:2], lambda c: [dict(w="모뜬", s=9.8, e=10.4)]) == []
+    assert subqc.drop_check([sd[0], dict(sd[1], hid0=True)], cl[:2], lambda c: st) == []
+    # 3차 규칙: 받침 없는 말 + '에요' -> '예요'. '아니에요'·'-이에요'·받침 있는 말('집에요')은 아님
+    r = {(x["sub"], x["ref"]) for x in subqc.rule_check(mk(["방법은 두 가지에요", "그건 아니에요", "끝이에요", "집에요", "순서에요."]))}
+    assert r == {(0, "가지예요"), (4, "순서예요.")}, r
+    r = [(x["said"], x["ref"]) for x in subqc.rule_check(mk(["월 한 5 -6억", "2~3일", "많이 들더라구요", "켜 두시구요", "도구요"]))]
+    assert r == [("5 -6억", "5~6억"), ("들더라구요", "들더라고요"), ("두시구요", "두시고요")], r
+    # 3차 split: 한 낱말·수가 두 줄로 쪼개짐(틈 0.3초 넘으면 아님, 띄어 쓰는 사전 낱말 '쿠팡 파트너스' 는 아님)
+    sp = mk(["상세 페이지랑 쇼핑", "숏폼까지 만들어요", "세트를 5만 2천", "9백원에 팔아요", "출고는 2월", "4일부터", "하는 방식은 쿠팡", "파트너스랑 같고"], dt=1.0)
+    assert [x["sub"] for x in subqc.split_check(sp)] == [1, 3, 5], subqc.split_check(sp)
+    sp[5] = dict(sp[5], t0=sp[5]["t0"] + 1.0)
+    assert [x["sub"] for x in subqc.split_check(sp)] == [1, 3], subqc.split_check(sp)
+    # 3차: 숨은 자막 비율(shout·punch·qcard 가 떠 있는 동안 자막을 안 그림)
+    import json, tempfile
+    with tempfile.TemporaryDirectory() as d:
+        d = Path(d); (d / "build" / "x").mkdir(parents=True)
+        (d / "concat.txt").write_text("file 'x.mp4'\n", encoding="utf-8")
+        (d / "build" / "x" / "props.json").write_text(json.dumps(dict(durationInFrames=300, subs=[dict(t0=0, t1=2, text="가"), dict(t0=2, t1=4, text="나"), dict(t0=6, t1=8, text="다")],
+            events=[dict(type="shout", t0=1.0, t1=4.0), dict(type="ribbon", t0=6, t1=8)])), encoding="utf-8")
+        ls = subqc.load_subs(d)
+        assert [(u["hid"], u["hid0"]) for u in ls] == [(0.5, False), (1.0, True), (0.0, False)], ls
 
 
 if __name__ == "__main__":

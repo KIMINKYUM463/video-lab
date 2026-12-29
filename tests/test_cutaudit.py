@@ -7,6 +7,7 @@
 2) 어댑터: AI윙스랩 jobs 폴더(catalog·원본·build/<구간>), 인터뷰 build(.wav 질문 음성 건너뜀, 's3_' 접두사, srcmap), 일반 EDL(dict·list, 상대 경로, 잘못된 구간).
 3) 렌더 전 검사 끝까지: STT 단어 끝(감쇠 전)에서 자른 EDL → high 2곳 → suggest() 값으로 다시 재면 medium 이상 0.
 4) 렌더 후 검사: 편집 목록대로 이어 붙인 완성 wav → lag 0, 둘째 클립 앞에 0.1초 무음을 넣은 완성본 → 둘째·셋째 클립 lag +0.10.
+6) judge_head(qc5): 합성 M(틈 건너 첫 음절)·T(앞 단어 꼬리 + 쉼) 정답, 숨·딸깍·짧은 쉼·다른 단어는 ok. CUTAUDIT_SYS 가 있으면 공개 농수산 후킹 T 3곳.
 5) CUTAUDIT_SYS(AI윙스랩 시스템 폴더)와 CUTAUDIT_TRUTH(cut-1223 fix_edl.json)가 있으면 12-23~27 5편 실측:
    사람이 고친 끝점 51곳을 모두 medium 이상으로 잡는지, 고칠 값이 ±0.05초 안인 비율 ≥ 90% 인지. 없으면 건너뜀(약 80초).
 """
@@ -207,10 +208,69 @@ def test_real_travel():
     print("real travel: 놓침 재현 ok (미공개 편 사례는 night1229/cut3/bin/check_upcoming.py)")
 
 
+def test_head():
+    """qc5 judge_head(들어옴 머리). M = 단어 안 틈에서 시작해 첫 음절 잘림, T = 앞 단어 꼬리 + 쉼 뒤 첫말. judge_in 은 둘 다 ok/low 로 본다."""
+    W = [dict(w="숫자를", s=1.8, e=2.9)]   # stt 는 실제보다 이름(lag 0.2 로 넘김)
+    s = ca.Src(levels([(2.0, 2.15, 0), (2.21, 3.0, 0)], 4.0), W)
+    h = ca.judge_head(s, 2.18, .2); assert h["mode"] == "M" and h["sev"] == "high" and abs(h["fix"] - 1.97) < .015, h
+    assert ca.judge_in(s, 2.18)["mode"] != "A"                        # 옛 판정은 첫소리 잘림(A)으로 못 봄(합성에선 뒤 쉼 때문에 C)
+    assert ca.judge_head(s, 1.97, .2)["sev"] == "ok"                 # 고친 자리 다시 재면 그대로
+    s = ca.Src(levels([(2.0, 2.15, -24), (2.21, 3.0, 0)], 4.0), W)  # 숨(−24dB) 덩어리는 음절이 아님
+    assert ca.judge_head(s, 2.18, .2)["sev"] == "ok"
+    s = ca.Src(levels([(2.0, 2.15, 0), (2.21, 3.0, 0)], 4.0), [dict(w="네", s=1.75, e=1.95), dict(w="그래서", s=2.0, e=2.9)])
+    assert ca.judge_head(s, 2.18, .2)["mode"] != "M"                # 첫 음절이 다른 단어(앞말)
+    # T: 말 0.5~1.80 | 틈 0.03 | 꼬리 1.83~2.05 | 쉼 0.55(방 소음 −28dB — 농수산 원본처럼, 그래서 옛 C 규칙의 '뒤 쉼'이 안 잡힘) | 다음 말 2.6~
+    segs = [(.5, 1.80, 0), (1.83, 2.05, 0), (2.05, 2.6, -28), (2.6, 3.5, 0)]
+    W = [dict(w="해볼게요", s=1.35, e=1.80), dict(w="원래", s=2.35, e=3.0)]   # 실제 = stt + 0.25
+    s = ca.Src(levels(segs, 4.0), W)
+    h = ca.judge_head(s, 1.80, .25); assert h["mode"] == "T" and h["sev"] == "high" and h["word"] == "해볼게요" and 2.45 <= h["fix"] <= 2.55, h
+    assert ca.judge_in(s, 1.80)["sev"] in ("ok", "low")
+    assert ca.judge_head(ca.Src(levels(segs, 4.0)), 1.80, .25)["sev"] == "medium"                 # 받아쓰기 없으면 medium
+    assert ca.judge_head(ca.Src(levels([(.5, 1.80, 0), (1.83, 2.05, 0), (2.2, 3.5, 0)], 4.0), W), 1.80, .25)["sev"] == "ok"   # 쉼 0.15초 = 단어 사이
+    assert ca.judge_head(ca.Src(levels([(.5, 1.80, 0), (1.83, 1.84, 0), (2.6, 3.5, 0)], 4.0), W), 1.80, .25)["sev"] == "ok"   # 0.01초 딸깍
+    assert ca.judge_head(ca.Src(levels(segs, 4.0), W), 2.55, .25)["sev"] == "ok"               # 쉼에서 들어옴(고친 자리)
+    # T2: 앞말 끝 0.08초 틈에서 시작 → 문장 끝 낱말 하나(0.52초) 통째 + 방 소음 쉼 0.7초 → 다음 말
+    segs = [(.5, 1.50, 0), (1.58, 2.10, 0), (2.10, 2.8, -28), (2.8, 3.6, 0)]
+    W = [dict(w="켜두세요", s=1.33, e=1.85), dict(w="자", s=2.55, e=3.0)]
+    h = ca.judge_head(ca.Src(levels(segs, 4.0), W), 1.53, .25); assert h["mode"] == "T" and h["how"] == "낱말" and 2.65 <= h["fix"] <= 2.75, h
+    assert ca.judge_in(ca.Src(levels(segs, 4.0), W), 1.53)["sev"] in ("ok", "low")
+    assert ca.judge_head(ca.Src(levels(segs, 4.0), [dict(w="그래서", s=1.33, e=1.85), dict(w="자", s=2.55, e=3.0)]), 1.53, .25)["sev"] == "ok"   # 문장 끝말 아님(짧은 첫말)
+    assert ca.judge_head(ca.Src(levels([(.5, 1.10, 0), (1.58, 2.10, 0), (2.10, 2.8, -28), (2.8, 3.6, 0)], 4.0), W), 1.53, .25)["sev"] == "ok"   # 앞 쉼 0.48초 = 새 문장
+    assert ca.judge_head(ca.Src(levels([(.5, 1.50, 0), (1.58, 2.10, -17), (2.10, 2.8, -28), (2.8, 3.6, 0)], 4.0), W), 1.53, .25)["sev"] == "ok"   # 또렷한 말소리 없음(숨)
+    # T3: 말 한가운데서 시작, 0.7초 뒤 문장 끝 + 쉼 0.7초. judge_in 은 첫소리 잘림(A)으로 보고 앞으로 당기라 함
+    segs = [(.5, 2.2, 0), (2.2, 2.9, -28), (2.9, 3.6, 0)]
+    W = [dict(w="고르시면", s=1.0, e=1.6), dict(w="됩니다", s=1.6, e=1.95), dict(w="2단계", s=2.65, e=3.2)]
+    h = ca.judge_head(ca.Src(levels(segs, 4.0), W), 1.5, .25); assert h["mode"] == "T" and h["how"] == "말 가운데" and 2.75 <= h["fix"] <= 2.85, h
+    assert ca.judge_in(ca.Src(levels(segs, 4.0), W), 1.5)["mode"] != "B"
+    assert ca.judge_head(ca.Src(levels([(.5, 1.8, 0), (1.8, 2.9, -28), (2.9, 3.6, 0)], 4.0), W), 1.5, .25)["sev"] == "ok"   # 0.4초 안 쉼은 judge_in B 몫
+    print("head ok")
+
+
+def test_head_real():
+    """CUTAUDIT_SYS 가 있으면 공개된 농수산 후킹 3곳(클립 머리 '…게요' 꼬리, rebase 7차 검수 Whisper '갈게요'·'할게요'·'들게요') + 공개 여행 3곳 = T,
+    음절 살린 시작(12-26-19 814.70)·딸깍(12-21-19 968.333)·숨(12-27-19 687.6) 은 ok."""
+    sysd = os.environ.get("CUTAUDIT_SYS")
+    if not (sysd and (pathlib.Path(sysd) / "jobs" / "2026-12-23").exists()):
+        print("head real: CUTAUDIT_SYS 없음 → 건너뜀"); return
+    def src(d, key):
+        c = next(x for x in ca.from_jobs(pathlib.Path(sysd) / "jobs" / d, sysd) if x["key"] == key)
+        return ca.Src(c["src"], ca.load_words(c.get("stt")))
+    for d, key, y in (("2026-12-23", "farm_body_농수산5편_AI농수산커머스_5편", 655.2), ("2026-12-25", "farm_body_농수산6편_AI농수산커머스_6편", 595.0),
+                      ("2026-12-26", "farm_body_농수산4편_AI농수산커머스_4편", 460.133)):
+        h = ca.judge_head(src(d, key), y); assert h["mode"] == "T" and h["sev"] == "high" and h["fix"] > y + .3, (d, h)
+    b5, b4 = src("2026-12-25-19", "travel_body_본론5"), src("2026-12-26-19", "travel_body_본론4")
+    for s_, y, how in ((b5, 476.567, "말 가운데"), (b5, 676.6, "낱말"), (b4, 154.6, "낱말")):   # 공개 여행 편 머리 꼬리(Whisper '고르시면 됩니다.'·'켜두세요'·'인스타그램 해주세요', rebase 2~3차에서 뺀 조각)
+        h = ca.judge_head(s_, y); assert h["mode"] == "T" and h["how"] == how, (y, h)
+    assert ca.judge_head(b4, 814.7)["sev"] == "ok"
+    assert ca.judge_head(src("2026-12-21-19", "travel_body_본론6"), 968.333)["sev"] == "ok"   # 0.01초 딸깍(Whisper 첫 말 '쿠팡' 정상)
+    assert ca.judge_head(src("2026-12-27-19", "travel_body_본론8"), 687.6)["sev"] == "ok"    # 숨·잡음 덩어리(Whisper 머리 '자')
+    print("head real: T 6/6, ok 3/3")
+
+
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
-    test_judge_synthetic()
+    test_judge_synthetic(); test_head()
     with tempfile.TemporaryDirectory() as t:
         test_adapters(pathlib.Path(t)); test_pre_post_render(pathlib.Path(t)); test_misses_1229(pathlib.Path(t))
-    test_real(); test_real_travel()
+    test_real(); test_real_travel(); test_head_real()
     print("ALL OK")

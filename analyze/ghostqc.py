@@ -13,10 +13,17 @@
       클립이 쉼에서 끝남(마지막 말소리 뒤 0.03초 이상). 나머지 '추정'(말하는 중에 자른 곳은 cutaudit 나감 판정을 같이 본다).
 입력: AI윙스랩 jobs/<날짜> (build/<구간>/props.json 의 subs·clips, catalog.json, stt/<키>.json, ../원본). cutaudit.from_jobs 와 같은 구조.
 출력: [dict(T=자막 줄 완성본 시작, sec, text, word, kind, conf, sev, key, s, e, o, b=클립 원본 끝, inn, out, next=다음 클립)]
+  + 시작 쪽(audit_head): [dict(T, sec, text, word, kind=head|dup, conf=추정, sev=medium, key, p=클립 원본 시작, s, e, ep=e−p, inn, out[, prev])] — b 없음
   sev: ghost 확정 medium, ghost 추정 low, early low, partial medium(말끝 잘림이 같이 있음).
   heard.json(편집 시스템이 완성본을 다시 받아쓴 것)이 job 에 있으면 '추정'만 돕는다: 그 자리 받아쓰기에 단어가 없으면 ghost 확정, 있으면 partial.
+시작 쪽(12-29 qc5, audit_head — main 은 기본으로 같이 돈다, 끄기 --no-head):
+  head = 클립 시작 앞에서 시작한 stt 단어(편집 시스템이 첫머리에 되살린 앞 문장 끝말)가 그 클립 자막 줄 머리(또는 합쳐진 앞 줄 끝)에 있는데
+         그 단어 stt 끝 − 클립 시작 < 0.15초이고 문장 끝말(…다·…요·…죠·부호) → 그 클립 소리에서 안 들림. sev medium.
+  dup  = 받아쓰기 되풀이('거죠.' 뒤 '죠.')가 자막 줄 머리. sev medium.
+  실측(rebase 6차 빌드 14편, 렌더 검수 Whisper 확정 유령 13줄): 잡음 11, 오탐 2(들리는 '합니다.'·'되시니까요'), 놓침 2('숏폼부터' — 문장 끝말 아님).
+  7차·공개판 빌드 각 22편: 보고 0.
 사용: python analyze/ghostqc.py "D:/AI윙스랩_새소스/시스템/jobs/2026-12-26-19" [--json out.json] [--all]
-테스트: python tests/test_ghostqc.py (합성 정답 + CUTAUDIT_SYS 가 있으면 여행 3편 확정 6건 재현)
+테스트: python tests/test_ghostqc.py (합성 정답 + CUTAUDIT_SYS 가 있으면 여행 3편 확정 6건 재현 + 공개 여행 3편 시작 쪽 0, GHOSTQC_V6 가 있으면 6차 유령 10줄)
 적용 조건: 자막이 stt 단어로 만들어진 편집(AI윙스랩 시스템). 사람 말 원본. 배경음악 깔린 원본은 말소리 문턱이 안 맞는다.
   shortcut: 자막 단어 ↔ stt 단어는 글자(공백·부호 뺀) 포함으로 맞춘다 → TEXT_FIX 로 크게 바뀐 단어는 못 맞춰 빠진다(누락은 안전한 쪽).
 """
@@ -132,11 +139,78 @@ def audit(clips, subs, srcs=None, everything=False, heard=None):
     return res
 
 
+HEAD_E = 0.15   # 머리 단어의 stt 끝 − 클립 시작 이 이보다 작으면 그 말 소리는 거의 다 클립 앞(잘려 나감)
+FINAL = ca.FINAL   # 문장 끝말(앞 문장 꼬리). '첫'·'세'·'자'·'이' 같은 진짜 첫말 오탐(6차 36곳 중 26)을 거름
+
+
+def tok_eq(a, b):
+    """자막 토큰 ↔ stt 단어. 같은 글자, 또는 3글자 이상이고 한 글자만 다름(TEXT_FIX '쇼폼부터'→'숏폼부터')"""
+    a, b = norm(a), norm(b)
+    d = [(x, y) for x, y in zip(a, b) if x != y]
+    return bool(a) and (a == b or len(a) == len(b) >= 3 and len(d) == 1 and all("가" <= ch <= "힣" for ch in d[0]))   # 숫자·영문 한 글자 차이는 다른 말(2만/3만)
+
+
+def edge_line(subs, T, w, span=.3, prev_last=None):
+    """클립 시작 T(완성본 초)의 머리 단어 w 가 보이는 자막 줄. 줄이 T 에서 시작하면(±0.6초) 첫 2토큰, 더 앞에서 시작해 T 를 덮으면(합쳐진 줄) 끝 2토큰에서만 찾는다.
+    합쳐진 줄에서는 앞 클립 마지막 stt 단어 3개(prev_last)와 같은 토큰은 앞 클립 것으로 보고 뺀다.
+    (줄 끝의 같은 말 '됩니다' 를 머리 단어로 잘못 맞춘 오탐 4곳: 12-21-21 274.9·12-17-19 38.933·12-20-07 167.467·12-26 100.0, Whisper 로 확인)"""
+    for u in subs:
+        if u["T0"] - span <= T + span and u["T1"] + span >= T:
+            t = u["text"].split()
+            t = t[:2] if abs(u["T0"] - T) <= .6 else [x for x in t[-2:] if not any(tok_eq(x, y) for y in prev_last or ())] if u["T0"] < T else []
+            if any(tok_eq(x, w) for x in t): return u
+    return None
+
+
+def audit_head(clips, subs, srcs=None):
+    """시작 쪽 유령(12-29 qc5): 자막 줄 글이 그 클립 자기 소리 머리에서 안 들리는 곳.
+    head = 클립 시작 p 앞에서 시작한 stt 단어(s < p − 0.05, 편집 시스템이 '첫머리에 되살린' 단어)가 그 클립 자막 줄 머리/끝에 있는데,
+      되살린 단어 중 마지막 단어의 stt 끝이 p + HEAD_E 전 = 그 말 소리는 거의 다 앞 클립 쪽(잘려 나감).
+      rebase 6차 유령 '하겠습니다'·'됩니다'·'드실 거예요'·'있습니다'·'숏폼부터'·'마시고요'·'해보세요'·'같습니다.' 꼴. 파형 안/밖 말소리로는 못 가른다
+      (유령 '있습니다' 안 .24 밖 0 / 진짜 '써줘' 안 .24 밖 .01 — rebase 7차) → stt 끝으로 가른다(유령 −0.12~+0.09, 진짜 '써줘' +0.27·'되시니까요' +0.12).
+    dup = 받아쓰기 되풀이: stt 단어가 바로 앞 단어(0.05초 안에 이어짐) 끝 글자의 되풀이('거죠.' 뒤 '죠.', '쇼폼이에요.' 뒤 '에요.')인데 자막 줄 머리에 있음.
+      소리는 앞 단어 하나뿐이다. 클립 경계와 상관없이 본다.
+    → [dict(T, sec, text, word, kind=head|dup, conf, sev=medium, key, p, s, e, ep=e−p, inn, out)]. inn/out = 실제 소리 범위(stt+lag) 안 말소리, 클립 안/앞(참고값).
+    shortcut: head 는 stt 끝 시각 하나에 기댄다. stt 끝이 소리보다 이른 자리면 진짜 첫 단어를 유령으로 볼 수 있다(medium, 사람 확인)."""
+    srcs = {} if srcs is None else srcs
+    S = lambda c: srcs.get(c["src"]) or srcs.setdefault(c["src"], ca.Src(c["src"], ca.load_words(c.get("stt"))))
+    res = []
+    for k, c in enumerate(clips):
+        src = S(c)
+        if not src.words: continue
+        p = c["a"]; prev = clips[k - 1] if k else None
+        head = not (prev and prev["src"] == c["src"] and abs(prev["b"] - p) < .05)   # 이어지는 클립 = 컷 아님
+        if head:
+            mine = lambda w: not (prev and prev["src"] == c["src"] and min(w["e"], prev["b"]) - max(w["s"], prev["a"]) >= (w["e"] - w["s"]) / 2)   # 바로 앞 클립이 들려주는 단어(그 줄 끝)는 뺌
+            pl = [x["w"] for x in S(prev).words if x["s"] < prev["b"]][-3:] if prev else []   # 앞 클립 마지막 stt 단어 3개(끝에 다음 문장 첫말 '자' 가 붙는 일이 있음)
+            G = [(w, u) for w in src.words if w["s"] < p - .05 and w["e"] > p - .3 and mine(w) for u in [edge_line(subs, c["T"], w["w"], prev_last=pl)] if u]
+            if G and G[-1][0]["e"] - p < HEAD_E and FINAL(G[-1][0]["w"]):
+                o = lag_at(src, p)
+                for w, u in G:
+                    R0, R1 = w["s"] + o, w["e"] + o
+                    res.append(dict(T=round(u["T0"], 2), sec=c["sec"], text=u["text"], word=w["w"], kind="head", conf="추정", sev="medium", key=c["key"],
+                                    p=round(p, 3), s=w["s"], e=w["e"], ep=round(w["e"] - p, 2), inn=round(speech(src, max(R0, p), R1), 2), out=round(speech(src, R0, min(R1, p)), 2)))
+        for pw, w, nw in zip(src.words, src.words[1:], src.words[2:]):
+            if not (p - .05 <= w["s"] < c["b"] - .12): continue
+            a, b = norm(w["w"]), norm(pw["w"])
+            if a and len(a) <= 2 and len(b) > len(a) and b.endswith(a) and 0 <= w["s"] - pw["e"] < .05 and FINAL(w["w"]):
+                T = c["T"] + w["s"] - p
+                # 줄 첫 두 토큰 = 되풀이 단어 + 그 다음 stt 단어 로 맞춤(긴 클립 안 잘라낸 곳(maps) 때문에 T 가 1~2초 어긋남, 12-19-19 '죠.')
+                u = next((u for u in subs if len(u["text"].split()) > 1 and tok_eq(u["text"].split()[0], w["w"]) and tok_eq(u["text"].split()[1], nw["w"])
+                          and c["T"] - 1 <= u["T0"] <= c["T"] + c["b"] - p + 1), None)
+                if u: res.append(dict(T=round(u["T0"], 2), sec=c["sec"], text=u["text"], word=w["w"], kind="dup", conf="추정", sev="medium", key=c["key"],
+                                      p=round(p, 3), s=w["s"], e=w["e"], ep=None, inn=None, out=None, prev=pw["w"]))
+    return res
+
+
 def report(res):
     L = [f"{ca.mmss(r['T'])}  {r['sec']:5} {r['kind']:7} {r['conf']} {r['sev']:6} '{r['word']}'  자막[{r['text']}]  stt {r['s']:.2f}-{r['e']:.2f} +{r['o']:.2f} → 소리 {r['R'][0]}-{r['R'][1]}, "
-         f"클립 끝 {r['b']} (안 {r['inn']}s / 밖 {r['out']}s) 다음 {r['next']}" for r in res if r["kind"] != "ok"]
-    n = {k: sum(r["kind"] == k for r in res) for k in ("ghost", "early", "partial")}
-    L.append(f"유령 {n['ghost']} (확정 {sum(r['kind'] == 'ghost' and r['conf'] == '확정' for r in res)}) · 조기 표시 {n['early']} · 끝 잘린 단어 {n['partial']}")
+         f"클립 끝 {r['b']} (안 {r['inn']}s / 밖 {r['out']}s) 다음 {r['next']}" for r in res if r["kind"] not in ("ok", "head", "dup")]
+    L += [f"{ca.mmss(r['T'])}  {r['sec']:5} {r['kind']:7} {r['conf']} {r['sev']:6} '{r['word']}'  자막[{r['text']}]  stt {r['s']:.2f}-{r['e']:.2f}, 클립 시작 {r['p']}"
+          + (f" (stt 끝 − 시작 {r['ep']:+.2f}, 소리 안 {r['inn']}s / 앞 {r['out']}s)" if r["kind"] == "head" else f" (앞 단어 '{r.get('prev')}' 되풀이)") for r in res if r["kind"] in ("head", "dup")]
+    n = {k: sum(r["kind"] == k for r in res) for k in ("ghost", "early", "partial", "head", "dup")}
+    L.append(f"유령 {n['ghost']} (확정 {sum(r['kind'] == 'ghost' and r['conf'] == '확정' for r in res)}) · 조기 표시 {n['early']} · 끝 잘린 단어 {n['partial']}"
+             f" · 시작 쪽 유령 {n['head']} · 받아쓰기 되풀이 {n['dup']}")
     return "\n".join(L)
 
 
@@ -144,9 +218,12 @@ def main(argv=None):
     import argparse
     ap = argparse.ArgumentParser(description="자막 유령 단어 검사 (원본 파형 + stt)")
     ap.add_argument("job"); ap.add_argument("--sys"); ap.add_argument("--json"); ap.add_argument("--all", action="store_true", help="판정 ok 인 끝 단어도 출력")
+    ap.add_argument("--no-head", action="store_true", help="시작 쪽 유령(head·dup) 검사 끔")
     a = ap.parse_args(argv)
     clips, subs = from_jobs(a.job, a.sys)
-    r = audit(clips, subs, everything=a.all, heard=load_heard(a.job))
+    srcs = {}
+    r = audit(clips, subs, srcs=srcs, everything=a.all, heard=load_heard(a.job))
+    if not a.no_head: r += audit_head(clips, subs, srcs)
     if a.json: pathlib.Path(a.json).write_text(json.dumps(r, ensure_ascii=False, indent=1), encoding="utf-8")
     print(report(r))
     return r

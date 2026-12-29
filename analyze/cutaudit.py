@@ -15,6 +15,9 @@
 출력: audit() → dict(cuts=[이음마다 out(앞 클립 끝)·in(뒤 클립 시작) 판정], end=마지막 클립 끝 판정, final=완성본 검사(있으면))
   판정 sev: high / medium / low / ok, mode: 나감 A=말끝 잘림 B=다음 말 조각을 물고 나감 / 들어옴 A=첫소리 잘림 B=앞말 조각
        C=조용한 틈에서 들어왔지만 첫 말 덩어리가 앞 문장의 끝말(짧은 말 + 긴 쉼)
+  head(12-29 qc5, judge_head): 들어옴 머리 — M = 시작이 단어 안 틈(첫 음절 뒤)에 걸려 첫 음절이 잘림, T = 시작이 앞 단어 끝 음절 사이 틈에 걸려
+       앞 단어 꼬리('…게요')가 남고 쉼 뒤에 첫말이 옴. judge_in 은 둘 다 '조용한 틈에서 들어옴'(ok/low)으로 본다. it["head"], worst 에 들어감.
+       ed.snap 은 judge_in·judge_out 만 쓰므로 편집 동작은 안 바뀐다. suggest() 에도 안 넣음(사람 확인). 끄기 CUTAUDIT_HEAD=0.
   high 기준(12-29 추가): 나감 = 끝 뒤로 이어지는 말소리(cut) 0.2초 이상, 들어옴 = 앞말 조각(frag) 0.2초 이상 또는 C + 받아쓰기 문장 끝 부호.
   fix: 고칠 원본 초. 나감 = 소리가 바닥에 닿은 때 + 0.03초(바로 뒤에 말이 또 이어지면 그 말이 끝나는 바닥까지, 2초 넘으면 None),
        나감 B = 다음 말 시작 0.03초 앞(마지막 클립이거나 받아쓰기상 그 단어가 클립 안이면 B 대신 늘림).
@@ -28,7 +31,11 @@
   인터뷰:   python analyze/cutaudit.py build <work/build> --sections hook,intro,body,outro --src-map srcmap.json
   일반:     python analyze/cutaudit.py edl edl.json [--final out.mp4] [--json 결과.json] [--asr]
   코드:     from cutaudit import from_jobs, audit; r = audit(from_jobs(p)); [c for c in r["cuts"] if c["worst"] in ("high","medium")]
-테스트: python tests/test_cutaudit.py  (합성 신호 정답 + 어댑터 + 렌더 후 검사. CUTAUDIT_SYS·CUTAUDIT_TRUTH 를 주면 12-23~27 5편 실측 일치율)
+테스트: python tests/test_cutaudit.py  (합성 신호 정답 + 어댑터 + 렌더 후 검사 + judge_head 합성 M·T. CUTAUDIT_SYS·CUTAUDIT_TRUTH 를 주면 12-23~27 5편 실측 일치율,
+        CUTAUDIT_SYS 만 있어도 공개 농수산 후킹 T 3곳)
+  judge_head 실측(qc5, 빌드 3판 cut start 1464곳 + 공개 7편 클립 머리 Whisper 216곳): 보고 14곳 모두 맞음(T 7·M 4 + 7차 남은 T 3),
+  문턱 여럿(숨 꼭대기 −20dB·덩어리 0.05초·또렷한 말소리)은 오탐 3곳을 보고 정함 → 같은 표본 수치는 낙관적. 자세히: night1229/qc5/findings.md.
+  배경음악 원본(12-16 계열)은 쉼이 안 내려가 판정 안 됨(놓침 쪽).
 판정 규칙 출처: cut-1223 의 cutaudit.py 를 옮기고, 들어옴 쉼에 보조 문턱(CUTAUDIT_SOFT, 말소리 −20dB 0.08초)을 더함.
   사람 정답 51곳: medium 이상 51/51, 고칠 값 ±0.05초 48/51 (research/findings/2026-12-23_cutaudit_tool.md).
   12-29 고침(research/findings/2026-12-29_cut_misses.md): 여행 4편에서 놓친 말끝 잘림(lx 가 음절 사이 틈이라 low), 제안 값이 단어 사이 틈,
@@ -41,6 +48,8 @@ SR = 16000
 SECS = ["hook", "intro", "body", "outro"]
 SOFT = float(os.environ.get("CUTAUDIT_SOFT", 20))   # 들어옴 쉼 보조 문턱(말소리 기준 dB 아래)
 SEV = {"ok": 0, "low": 1, "medium": 2, "high": 3}
+FINAL = lambda w: bool(re.search(r"[.?!]$", w.strip()) or re.search(r"(다|요|죠)$", re.sub(r"[^0-9A-Za-z가-힣]", "", w)))   # 받아쓰기 문장 끝말(…다·…요·…죠·부호)
+HEAD = os.environ.get("CUTAUDIT_HEAD", "1") != "0"   # 들어옴 머리 검사(judge_head: M 첫 음절 잘림·T 앞 단어 꼬리) 끄기 = 0
 
 
 def pcm(path, sr=SR):
@@ -210,6 +219,82 @@ def judge_in(src, y):
     return dict(lp=round(lp, 1), ly=round(ly, 1), mode=mode, frag=frag, lost=lost, fix=fix, word=w and w["w"], first=(src.first_after(y) or {}).get("w"), sev=sev)
 
 
+def gap_onset(src, y, lag):
+    """M(첫 음절 잘림, 틈 건너): 시작 y 가 한 단어 안 짧은 틈(첫 음절 뒤)에 있으면 그 음절 시작 초, 아니면 None.
+    judge_in 은 틈(ly ≤ −20)에서 들어오면 ok/low 라 못 잡는다(rebase 3차 P1. 실측 사례는 미공개 편이라 qc5/check_upcoming.py 에만 둠).
+    조건(rebase 시스템 ed.gap_onset 과 같은 값 + 덩어리 꼭대기 −20dB 위): y 앞 0.12초 안에 말소리(−25dB 위)가 끝나고, 거슬러 0.2초 넘는 조용함(−35dB 아래) 뒤에 시작한
+    소리 덩어리가 0.45초 이하·말소리 0.05초 이상, 받아쓰기 단어 하나(실제 = stt + lag)가 그 소리 시작과 y 뒤 0.1초를 함께 덮음(같은 단어)."""
+    lv, top, i = src.lv, src.top, round(y * 100)
+    f1 = next((k for k in range(i - 1, i - 13, -1) if 0 <= k < len(lv) and lv[k] > top - 25), None)
+    if f1 is None: return None
+    k, quiet = f1, 0
+    while k > max(0, f1 - 66) and quiet < 20:
+        k -= 1; quiet = quiet + 1 if lv[k] < top - 35 else 0
+    if quiet < 20: return None
+    f0 = k + quiet
+    if (f1 - f0) / 100 > .45 or (lv[f0:f1 + 1] > top - 25).sum() < 5: return None   # 0.05초 미만 = 딸깍·입소리
+    if lv[f0:f1 + 1].max() < top - 20: return None   # qc5 추가(ed 에는 없음): 큰 숨소리(꼭대기 −23.5dB) 를 첫 음절로 본 오탐 1곳을 거름. 실제 첫 음절 4곳은 꼭대기 −11dB 이상
+    a = f0 / 100
+    if not any(w["s"] + lag <= a + .05 and w["e"] + lag >= y + .1 for w in src.words): return None
+    return a
+
+
+def judge_head(src, y, lag=None):
+    """들어옴 머리 검사(12-29 qc5). judge_in 과 따로 둔다 — ed.snap 은 judge_in 만 쓰므로 편집 동작은 안 바뀐다.
+    M = 시작이 단어 안 틈(첫 음절 뒤)에 걸려 첫 음절이 잘림(gap_onset). fix = 음절 시작 − 0.03. high.
+    T = 시작이 앞 단어 끝 음절 사이 작은 틈(ly ≤ −20, 바로 앞 lp ≥ −20)에 걸려 앞 단어 꼬리('…게요')가 클립 머리에 남고, 꼬리 뒤 쉼을 지나 진짜 첫말이 옴.
+        judge_in 은 이것을 '조용한 틈에서 들어옴'(low) 으로 본다(농수산 후킹 655.2·595.0·460.133, rebase 7차 '자막 없는 꼬리').
+        조건: y 뒤 0.08초 안에 소리(말소리 −20dB 위)가 다시 시작, 그 덩어리 ≤ 0.5초, 뒤 쉼(−20dB 아래) ≥ 0.25초이고 덩어리보다 김.
+        받아쓰기 단어가 y 를 가로지르고(stt+lag 시작 < y−0.03) 쉼 뒤 첫말 +0.1초 전에 끝나면 high(앞 단어 꼬리 확인), 아니면 medium.  (how='음절 사이')
+        T 넓힘(how='낱말'·'말 가운데', 받아쓰기 근거가 있을 때만 high, 없으면 ok):
+          낱말 = y 가 앞말 뒤 0.2초 안 틈이고 그 뒤 낱말 하나(0.05~0.8초)가 통째로 앞 문장 끝말. judge_in C 는 쉼에 방 소음이 있으면 못 잡는다.
+          말 가운데 = y 가 말소리 안(ly > −20)이고 y 를 가로지르는 단어가 있으며 0.41~0.8초 뒤에야 문장이 끝남(0.4초 안 쉼은 judge_in B 몫).
+          공통: 뒤 쉼 ≥ 0.3초, 덩어리에 또렷한 말소리(−15dB 위) 0.05초 이상, 문장 끝말 stt 단어(…다·…요·…죠·부호)의 끝(+lag)이 덩어리 끝 −0.25~+0.15초.
+        fix = 첫말 0.10초 전(쉼 시작 +0.03 보다 앞으로는 안 감).
+    lag = 받아쓰기 어긋남(None 이면 ghostqc.lag_at). 원본 끝 쪽 검사는 judge_out 몫.
+    적용 조건: judge_in 과 같음. 배경음악 원본(쉼이 −20dB 아래로 안 내려감)에서는 T 가 거의 안 걸리고 M 은 조용함 조건 때문에 안 걸린다 = 놓침 쪽."""
+    if y <= .05: return dict(sev="ok", mode="", fix=None)
+    if lag is None:
+        import ghostqc; lag = ghostqc.lag_at(src, y)
+    lv, top, n, i = src.lv, src.top, len(src.lv), round(y * 100)
+    g = gap_onset(src, y, lag)
+    if g is not None:
+        w = next((w for w in src.words if w["s"] + lag <= g + .05 and w["e"] + lag >= y + .1), None)
+        return dict(mode="M", sev="high", fix=round(max(0, g - .03), 2), lost=round(y - g, 2), word=w and w["w"])
+    lp = src.mean(y - .03, y) - top; ly = src.mean(y, y + .03) - top
+    ok = dict(sev="ok", mode="", fix=None, lp=round(lp, 1), ly=round(ly, 1))
+    after = lambda q: next((k for k in range(q, min(n, q + 300)) if (lv[k:k + 3] > top - 20).all()), None)   # 쉼 뒤 첫말
+    if ly <= -20 and lp >= -20:   # T1: 앞 단어 음절 사이 틈에서 시작, 그 단어 끝 음절이 머리에 남음
+        r = next((k for k in range(i, min(n, i + 8)) if lv[k] > top - 20), None)
+        q = run_below(lv, r, min(n, r + 60), top - SOFT, 8) if r is not None else None
+        if q is None: return ok
+        k2 = after(q); blob, pause = (q - i) / 100, ((k2 if k2 is not None else q + 300) - q) / 100
+        if blob > .5 or blob < .05 or pause < .25 or pause <= blob:   # 0.05초 미만 = 딸깍·숨(공개 12-21-19 968.333 0.01초 오탐)
+            return ok | dict(blob=blob, pause=pause)
+        on = (k2 if k2 is not None else q + 30) / 100
+        w = next((w for w in src.words if w["s"] + lag < y - .03 and y < w["e"] + lag <= on + .1), None)
+        return dict(mode="T", sev="high" if w else "medium", fix=round(max(q / 100 + .03, on - .10), 2), lp=round(lp, 1), ly=round(ly, 1),
+                    blob=blob, pause=pause, word=w and w["w"], how="음절 사이")
+    # T2: 앞말에 0.2초 안으로 붙은 문장 끝 낱말 하나가 통째로 머리에 옴(쉼이 방 소음이라 judge_in C 가 못 잡음, 공개 12-25-19 676.6 '켜두세요')
+    # T3: 말 한가운데서 시작했는데 0.4~0.8초 뒤에야 문장이 끝나고 쉼(judge_in B 는 0.4초 안 쉼만 봄 → A 로 보고 앞으로 당기라 함, 공개 12-25-19 476.567 '고르시면 됩니다')
+    # 둘 다 받아쓰기 문장 끝말이 덩어리 끝에 맞아야 함(파형만으로는 '네, …' 같은 짧은 첫말과 못 가름) → high, 아니면 ok
+    if ly <= -20:
+        r = next((k for k in range(i, min(n, i + 20)) if lv[k] > top - 20), None)
+        if r is None or not (lv[max(0, r - 20):max(0, r - 3)] > top - 20).any(): return ok   # 앞말이 0.2초 안에 없으면 새 문장 시작
+        how, lo = "낱말", .05
+    else:
+        r, how, lo = i, "말 가운데", .41
+        if not any(w["s"] + lag < y - .03 and w["e"] + lag > y + .03 for w in src.words): return ok
+    q = run_below(lv, r, min(n, r + 80), top - SOFT, 8)
+    if q is None: return ok
+    k2 = after(q); blob, pause = (q - i) / 100, ((k2 if k2 is not None else q + 300) - q) / 100
+    if not (lo <= blob <= .8) or pause < .3 or (lv[r:q] > top - 15).sum() < 5: return ok | dict(blob=blob, pause=pause)   # 또렷한 말소리 0.05초 미만 = 숨·잡음(공개 12-27-19 687.6, Whisper 머리 '자' 만 들림)
+    fw = next((w for w in src.words if FINAL(w["w"]) and w["s"] + lag < q / 100 and q / 100 - .25 <= w["e"] + lag <= q / 100 + .15 and w["e"] + lag > y + .05), None)
+    if fw is None: return ok | dict(blob=blob, pause=pause)
+    on = (k2 if k2 is not None else q + 30) / 100
+    return dict(mode="T", sev="high", fix=round(max(q / 100 + .03, on - .10), 2), lp=round(lp, 1), ly=round(ly, 1), blob=blob, pause=pause, word=fw["w"], how=how)
+
+
 def click(fx, T, sr=48000):
     """편집점 ±3ms 안 표본 차이 최대 / ±200ms 표본 차이 99퍼센타일 (1 넘으면 '딱' 의심)"""
     i = round(T * sr); a = np.abs(np.diff(fx[max(0, i - sr // 5):i + sr // 5]))
@@ -306,8 +391,10 @@ def audit(clips, final=None, srcs=None):
         if prev:
             it.update(out_key=prev["key"], out_x=round(prev["b"], 3), contiguous=prev["src"] == c["src"] and abs(prev["b"] - c["a"]) < .05)
             if not it["contiguous"]: it["out"] = judge_out(S(prev), prev["b"])
-        if not it.get("contiguous"): it["in"] = judge_in(S(c), c["a"])
-        it["worst"] = max((it.get(s, {}).get("sev", "ok") for s in ("out", "in")), key=SEV.get)
+        if not it.get("contiguous"):
+            it["in"] = judge_in(S(c), c["a"])
+            if HEAD: it["head"] = judge_head(S(c), c["a"])
+        it["worst"] = max((it.get(s, {}).get("sev", "ok") for s in ("out", "in", "head")), key=SEV.get)
         if final:
             T = c["T"]; it["final"] = dict(pre60=fmean(T - .06, T), post60=fmean(T, T + .06), click=click(f48, T))
             it["final"]["lag"], it["final"]["corr"] = lag(flv, S(c).lv, T, c["a"], c["b"] - c["a"])
@@ -367,6 +454,10 @@ def report(res):
             at = f"{it['out_key']}@{it['out_x']}" if side == "out" else f"{it['in_key']}@{it['in_y']}"
             num = f"lx{j['lx']} cut{j['cut']} chop{j['chop']} tail{j['tail']}" if side == "out" else f"ly{j['ly']} frag{j['frag']} lost{j['lost']}" + (f" {j['note']}" if j.get("note") else "")
             L.append(f"{mmss(it['T'])}  {it['sec']:6s} {'나감' if side == 'out' else '들어옴'}{j['mode']:1s} {j['sev']:6s} {at}  → {j['fix']}  ({num})")
+        h = it.get("head")
+        if h and h["sev"] != "ok":
+            L.append(f"{mmss(it['T'])}  {it['sec']:6s} 머리{h['mode']:1s} {h['sev']:6s} {it['in_key']}@{it['in_y']}  → {h['fix']}  ("
+                     + (f"첫 음절 {h['lost']}초 잘림 '{h['word']}'" if h["mode"] == "M" else f"꼬리 {h['blob']}초 + 쉼 {h['pause']}초 '{h['word'] or '?'}'") + ")")
         if "final" in it and it["final"].get("lag") not in (None, 0.0) and abs(it["final"]["lag"]) > .04:
             L.append(f"{mmss(it['T'])}  완성본이 편집 목록과 {it['final']['lag']:+.2f}초 어긋남(corr {it['final']['corr']})")
     e = res["end"]

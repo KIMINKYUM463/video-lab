@@ -218,6 +218,11 @@ def from_cutaudit(r):
             mode = {"out": {"A": "말끝 잘림", "B": "다음 말 조각 물고 나감"}, "in": {"A": "첫소리 잘림", "B": "앞말 조각", "C": "앞 문장 끝말로 시작"}}[side].get(j.get("mode"), j.get("mode"))
             out.append(it(c["T"], c["T"], "cutaudit", f"{word}{j.get('mode', '')}", j["sev"], f"[{c['sec']}] {word} {mode} {key}@{x} ({num})", fx,
                           edge=f"{key}@{round(float(x), 2)}" if side == "out" else None))
+        h = c.get("head")
+        if h and h.get("sev", "ok") != "ok":   # qc5: 들어옴 머리(M 첫 음절 잘림 · T 앞 단어 꼬리) — 도구 판정 그대로
+            what = f"첫 음절 {h.get('lost')}초 잘림 '{h.get('word')}'" if h.get("mode") == "M" else f"앞 단어 꼬리 {h.get('blob')}초 + 쉼 {h.get('pause')}초로 시작 '{h.get('word') or '?'}'"
+            out.append(it(c["T"], c["T"], "cutaudit", f"머리{h.get('mode', '')}", h["sev"], f"[{c['sec']}] 들어옴 {what} {c['in_key']}@{c['in_y']}",
+                          f"뒤 클립 {c['in_key']} 원본 시작 {c['in_y']} → {h['fix']}초" if h.get("fix") is not None else "들어보고 정하기"))
         f = c.get("final") or {}
         if f.get("lag") not in (None, 0.0) and abs(f["lag"]) > .04:
             out.append(it(c["T"], c["T"], "cutaudit", "lag", "medium", f"완성본이 편집 목록과 {f['lag']:+.2f}초 어긋남(corr {f.get('corr')})",
@@ -237,11 +242,13 @@ def from_ghostqc(r):
         if g.get("kind", "ok") == "ok":
             continue
         k = g["kind"]
-        fx = {"ghost": f"자막 줄에서 '{g['word']}' 빼기 (또는 클립 {g['key']} 끝 {g['b']} → 단어 소리 끝 {g['R'][1] if g.get('R') else '?'} 까지 늘리기)",
+        fx = {"ghost": f"자막 줄에서 '{g['word']}' 빼기 (또는 클립 {g['key']} 끝 {g.get('b')} → 단어 소리 끝 {g['R'][1] if g.get('R') else '?'} 까지 늘리기)",
               "early": f"다음 클립({g.get('next')})에서 들리는 말 — 자막을 다음 클립 시작으로 옮기기",
-              "partial": "단어 끝이 잘림 — cutaudit 나감 제안대로 클립 끝을 늘리기"}.get(k, "")
+              "partial": "단어 끝이 잘림 — cutaudit 나감 제안대로 클립 끝을 늘리기",
+              "head": f"클립 {g.get('key')} 시작 {g.get('p')} 앞에서 말한 '{g['word']}'(받아쓰기 끝 − 시작 {g.get('ep')}초) — 자막 줄에서 빼기(소리는 앞 클립 쪽)",
+              "dup": f"받아쓰기 되풀이('{g.get('prev')}' 뒤 '{g['word']}') — 자막 줄 첫머리에서 빼기"}.get(k, "")
         out.append(it(g["T"], g["T"], "ghostqc", k, g.get("sev", "low"), f"[{g['sec']}] 자막 유령 단어 '{g['word']}' ({k}·{g.get('conf')}) 자막[{g.get('text')}]",
-                      fx, edge=f"{g['key']}@{round(float(g['b']), 2)}"))
+                      fx, edge=f"{g['key']}@{round(float(g['b']), 2)}" if g.get("b") is not None else None))
     return out
 
 
@@ -288,9 +295,11 @@ def from_transqc(r):
 SUBQC_TAG = {
     "lex": ("medium", "사전 표기와 다름: 자막 [{said}] → 사전 [{ref}]"),
     "lex_space": ("low", "띄어쓰기만 사전과 다름: 자막 [{said}] → 사전 [{ref}]"),
-    "rule": ("medium", "표기 규칙('-엇-'·줄 첫머리 조각): 자막 [{said}] → [{ref}]"),
+    "rule": ("medium", "표기 규칙('-엇-'·에요/예요·-구요·수 범위·줄 첫머리 조각): 자막 [{said}] → [{ref}]"),
     "drop": ("medium", "클립 첫 낱말이 자막에서 빠짐: [{ref}]"),
     "asr": ("low", "받아쓰기와 다름: 자막 [{said}] → 들은 말 [{ref}]"),
+    "split": ("low", "한 낱말·수가 두 줄로 쪼개짐: [{said}]"),
+    "asr_num": ("medium", "받아쓰기가 다른 수를 들음(계산·원본으로 확인): 자막 [{said}] → 들은 말 [{ref}]"),
     "asr_missing": ("low", "받아쓰기에만 있는 말(자막 누락): [{ref}]"),
     "asr_extra": ("low", "자막에만 있는 말(유령 단어일 수 있음): [{said}]"),
     "card": ("low", "카드 낱말과 다름: 자막 [{said}] → 카드 [{ref}]"),
@@ -298,19 +307,21 @@ SUBQC_TAG = {
 }
 
 
-def from_subqc(r):
+def from_subqc(r, form="travel"):
     out = []
     for c in r.get("cands", []):
         tag = c.get("tag")
         if tag in SUBQC_TAG:
             sev, fmt = SUBQC_TAG[tag]
+            if form == "lecture" and tag == "asr":
+                sev = "info"   # 강의 9편 asr 53 중 맞음 4: 받아쓰기 둘이 같이 틀린 말·다듬은 표현(subqc 3차). asr_missing·asr_extra·asr_num 은 그대로
             what = fmt.format(said=c.get("said") or "", ref=c.get("ref") or "")
         else:   # 원본에 박힌 원고 자막 띠 대조(replace/extra/missing)
             sev = SEV_MAP.get(("subqc", c.get("kind")), "low")
             what = f"원고 자막과 다름: 자막 [{c.get('said') or ''}] → 원고 [{c.get('ref')}]"
-        if c.get("unstable") and sev != "low":
-            sev = "low"
-        out.append(it(c["t"], c["t"], "subqc", f"{tag}:{c.get('kind')}", sev, what + (" (OCR 불안정)" if c.get("unstable") else ""),
+        if (c.get("unstable") or c.get("hidden")) and sev != "low":
+            sev = "low"   # hidden: 자막이 shout·punch·qcard 아래 숨어 화면에 안 나옴(subqc 3차)
+        out.append(it(c["t"], c["t"], "subqc", f"{tag}:{c.get('kind')}", sev, what + (" (OCR 불안정)" if c.get("unstable") else "") + (" (숨은 자막)" if c.get("hidden") else ""),
                       f"자막 줄 '{c.get('sub_text')}' → '{c.get('fix')}'"))
     return out
 
@@ -329,7 +340,7 @@ def from_loudness(r, target=-14.0, tp_max=-1.5):
 
 def collect(name, path, fmt):
     r = json.loads(Path(path).read_text(encoding="utf-8"))
-    f = {"cutaudit": from_cutaudit, "ghostqc": from_ghostqc, "transqc": from_transqc, "subqc": from_subqc, "loudness": from_loudness,
+    f = {"cutaudit": from_cutaudit, "ghostqc": from_ghostqc, "transqc": from_transqc, "subqc": lambda x: from_subqc(x, fmt), "loudness": from_loudness,
          "propsqc": lambda x: from_propsqc(x, fmt), "overlapqc": lambda x: from_overlapqc(x, fmt)}[name]
     return f(r), r
 
