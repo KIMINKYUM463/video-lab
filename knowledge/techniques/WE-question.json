@@ -45,13 +45,18 @@
   "code": "effects/wings-effects.patch (Wings.tsx 패치, v0.6.0 기준)",
   "preset": ""
  },
- "tests": [],
+ "tests": [
+  "tests/check_flash.py",
+  "tests/test_flash_step.py"
+ ],
  "qc": {
   "report": "",
   "result": "독립 검수 없음(질문 바 검수가 카드 시작·끝 프레임과 문구 일치를 부수 확인: v051_batch4_qc B-①)"
  },
  "comparison": "",
- "failures": [],
+ "failures": [
+  "74개판까지 t0+0.3초·t1−0.25초에 흐림+어둡게가 한 프레임에 켜지고 꺼짐(밝기 변화 93~94%, 화소 79%; night1229 qflash). check_flash 계단 검사가 잡는다(qplain_ed74 [19, 93], 고친 판 없음). 효과 코드 수정은 별도(qflash wings_qflash.diff)."
+ ],
  "stable_version": "",
  "applied_in": [],
  "performance": "",
@@ -59,6 +64,10 @@
   {
    "at": "2026-12-09",
    "change": "기술 DB 등록: v0.3.0 출고 효과. 상태 '구현 완료' = 코드만(독립 검수 없음). v2 프로그램에서 질문 카드가 안 나오던 문제 수정 포함(CHANGELOG 0.3.0)."
+  },
+  {
+   "at": "2026-12-30",
+   "change": "check_flash 에 한 프레임 계단(화면 전체 밝기가 한 프레임에 80% 이상) 검사 추가, tests/test_flash_step.py. 효과 코드는 안 바꿈."
   }
  ]
 }

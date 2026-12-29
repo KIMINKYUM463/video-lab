@@ -257,7 +257,7 @@ def main():
     rows += [(s, "long_still_screen", "high", f"화면이 {e - s:.1f}초 동안 멈춤 (기준 {STILL_MAX_S:.0f}초)", "") for s, e in stills[:15]]
     rows += [(t0, "short_shot", "high", f"샷이 {n}프레임({n / meta['fps']:.2f}초)뿐 (기준 {MIN_SHOT_S}초)", "") for t0, n in shorts]
     rows += [(t0, "zoom_then_jump", "medium", f"확대 컷 {n}프레임({n / meta['fps']:.2f}초) 뒤 같은 구도 점프 컷 (사실상 짧은 샷, 카드 걷힘이면 무시)", "") for t0, n in jumps]
-    rows += [(f / meta["fps"], "flash_frame", "medium", f"{f}프레임: 화면이 2프레임 연달아 크게 바뀜 (한 프레임만 다른 그림일 수 있음, 움직이는 자료 화면이면 무시)", "") for f in flash]
+    rows += [(f / meta["fps"], "flash_frame", "medium", f"{f}프레임: 화면이 2프레임 연달아 크게 바뀜(한 프레임만 다른 그림) 또는 화면 전체 밝기가 한 프레임에 계단처럼 바뀜(흐림·어둡게가 페이드 없이 켜짐·꺼짐). 움직이는 자료 화면이면 무시", "") for f in flash]
     rows += [(tt, "effect_off", "medium", f"'{x}': 말 시작보다 {abs(dt):.2f}초 {'늦게' if dt > 0 else '먼저'} 켜짐 (허용 {SYNC_TOL_S}초)", "") for tt, x, dt in off]
     rows += [(c, "split_word", "high" if r is None or r >= 0.3 else "medium", f"말이 끝나기 전에 잘리고 나머지{f' 약 {r:.2f}초' if r else ''}가 카드 뒤 {mmss(b)}에 나옴", "") for c, b, r in split]
     names = {"abrupt_end": "소리 급단절(말끝 잘림 후보)", "abrupt_start": "소리 급시작(편집점 또는 말 시작, --build 로 구분)", "edit_start": "소리 급시작(편집점 툭 튐)", "source_start": "소재 안 소리 시작(편집점 아님)",
