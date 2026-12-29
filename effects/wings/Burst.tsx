@@ -160,13 +160,16 @@ const SMOKE = Array.from({length: 9}, (_, i) => ({x: i * 230 + rnd(i * 3 + 1) * 
 
 export const Punch: React.FC<{e: Ev}> = ({e}) => {
   const L = punchCheck(e);
-  const {t, p} = useInOut(e.t0, e.t1, 0.18, 0.08);
+  const {t, p, pout} = useInOut(e.t0, e.t1, 0.18, 0.08);
   const q = ez(t, L.tw, 0.3), up = ez(t, e.t0, 0.9), dt = t - e.t0;
+  const bg = Math.min(pout, interpolate(t, [e.t0, e.t0 + 0.18], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.bezier(0.65, 0, 0.35, 1)}));
   const id = `pk${Math.round(e.t0 * 30)}`;
   return (
-    <AbsoluteFill style={{opacity: p, fontFamily: F}}>
+    <AbsoluteFill style={{fontFamily: F}}>
       {/* 인물은 남기고 색·밝기만 누른다(레퍼런스: 얼굴이 어둡게 보임) */}
-      <AbsoluteFill style={{backdropFilter: 'saturate(.3) brightness(.36)'} as React.CSSProperties} />
+      {/* opacity 를 부모에 두면 부모가 backdrop root 가 되어 p<1 동안 안 어두워지다가 p=1 프레임에 한꺼번에 어두워진다 → 이 층만 부모 밖 */}
+      <AbsoluteFill style={{opacity: bg, backdropFilter: 'saturate(.3) brightness(.36)'} as React.CSSProperties} />
+      <AbsoluteFill style={{opacity: p}}>
       <AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 38%, rgba(0,0,0,0) 35%, rgba(0,0,0,.6) 100%)'}} />
       <svg width={1920} height={1080} style={{position: 'absolute', left: 0, top: 0}}>
         <defs><filter id={id} x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation={42} /></filter>
@@ -181,6 +184,7 @@ export const Punch: React.FC<{e: Ev}> = ({e}) => {
         <span style={{fontWeight: 700, fontSize: L.size, color: '#FF2B2B', letterSpacing: `${PUNCH.LS}em`, whiteSpace: 'nowrap',
           textShadow: '0 0 22px rgba(255,30,30,.55), 0 0 3px rgba(0,0,0,.9), 0 6px 18px rgba(0,0,0,.85)'}}>{e.text}</span>
       </div>
+      </AbsoluteFill>
     </AbsoluteFill>
   );
 };

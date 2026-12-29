@@ -127,13 +127,14 @@ const Pause: React.FC<{s: number; c: string}> = ({s, c}) => (
 
 export const PromptCard: React.FC<{e: Ev}> = ({e}) => {
   const L = promptCheck(e);
-  const {t, p} = useInOut(e.t0, e.t1, 0.3, 0.25);
-  const qb = ez(t, e.t0 + 0.35, 0.3);
+  const {t, p, pout} = useInOut(e.t0, e.t1, 0.3, 0.25);
+  const qb = ez(t, e.t0 + 0.35, 0.3), bg = Math.min(pout, interpolate(t, [e.t0, e.t0 + 0.3], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.bezier(0.65, 0, 0.35, 1)}));
   return (
-    <AbsoluteFill style={{opacity: p, fontFamily: F}}>
+    <AbsoluteFill style={{fontFamily: F}}>
       {/* 뒤 인물은 흐리게: 카드 글이 영상과 섞여 안 읽히는 것을 막는다(레퍼런스도 흐린 화자 위 카드) */}
-      <AbsoluteFill style={{backdropFilter: 'blur(10px) brightness(.62)'} as React.CSSProperties} />
-      <div style={{position: 'absolute', left: L.left, top: PROMPT.TOP, width: PROMPT.W, transform: `translateY(${(1 - p) * 30}px)`}}>
+      {/* opacity 를 부모에 두면 부모가 backdrop root 가 되어 p<1 동안 흐림이 안 보이다가 p=1 프레임에 한꺼번에 켜진다 → 흐림 층·카드에 따로 */}
+      <AbsoluteFill style={{opacity: bg, backdropFilter: 'blur(10px) brightness(.62)'} as React.CSSProperties} />
+      <div style={{position: 'absolute', left: L.left, top: PROMPT.TOP, width: PROMPT.W, opacity: p, transform: `translateY(${(1 - p) * 30}px)`}}>
         <div style={{background: '#17191f', borderRadius: 20, padding: PROMPT.PAD, boxShadow: '0 30px 70px rgba(0,0,0,.55)', border: '2px solid rgba(255,255,255,.08)'}}>
           <div style={{height: PROMPT.HEAD, display: 'flex', alignItems: 'center', gap: 18, marginBottom: 20, borderBottom: '2px solid rgba(255,255,255,.1)', paddingBottom: 14}}>
             <div style={{fontWeight: 900, fontSize: 28, color: '#17191f', background: ORG, borderRadius: 8, padding: '3px 14px 5px', letterSpacing: 1}}>PROMPT</div>

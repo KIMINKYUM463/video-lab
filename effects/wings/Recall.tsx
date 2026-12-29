@@ -100,16 +100,19 @@ const ez = (t: number, a: number, d: number) => interpolate(t, [a, a + d], [0, 1
 
 export const YearRoll: React.FC<{e: Ev}> = ({e}) => {
   const C = yearCheck(e);
-  const {t, p} = useInOut(e.t0, e.t1, 0.2, 0.3);
+  const {t, p, pout} = useInOut(e.t0, e.t1, 0.2, 0.3);
+  const bg = Math.min(pout, interpolate(t, [e.t0, e.t0 + 0.2], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.bezier(0.65, 0, 0.35, 1)}));
   const seq = yearSeq(e.from, e.to), n = seq.length, lh = YEAR.SIZE * YEAR.LH;
   const v = rollAt(t, e.t0, C.tr, n), speed = (rollAt(t + 1 / 30, e.t0, C.tr, n) - v) * lh; // 한 프레임에 움직이는 px
   const land = ez(t, C.tr, 0.3), lab = ez(t, C.tr + 0.1, 0.35);
   const thump = t >= C.tr ? 1 + 0.07 * Math.sin(Math.min(1, (t - C.tr) / 0.25) * Math.PI) : 1;
   const rolling = interpolate(t, [C.tr - 0.15, C.tr + 0.05], [1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
   return (
-    <AbsoluteFill style={{opacity: p, fontFamily: F}}>
-      {e.bg === 'none' ? null : e.bg === 'black' ? <AbsoluteFill style={{background: '#050506'}} />
-        : <AbsoluteFill style={{backdropFilter: 'blur(8px) brightness(.38) saturate(.6)'} as React.CSSProperties} />}
+    // 흐림 층은 opacity 부모 밖에: 부모 opacity<1 이면 backdrop root 가 되어 p=1 프레임에 한꺼번에 켜진다
+    <AbsoluteFill style={{fontFamily: F}}>
+      {e.bg === 'none' || e.bg === 'black' ? null : <AbsoluteFill style={{opacity: bg, backdropFilter: 'blur(8px) brightness(.38) saturate(.6)'} as React.CSSProperties} />}
+      <AbsoluteFill style={{opacity: p}}>
+      {e.bg === 'black' ? <AbsoluteFill style={{background: '#050506'}} /> : null}
       <AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 30%, rgba(0,0,0,.55) 100%)'}} />
       <div style={{position: 'absolute', left: 0, right: 0, top: YEAR.CY - lh / 2, height: lh, display: 'flex', justifyContent: 'center', alignItems: 'center'}}>
         {/* 되감기 표시: 굴러가는 동안만 */}
@@ -131,6 +134,7 @@ export const YearRoll: React.FC<{e: Ev}> = ({e}) => {
       </div>
       {e.label ? <div style={{position: 'absolute', left: 0, right: 0, top: YEAR.CY + lh / 2 + 40, textAlign: 'center', opacity: lab, transform: `translateY(${(1 - lab) * 14}px)`,
         fontWeight: 800, fontSize: C.label, color: '#F4F4F4', letterSpacing: -1, whiteSpace: 'nowrap', textShadow: '0 4px 16px rgba(0,0,0,.7)'}}>{e.label}</div> : null}
+      </AbsoluteFill>
     </AbsoluteFill>
   );
 };
