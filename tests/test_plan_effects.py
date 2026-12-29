@@ -147,4 +147,13 @@ for name, tail, onset, end in (("신청 / 하시고", .50, .88, 1.20), ("됩니�
     assert spoken(tail, onset, end) == 0, (name, "그 단어를 말하고 쉰 것은 그대로")
 assert abs(spoken(.2, .49, .6, {"type": "table", "rows": [{"cells": ["", "월 천만원"], "t": 2.0}]}) - .49) <= .02 and abs(spoken(.2, .49, .6, {"type": "bigtype", "t0": 2.0, "t1": 4}) - .49) <= .02, "표 줄·거대 글씨도"
 assert spoken(.2, .49, .6, {"type": "stepbar", "steps": [{"t": 2.3}]}) == 0.3, "단어 시작이 아닌(손으로 맞춘) 시각은 그대로"
+# 4차 효과(12-29): loop·pile = 옆 패널, rank·toolmap = 화면 전체, level = 왼쪽 위 (각 .tsx 의 겹침 검사와 같은 쪽)
+from plan_effects import clashes
+E = lambda ty, **k: {"type": ty, "t0": 0, "t1": 5, **k}
+for a, b in (("loop", "pile"), ("loop", "checklist"), ("pile", "growth"), ("rank", "checklist"), ("toolmap", "pricetag"), ("rank", "toolmap"), ("loop", "rank"),
+             ("level", "brand"), ("level", "title"), ("level", "level"), ("level", "checklist"), ("level", "rank"), ("level", "loop")):
+    assert clashes(E(a), E(b)) and clashes(E(b), E(a)), (a, b)
+for a, b in (("level", "namecard"), ("level", "question"), ("loop", "brand"), ("rank", "namecard"), ("checklist", "brand")):
+    assert not clashes(E(a), E(b)) and not clashes(E(b), E(a)), (a, b)
+assert not clashes(E("level"), E("pip")) and clashes(E("level"), E("pip", side="left")), "level 은 오른쪽 pip 과만 같이"
 print("plan_effects ok")

@@ -52,7 +52,7 @@
  "license": "",
  "implementation": {
   "method": "구현 없음(연구 기록만)",
-  "code": "effects/wings/Teaser.tsx (teaser)",
+  "code": "effects/wings/Scan.tsx (scan)",
   "preset": "",
   "doc": "research/findings/2026-12-29_new_effects3.md"
  },

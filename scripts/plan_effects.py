@@ -19,8 +19,9 @@ PRESETS = Path(os.environ.get("VLAB_PRESETS") or Path(__file__).resolve().parent
 rules = lambda name: json.loads((PRESETS / name).read_text(encoding="utf-8"))
 
 FPS = 30
-PANELS = {"checklist", "stack", "stepbar", "scorebar", "countlist", "digits", "myth", "tip", "bars", "promptcard", "growth", "pip", "table", "chips", "compare"}  # 같은 시간에 하나만
-CENTER = {"pricetag", "define", "quad"}  # 화면 가운데를 다 쓰는 카드: 패널·서로와 같은 시간 금지 (dict·teaser 의 아래 띠 겹침은 효과가 렌더 때 직접 멈춘다)
+PANELS = {"checklist", "stack", "stepbar", "scorebar", "countlist", "digits", "myth", "tip", "bars", "promptcard", "growth", "pip", "loop", "pile", "table", "chips", "compare"}  # 같은 시간에 하나만
+CENTER = {"pricetag", "define", "quad", "rank", "toolmap"}  # 화면 가운데(rank·toolmap 은 화면 전체)를 다 쓰는 카드: 패널·서로와 같은 시간 금지 (dict·teaser 의 아래 띠 겹침은 효과가 렌더 때 직접 멈춘다)
+CORNER = {"title", "brand", "step", "timecall", "badge", "level"}  # 위쪽 이름·단계 효과: level(왼쪽 위 배지)과 같은 시간 금지 (Level.tsx LEVEL_BUSY, 오른쪽 pip 은 됨)
 MAX_PANELS_PER_MIN = 3
 NUM_KO = {"일": 1, "이": 2, "삼": 3, "사": 4, "오": 5, "육": 6, "칠": 7, "팔": 8, "구": 9, "십": 10, "백": 100, "천": 1000}
 MONEY = re.compile(r"(?:\d[\d,]*(?:\.\d+)?\s*(?:~\s*\d[\d,]*\s*)?(?:억|천만|백만|만)?\s*원|[일이삼사오육칠팔구십백천]+\s*(?:억|천만|백만|만)\s*원)")
@@ -243,7 +244,7 @@ def plan(props, words=None, offset=0.0, questions=None, hook=False):
     # 밀도·겹침: 확신 높은 순으로, 패널은 같은 시간에 하나·분당 3개까지, 이름 카드와 로고 동시 금지
     auto, review, taken = [], [], []
     for ev, why, conf in sorted(cand, key=lambda c: -c[2]):
-        clash = ev["type"] in PANELS | CENTER and any(o["type"] in PANELS | CENTER and ev["t0"] < o["t1"] and o["t0"] < ev["t1"] for o in taken)
+        clash = any(clashes(ev, o) and ev["t0"] < o["t1"] and o["t0"] < ev["t1"] for o in taken)
         dense = ev["type"] in PANELS and sum(1 for o in taken if o["type"] in PANELS and abs(o["t0"] - ev["t0"]) < 60) >= MAX_PANELS_PER_MIN
         name_clash = ev["type"] == "brand" and any(o["type"] == "namecard" and ev["t0"] < o["t1"] and o["t0"] < ev["t1"] for o in taken)
         needs = [k for k in ("title", "role", "logo", "part", "sub") if k in ev and ev[k] == ""]
@@ -256,6 +257,15 @@ def plan(props, words=None, offset=0.0, questions=None, hook=False):
     auto.sort(key=lambda a: a["event"]["t0"]); review.sort(key=lambda a: a["event"]["t0"])
     return {"events": [a["event"] for a in auto], "auto": auto, "review": review, "props": plan_props(props, [a["event"] for a in auto]),
             "not_planned": ["canvas·marker(이미지·좌표 필요)", "진행자 자막 색(출연자가 말하지 않는 화면인지 눈으로 확인 필요)"]}
+
+
+def clashes(a, b):
+    """두 효과를 같은 시간에 둘 수 없으면 True (시간 겹침은 부르는 쪽이 본다)."""
+    if b["type"] == "level":
+        a, b = b, a
+    if a["type"] == "level":  # 왼쪽 위 배지: 옆 패널·가운데 카드·왼쪽 위 효과와 금지, 오른쪽 pip 만 됨
+        return b["type"] in PANELS | CENTER | CORNER and not (b["type"] == "pip" and b.get("side") != "left")
+    return a["type"] in PANELS | CENTER and b["type"] in PANELS | CENTER
 
 
 def plan_props(props, planned):

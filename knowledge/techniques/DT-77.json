@@ -2,7 +2,7 @@
   "id": "DT-77",
   "name": "순위 카운트다운 (주황 면 + N위 큰 숫자 + 순위표 칸 점등)",
   "category": "infographic",
-  "status": "분석 완료",
+  "status": "구현 완료",
   "version": "0.1.0",
   "analyzed_at": "2026-12-16",
   "agent": "knowledge-keeper(재확인 142편 합치기)",
@@ -45,10 +45,13 @@
   "license": "",
   "implementation": {
     "method": "구현 없음(연구 기록만)",
-    "code": "",
-    "preset": ""
+    "code": "effects/wings/Rank.tsx (rank)",
+    "preset": "",
+    "doc": "research/findings/2026-12-29_new_effects4.md"
   },
-  "tests": [],
+  "tests": [
+    "node tests/test_rank.mjs"
+  ],
   "qc": {
     "report": "",
     "result": ""
@@ -62,6 +65,10 @@
     {
       "at": "2026-12-16",
       "change": "빠졌던 142편 재확인 결과에서 grid.jpg 를 다시 열어 확인 후 등록(구현 없음). 근거: dAKfhO7tQvo 약 40초·50초·80초, 화면 확인"
+    },
+    {
+      "at": "2026-12-29",
+      "change": "효과 구현·설치기 등록(63개판)"
     }
   ]
 }

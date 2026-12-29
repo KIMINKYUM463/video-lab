@@ -2,7 +2,7 @@
   "id": "DT-88",
   "name": "비용 블록이 쌓이면서 위 금액이 올라가는 도식",
   "category": "infographic",
-  "status": "분석 완료",
+  "status": "구현 완료",
   "version": "0.1.0",
   "analyzed_at": "2026-12-23",
   "agent": "know-1223",
@@ -52,10 +52,13 @@
   "license": "",
   "implementation": {
     "method": "구현 없음(연구 기록만)",
-    "code": "",
-    "preset": ""
+    "code": "effects/wings/Pile.tsx (pile)",
+    "preset": "",
+    "doc": "research/findings/2026-12-29_new_effects4.md"
   },
-  "tests": [],
+  "tests": [
+    "node tests/test_pile.mjs"
+  ],
   "qc": {
     "report": "",
     "result": ""
@@ -69,6 +72,10 @@
     {
       "at": "2026-12-23",
       "change": "know-1223: daily 12-12 항목을 기술 DB 로 등록. 근거: h0YGx5iPwxA 약 20초"
+    },
+    {
+      "at": "2026-12-29",
+      "change": "효과 구현·설치기 등록(63개판)"
     }
   ]
 }
