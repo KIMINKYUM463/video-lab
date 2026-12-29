@@ -85,7 +85,18 @@ def install(root):
         lost = [r for r in NEW if not (root / r).exists()]
         if lost:
             stop(f"효과가 설치돼 있는데 파일이 없습니다: {lost}. {EFFECTS / 'wings'} 에서 복사하세요.")
-        sys.exit("이미 설치되어 있습니다.")
+        # 효과 파일만 바뀐 새 판: 기록 해시 그대로인 파일만 바꾸고, 사용자가 고친 파일이 있으면 멈춘다
+        mark = root / MARK
+        rec = json.loads(mark.read_text(encoding="utf-8")) if mark.exists() else {}
+        upd = {r: src.read_bytes() for r, src in NEW.items() if (root / r).read_bytes() != src.read_bytes()}
+        mine = [r for r in upd if rec.get(r) != sha((root / r).read_bytes())]
+        if mine:
+            stop(f"새 판 효과 파일이 있지만 직접 고친 파일이라 덮지 않았습니다: {mine}")
+        if not upd:
+            sys.exit("이미 설치되어 있습니다.")
+        commit(root, {**upd, MARK: json.dumps({**rec, **{r: sha(b) for r, b in upd.items()}}, indent=1).encode()})
+        print(f"효과 파일 {len(upd)}개를 새 판으로 바꿨습니다.")
+        return
     old_install = "bigtype: BigType" in text
     base = {}
     for r, b in now.items():
