@@ -92,10 +92,12 @@ def install(root):
         mine = [r for r in upd if rec.get(r) != sha((root / r).read_bytes())]
         if mine:
             stop(f"새 판 효과 파일이 있지만 직접 고친 파일이라 덮지 않았습니다: {mine}")
-        if not upd:
+        # 기록에 있는 파일은 새 판 해시로 (바꾸는 도중 강제 종료돼 파일만 새 판이고 기록이 예전 해시여도 다시 실행하면 맞춰진다)
+        new = {**rec, **{r: sha(src.read_bytes()) for r, src in NEW.items() if r in rec}}
+        if not upd and new == rec:
             sys.exit("이미 설치되어 있습니다.")
-        commit(root, {**upd, MARK: json.dumps({**rec, **{r: sha(b) for r, b in upd.items()}}, indent=1).encode()})
-        print(f"효과 파일 {len(upd)}개를 새 판으로 바꿨습니다.")
+        commit(root, {**upd, MARK: json.dumps(new, indent=1).encode()})
+        print(f"효과 파일 {len(upd)}개를 새 판으로 바꿨습니다." if upd else "설치 기록을 새 판에 맞췄습니다.")
         return
     old_install = "bigtype: BigType" in text
     base = {}
