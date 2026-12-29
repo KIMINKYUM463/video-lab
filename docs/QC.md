@@ -49,11 +49,15 @@ catalog 를 못 읽으면 테마 이름: k7 탑승권·k8 엽서·k9 지도 핀�
 
 qcall 심각도: 도구가 등급을 내면 그대로(cutaudit·ghostqc), 없으면 아래 '정밀도'로 정한 값(`qcall.SEV_MAP`). info 는 보고서 끝 접힌 표에만.
 
+shout·punch·qcard 아래 숨어 화면에 안 나오는 subqc 자막 후보는 low + `(숨은 자막)` 으로 적는다. 아래 4절 실측은 3차 규칙 전 값이다.
+
 | 도구 · 종류 | 잡는 것 | 성능(측정) | 못 잡는 것 / 오탐 | qcall 심각도 |
 |---|---|---|---|---|
 | cutaudit 나감·들어옴 | 말끝 잘림, 다음 말 조각 물고 나감, 첫소리 잘림, 앞말 조각, 앞 문장 끝말로 시작 | 사람 정답 51곳 medium 이상 51/51, 고칠 값 ±0.05초 49/51, "그대로" 42곳 중 오탐 1 (2026-12-29_cut_misses.md). 여행 3편 medium 이상 8 중 맞음 6 (travel_qc_tools) | 배경음악 깔린 원본(바닥이 안 내려감), 원본 자체에 컷 많은 화면 녹화. 컷 직전 0.2~0.3초 −15dB 말 조각 2곳 놓침(여행 28편, 12-29 고침 전) | 도구 판정 |
 | cutaudit --final lag | 완성본 소리가 편집 목록과 0.04초 넘게 어긋남 | 정답 자료 없음(합성 시험만) | 클릭·이음 크기(pre60/post60)는 보고서에 안 올림 | medium |
+| cutaudit 머리M · 머리T | 들어옴 머리: M 첫 음절 잘림, T 앞 단어 꼬리 + 쉼 뒤 첫말 (끄기 `CUTAUDIT_HEAD=0`, 편집 동작은 안 바뀜) | 빌드 cut start 1464곳 보고 14 모두 맞음(문턱을 같은 표본에서 정해 낙관적). held-out 공개 12편 118곳 오탐 0·재현 0/1 (2026-12-29_qc_head.md) | 배경음악 원본(0/6), 0.3초 미만 쉼 | 도구 판정(M high, T medium, 받아쓰기 근거 있으면 high) |
 | ghostqc | 자막에 남은 유령 단어(클립 소리 범위 밖 말), 자막만 먼저 뜸(early), 끝 일부 잘림(partial) | 여행 3편 검수 확정 유령 6/6, 추정 24곳 판정 23/24 일치, 농수산 5편 40곳 중 39곳이 사람이 끝을 늘린 자리 (cut_misses) | TEXT_FIX 로 크게 바뀐 단어(못 맞춰 빠짐), 배경음악 깔린 원본 | 도구 판정(ghost 확정 medium, 추정·early low, partial medium) |
+| ghostqc head · dup | 시작 쪽 유령: 클립 시작 전에 말한 문장 끝말, 받아쓰기 되풀이 (끄기 `--no-head`) | 6차 14편 P 11/13, R 11/13(같은 표본). 7차·공개판 각 22편 보고 0 (qc_head) | 문장 끝말이 아닌 유령, stt 끝이 이른 자리는 진짜 첫말을 잡을 수 있음 | medium |
 | propsqc card_text | 카드(외침)·오해 카드(myth, detail.what=myth)가 장표 글자를 덮음 | 여행 3편 본 11 중 맞음 10 (travel_qc_tools). 12-23~27 검수 high 13/13 (overlapqc.md 2차). myth 새 후보 3 중 맞음 3 (propsqc_fonts 2차) | 생성 장면(scene) 안 글자, 애니메이션 중간 상태(k9 pin 카드 낙하 중 가림 — 12-27-19 3곳) | medium |
 | propsqc card_small | card_text 문턱 밑이지만 작은 글줄(1080 기준 20~30px: 단계 설명·표 행·사진 캡션)을 덮음 | 여행 3편 사람 검수 카드 겹침 15/23 → card_small·myth 추가 뒤 19/23. 여행 20개 중 맞음 15·틀림 0, 강의 10개 중 맞음 0 (propsqc_fonts 2차) | 장표 맨 아래 출처·각주 한 줄(폭/높이 >20)은 일부러 뺌 | travel medium, lecture info |
 | propsqc logo · overflow | 로고가 글자 상자와 겹침, 글줄·카드·자막이 줄 폭·화면 밖으로 넘침 | 명조 글줄 잘림 10/10(오탐 0/4), 12-24 logo 22구간 모두 실제 가림(완성본 로고 자리 1,858장 실측, propsqc_fonts 2차) | 대체 글꼴(맑은 고딕) 글자 폭은 추정 | high |
@@ -65,10 +69,12 @@ qcall 심각도: 도구가 등급을 내면 그대로(cutaudit·ghostqc), 없으
 | transqc A | 검은·빈 프레임, 디졸브 중 어두운 판, 확대 뒤 튐 | 사용자 정답 12/12(같은 자료로 문턱 조정, 독립 검증 아님). --job 로 9편 A+A2 194 → 120, 내려간 74 판정 틀림 0 (transqc_source) | 밀기 전환 비침과 정상 밀기 구분 못 함, 매우 느린 확대 뒤 pop | medium |
 | transqc A2 | 카드 번쩍(칸 3개 이상 번쩍 뒤 되돌아옴) | 남은 A/A2 120 중 문서 판정 맞음 32·low 15·틀림 7 | 시연 녹화 안 변화(원본이 없으면 대조 못 함) | low |
 | transqc B·C·S | 짧은 장면(약함) / 원본 유래 | B·C 맞음 약 1/5, 여행 A/B/C 본 11 중 맞음 5(대부분 low) | — | info |
-| subqc 띠 대조 (replace·extra·missing) | 자막 표기 ≠ 원본에 박힌 원고 자막(숫자·영문·낱말 오기, 빠진 말) | 2026-12-29_subqc.md: 원고 자막 박힌 편에서 알려진 오기 8/8, 검수 항목 12/14, 틀린 후보 8/30 | 원본 자막이 없는 구간·편(12-28-19 0/290줄), OCR 오독(세 읽기 합의로 거름) | num medium, 나머지 low (12-24 장표 글자를 원고로 읽은 num 오탐) |
-| subqc lex · rule | 브랜드·외래어 사전(18개)과 자모 1~2개 다름, '-엇-' 오기·줄 첫머리 조각 | 22편 lex·rule 8/8 맞음 (subqc.md 2차) | 사전에 없는 고유명사. lex_space(띄어쓰기만 다름)는 low | medium (lex_space low) |
-| subqc drop | 클립 시작에 걸친 stt 첫 낱말이 자막에서 빠짐(렌더 전) | 22편 104곳 중 100곳이 완성본 받아쓰기에 있음 | 편집이 일부러 자른 말도 나옴(틀림 2/여행 5편) | medium |
-| subqc asr · asr_missing · asr_extra · card (`--asr`) | 받아쓰기 둘(heard + CPU small)이 같게 들은 자막 차이, 카드 낱말과 다른 자막 어절 | 12-28-19 검수 자막 항목 9/9(기본 5/9, small 만 6/9). 여행 5편 후보 146 중 틀림 5·판단 불가 6(판정 대부분 다른 받아쓰기·ghostqc 와의 일치) | 받아쓰기 둘이 같이 틀리는 말, 렌더 전(heard 없음)엔 asr 안 나옴. asr_extra 는 대개 ghostqc 유령 단어와 같은 자리 | low |
+| subqc 띠 대조 (replace·extra·missing) | 자막 표기 ≠ 원본에 박힌 원고 자막(숫자·영문·낱말 오기, 빠진 말) | 2026-12-29_subqc.md: 원고 자막 박힌 편에서 알려진 오기 8/8, 검수 항목 12/14, 틀린 후보 8/30 | 띠 대조 자막이 10% 미만이면 후보를 버림(2편 31/31 틀림, subqc_3cha). 원본 자막이 없는 구간·편(12-28-19 0/290줄), OCR 오독(세 읽기 합의로 거름) | num medium, 나머지 low |
+| subqc lex · rule | 브랜드·외래어 사전(23개)과 자모 1~2개 다름, '-엇-'·에요/예요·-구요·수 범위 '5 -6억'·줄 첫머리 조각 | 22편 lex·rule 8/8 맞음 (subqc.md 2차). 3차 강의 9편 lex 5/5, rule 19/19 (subqc_3cha) | 사전에 없는 고유명사. lex_space(띄어쓰기만 다름)는 low | medium (lex_space low) |
+| subqc drop | 클립 시작에 걸친 stt 첫 낱말이 자막에서 빠짐(렌더 전) | 22편 104곳 중 100곳이 완성본 받아쓰기에 있음(3차 전). 3차 뒤 강의 9편 8/8(숨은 자막 자리는 안 냄) | 편집이 일부러 자른 말도 나옴(틀림 2/여행 5편) | medium |
+| subqc split | 한 낱말·한 수가 두 자막 줄로 쪼개짐 | 22편 8곳 모두 쪼개짐 (subqc_3cha) | 사전에 없는 낱말 | low |
+| subqc asr_num (`--asr`) | 받아쓰기 하나라도 자막과 다른 수를 들음 | 강의 9편 2/4(표본 작음) | 받아쓰기 쪽이 틀리는 경우 | medium |
+| subqc asr · asr_missing · asr_extra · card (`--asr`) | 받아쓰기 둘(heard + CPU small)이 같게 들은 자막 차이, 카드 낱말과 다른 자막 어절 | 12-28-19 검수 자막 항목 9/9(기본 5/9, small 만 6/9). 여행 5편 후보 146 중 틀림 5·판단 불가 6(판정 대부분 다른 받아쓰기·ghostqc 와의 일치). 3차 강의 9편 asr 4/53·asr_missing 10/21·asr_extra 3/3(판단 불가 1·0·5) | 받아쓰기 둘이 같이 틀리는 말, 렌더 전(heard 없음)엔 asr 안 나옴. asr_extra 는 대개 ghostqc 유령 단어와 같은 자리 | low (lecture 의 asr 는 info) |
 | 소리 LUFS/TP | 통합 음량, 트루 피크 | 목표 −14 LUFS ±0.3, TP ≤ −1.5 dBTP (presets/audio/deliver-remotion-14.json) | 짧은 구절 음량 점프, 배경음 계단(2026-12-29_travel_audio.md) — qcall 에 없음 | 1 LU·−1.0 dBTP 넘으면 medium, 아니면 low |
 
 어느 도구도 못 잡는 것(2026-12-29_travel_qc_tools.md 3절): 오버레이가 풀샷 얼굴 위에 남음, 0.6초 미만 말 조각 클립, 장표 글자 vs 자막 고유명사 대조(subqc `--screen`·`--asr` card 가 일부 — qcall 은 `--screen` 을 켜지 않음). 카드 글자 자체의 띄어쓰기 오기(자막이 아님).

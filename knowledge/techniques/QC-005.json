@@ -1,6 +1,6 @@
 {
  "id": "QC-005",
- "name": "원본 파형 기준 편집점 검사 cutaudit (말끝 잘림·앞말 조각·첫소리 잘림)",
+ "name": "원본 파형 기준 편집점 검사 cutaudit (말끝 잘림·앞말 조각·첫소리 잘림·들어옴 머리 M/T)",
  "category": "검수/오디오·컷",
  "status": "테스트 중",
  "version": "0.1.0",
@@ -10,7 +10,8 @@
   "research/findings/2026-12-23_cutaudit_tool.md",
   "research/findings/2026-12-29_cut_misses.md",
   "research/findings/2026-12-29_travel_qc_tools.md",
-  "knowledge/techniques/QC-001.json"
+  "knowledge/techniques/QC-001.json",
+  "research/findings/2026-12-29_qc_head.md"
  ],
  "observed": "받아쓰기 단어 끝을 컷 값으로 그대로 쓰면 실제 소리가 더 늦게 끝나 어미가 잘린다. 완성본 급단절 검사(QC-001)는 페이드·배경음 때문에 못 잡는다.",
  "measured": {
@@ -19,7 +20,10 @@
   "false_pos_on_keep": "1/42",
   "travel_3videos_medium_up": "8 중 맞음 6 (12-29 규칙 고침 전)",
   "final_lag_12-23_12-26": "이음 24곳 0.00~0.01초",
-  "runtime": "편당 5~24초 (jobs), --final 9~14초"
+  "runtime": "편당 5~24초 (jobs), --final 9~14초",
+  "head_same_sample": "공개·미공개 빌드 cut start 1464곳 중 보고 14, 모두 맞음(T 7·M 4·7차 남은 T 3). 문턱을 같은 표본에서 정해 낙관적",
+  "head_held_out": "공개 12편 클립 머리 118곳: 오탐 0, 재현 0/1",
+  "head_music_bed": "배경음악 원본 앞 문장 꼬리 0/6"
  },
  "estimated": {
   "values": {},
@@ -47,13 +51,15 @@
  ],
  "license": "",
  "implementation": {
-  "method": "원본 10ms 크기 줄로 바닥(말소리 -35dB 또는 잡음+6dB)을 정해 나감·들어옴을 high/medium/low 판정하고 고칠 원본 초 제안. --final 은 완성본 이음 크기·lag.",
+  "method": "원본 10ms 크기 줄로 바닥(말소리 -35dB 또는 잡음+6dB)을 정해 나감·들어옴을 high/medium/low 판정하고 고칠 원본 초 제안. --final 은 완성본 이음 크기·lag. 2026-12-29 qc5: judge_head(들어옴 머리) 추가 — M 단어 안 틈에서 시작해 첫 음절 잘림(gap_onset), T 앞 단어 꼬리/문장 끝 낱말/말 가운데 시작 + 쉼 뒤 첫말. it['head'], worst 포함, ed.snap·suggest 영향 없음, 끄기 CUTAUDIT_HEAD=0.",
   "code": "analyze/cutaudit.py",
   "preset": "jobs | build | edl, --final <mp4>"
  },
  "tests": [
   "tests/test_cutaudit.py",
-  "2026-12-29 04시 kb2 재실행: 합성 시험 ALL OK (실제 영상·원본 시험은 환경 변수 없어 건너뜀)"
+  "2026-12-29 04시 kb2 재실행: 합성 시험 ALL OK (실제 영상·원본 시험은 환경 변수 없어 건너뜀)",
+  "2026-12-29 qc5: tests/test_cutaudit.py test_head(합성 M·T1·T2·T3) + test_head_real(CUTAUDIT_SYS: 공개 T 6/6, ok 3/3), CUTAUDIT_TRUTH 51/51·±0.05초 48 유지. 빌드 1,464 시작점 보고 14 모두 맞음(문턱은 같은 표본에서 정함), held-out 공개 12편 118곳 오탐 0·놓침 1. 근거 D:/video-lab-work/night1229/qc5/findings.md",
+  "2026-12-29 lab(a3eff92)에서 tests/test_cutaudit.py 재실행: 합성 시험 ALL OK (실제 영상·원본 시험은 환경 변수 없어 건너뜀)"
  ],
  "qc": {
   "report": "research/findings/2026-12-29_cut_misses.md",
@@ -63,11 +69,12 @@
  "failures": [
   "-25~-30dB 꼬리가 0.6초 넘으면 고칠 값이 짧음 (고친 값으로 한 번 더 돌림)",
   "원본에 바닥 소리가 깔린 곳은 고쳐도 medium 남음",
-  "12-29 고치기 전 여행 편에서 컷 직전 말 조각 2곳 놓침 (고친 뒤 재확인 기록 없음)"
+  "12-29 고치기 전 여행 편에서 컷 직전 말 조각 2곳 놓침 (고친 뒤 재확인 기록 없음)",
+  "judge_head 는 배경음악 원본(쉼이 안 내려감)에서 못 잡고, 쉼 0.3초 미만 꼬리도 놓침(12-17 1곳). T 의 fix 는 판정용(suggest·ed.snap 에 안 넣음)"
  ],
  "stable_version": "",
  "applied_in": [],
- "performance": "CPU 만, 편당 1분 안",
+ "performance": "CPU 만, 편당 1분 안 / judge_head 정밀도 14/14(같은 표본), held-out 오탐 0/118",
  "history": [
   {
    "at": "2026-12-23",
@@ -76,6 +83,10 @@
   {
    "at": "2026-12-29",
    "change": "놓친 4종 고침(high 기준·바닥 찾기·끝 늘림·앞 문장 끝말 C)"
+  },
+  {
+   "at": "2026-12-29",
+   "change": "들어옴 머리 검사 judge_head 추가(a3eff92), qcall 머리M/머리T"
   }
  ]
 }

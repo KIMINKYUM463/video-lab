@@ -8,14 +8,16 @@
  "agent": "kb2 (기록), 구현: cut3",
  "references": [
   "research/findings/2026-12-29_cut_misses.md",
-  "research/findings/2026-12-29_travel_qc_tools.md"
+  "research/findings/2026-12-29_travel_qc_tools.md",
+  "research/findings/2026-12-29_qc_head.md"
  ],
  "observed": "원본 받아쓰기 단어 시각이 실제 소리보다 이르다(시작 중앙값 +0.24~0.27초). 잘려 나간 단어가 앞 클립 자막 끝에 남는다.",
  "measured": {
   "confirmed_ghost_recall": "6/6 (여행 3편)",
   "suspected_agreement": "23/24",
   "farm_5videos": "보고 40곳 중 39곳이 사람이 끝을 늘린 자리, 1곳도 유령 확인",
-  "runtime": "편당 2~20초 CPU"
+  "runtime": "편당 2~20초 CPU",
+  "head_dup": "6차 14편: 보고 13 중 맞음 11, 정답 13 중 11 (P 0.85, R 0.85, 문턱을 같은 표본에서 정함). 7차·공개판 각 22편 보고 0(놓침은 모름)"
  },
  "estimated": {
   "values": {},
@@ -23,7 +25,7 @@
  },
  "unknown": [
   "다른 화자·편집 시스템",
-  "시작 쪽 누락(반대 경우)은 보지 않음"
+  "시작 쪽 검사(head·dup)의 다른 표본 정밀도·재현율"
  ],
  "purpose": "자막에만 있고 그 클립에서 안 들리는 단어를 렌더 전에 찾는다",
  "apply_when": [
@@ -41,13 +43,15 @@
  ],
  "license": "",
  "implementation": {
-  "method": "클립 끝 단어의 stt 시각에 파형으로 잰 어긋남을 더해, 말소리가 클립 안/밖에 얼마나 있는지로 ghost/early/partial 판정.",
+  "method": "클립 끝 단어의 stt 시각에 파형으로 잰 어긋남을 더해, 말소리가 클립 안/밖에 얼마나 있는지로 ghost/early/partial 판정. 2026-12-29 qc5: audit_head(시작 쪽) — head: 클립 시작 앞에서 시작한 문장 끝말 stt 단어가 그 클립 자막 줄 머리/합쳐진 줄 끝에 있고 stt 끝 − 시작 < 0.15초, dup: 받아쓰기 되풀이('거죠.' 뒤 '죠.')가 줄 머리. main 기본 포함(--no-head).",
   "code": "analyze/ghostqc.py",
   "preset": "<시스템>/jobs/<날짜> [--json out.json] [--all]"
  },
  "tests": [
   "tests/test_ghostqc.py",
-  "2026-12-29 04시 kb2 재실행: 합성 시험 ALL OK (실제 영상·원본 시험은 환경 변수 없어 건너뜀)"
+  "2026-12-29 04시 kb2 재실행: 합성 시험 ALL OK (실제 영상·원본 시험은 환경 변수 없어 건너뜀)",
+  "2026-12-29 qc5: tests/test_ghostqc.py test_head_synthetic + test_head_real(GHOSTQC_V6: 공개 편 6차 유령 10/10, CUTAUDIT_SYS: 공개 여행 3편 0). 6차 14편: 보고 13줄 중 맞음 11, 정답 13줄 중 잡음 11(P 0.85, R 0.85). 7차·공개판 각 22편 보고 0.",
+  "2026-12-29 lab(a3eff92)에서 tests/test_ghostqc.py 재실행: 합성 시험 ALL OK (실제 영상·원본 시험은 환경 변수 없어 건너뜀)"
  ],
  "qc": {
   "report": "research/findings/2026-12-29_cut_misses.md",
@@ -57,15 +61,20 @@
  "failures": [
   "자막에서 크게 고친 단어는 못 맞춰 빠짐",
   "끝 꼬리 0.1초 잘림 1건 불일치",
-  "끝 단어만 봄"
+  "끝 단어만 봄(시작 쪽은 head·dup 조건에 맞는 것만)",
+  "head 는 stt 끝 시각에 기댐: 끝이 이른 자리는 진짜 첫말을 유령으로 봄(6차 오탐 2)"
  ],
  "stable_version": "",
  "applied_in": [],
- "performance": "편당 약 10초",
+ "performance": "편당 약 10초 / head·dup P 0.85 R 0.85(6차, 같은 표본)",
  "history": [
   {
    "at": "2026-12-29",
    "change": "최초 구현"
+  },
+  {
+   "at": "2026-12-29",
+   "change": "시작 쪽 유령 검사 audit_head(head·dup) 추가(a3eff92)"
   }
  ]
 }

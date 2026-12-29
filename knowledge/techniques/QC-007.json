@@ -8,7 +8,8 @@
  "agent": "kb2 (기록), 구현: subfix",
  "references": [
   "research/findings/2026-12-29_subqc.md",
-  "docs/QC.md"
+  "docs/QC.md",
+  "research/findings/2026-12-29_subqc_3cha.md"
  ],
  "observed": "원본 강의에 정답 원고 자막이 박혀 있는데 완성본 자막은 받아쓰기 표기를 써서 오기(숫자·동음·빠진 말)가 남는다.",
  "measured": {
@@ -18,7 +19,11 @@
   "coverage_without_script": "0~1% (3편)",
   "screen_fallback": "12-28 10 중 맞음 6, 다른 2편 26 중 0",
   "qcall_12-28_vs_review": "자막 낱말·브랜드 오기 0/8",
-  "runtime": "첫 실행 편당 8~12분(추출 3~7 + OCR 약 5), 캐시 뒤 1~2분. qcall 실측 333~706초"
+  "runtime": "첫 실행 편당 8~12분(추출 3~7 + OCR 약 5), 캐시 뒤 1~2분. qcall 실측 333~706초",
+  "noref_9lecture_precision": "drop 8/8, rule 19/19, split 8/8, lex 5/5, asr 4/53(판단 불가 1), asr_missing 10/21, asr_extra 3/3(판단 불가 5), asr_num 2/4 (판정 1인, 청취 안 함)",
+  "noref_9lecture_default": "후보 12 -> 40, 틀림 3 -> 0, 사람 정답 재현 0/26 -> 11/26 (high+medium 0/12 -> 4/12)",
+  "noref_9lecture_asr": "후보 179 -> 125, 틀림 130 -> 61, 재현 3/26 -> 15/26 (high+medium 1/12 -> 6/12)",
+  "band_without_script_2videos": "고치기 전 틀림 31/31, 대조 10% 미만 버림 뒤 0건"
  },
  "estimated": {
   "values": {},
@@ -26,7 +31,8 @@
  },
  "unknown": [
   "다른 원고 자막 형식(위치·색·상자)",
-  "원고와 어미·조사가 다른 줄이 실제 오기인지(청취 안 함)"
+  "원고와 어미·조사가 다른 줄이 실제 오기인지(청취 안 함)",
+  "원고 자막이 일부(10~30%)만 있는 편의 띠 대조 문턱"
  ],
  "purpose": "자막 오기를 원고 기준으로 후보 목록화한다",
  "apply_when": [
@@ -46,13 +52,14 @@
  ],
  "license": "",
  "implementation": {
-  "method": "자막 시각의 원본 아래 띠를 0.4초 간격으로 세 방식 OCR, 글자 단위 정렬, 세 읽기 합의. 종류 num/num_fmt/latin/word/missing/ocr_like.",
+  "method": "자막 시각의 원본 아래 띠를 0.4초 간격으로 세 방식 OCR, 글자 단위 정렬, 세 읽기 합의. 종류 num/num_fmt/latin/word/missing/ocr_like. 3차(12-29): 띠 대조 자막이 10% 미만이면 띠 후보를 버림. 원고 없는 검사 lex·rule(에요·-구요·수 범위 추가)·drop·split, --asr 는 asr·asr_missing·asr_extra·asr_num·card. shout·punch·qcard 아래 숨은 자막은 hidden 표시, 소리가 같은 표기·군말 차이는 뺌.",
   "code": "analyze/subqc.py",
   "preset": "<job> --work DIR [--sheet] [--screen]"
  },
  "tests": [
   "tests/test_subqc.py",
-  "2026-12-29 04시 kb2 재실행: 합성 시험 ALL OK (실제 영상·원본 시험은 환경 변수 없어 건너뜀)"
+  "2026-12-29 04시 kb2 재실행: 합성 시험 ALL OK (실제 영상·원본 시험은 환경 변수 없어 건너뜀)",
+  "2026-12-29 lab(a3eff92)에서 tests/test_subqc.py 재실행: 합성 시험 ALL OK (실제 영상·원본 시험은 환경 변수 없어 건너뜀)"
  ],
  "qc": {
   "report": "research/findings/2026-12-29_subqc.md",
@@ -63,15 +70,22 @@
   "원본 폭 1920 가정",
   "OCR 오독(자모 한 쌍 차이)",
   "가운데 정렬 장표 캡션을 원고로 읽음",
-  "서론·결론 카메라 구간은 대조 못 함"
+  "서론·결론 카메라 구간은 대조 못 함",
+  "받아쓰기 둘이 같이 틀리는 말은 asr 오탐으로 남음",
+  "연음 규칙 때문에 동음 오기(넘어/너머)는 받아쓰기 투표로 안 잡음",
+  "지명 단양/담양·8품목/팔 품목(사람 검수 high) 놓침"
  ],
  "stable_version": "",
  "applied_in": [],
- "performance": "GPU·외부 API 없음",
+ "performance": "GPU·외부 API 없음 / 원고 없는 검사 편당 1초 안팎, --asr 받아쓰기 편당 7~27분(강의 9편)",
  "history": [
   {
    "at": "2026-12-29",
    "change": "최초 구현"
+  },
+  {
+   "at": "2026-12-29",
+   "change": "3차: 띠 대조 10% 문턱, 숨은 자막, split·asr_num 신설, 소리 같은 표기 거름(a3eff92)"
   }
  ]
 }

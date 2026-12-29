@@ -9,7 +9,9 @@
  "references": [
   "docs/QC.md",
   "knowledge/techniques/QC-002.json",
-  "knowledge/techniques/QC-007.json"
+  "knowledge/techniques/QC-007.json",
+  "research/findings/2026-12-29_subqc_3cha.md",
+  "research/findings/2026-12-29_qc_head.md"
  ],
  "observed": "검사 도구가 6개로 나뉘고 형식(여행쇼핑·강의)마다 옵션이 달라 손으로 돌리면 빠뜨린다.",
  "measured": {
@@ -17,7 +19,8 @@
   "runtime": "390초·553초 (단독 차례 합 541·1200초), --jobs 2",
   "vs_human_review_travel": "11/23",
   "vs_human_review_lecture": "9/15",
-  "groups_high_medium_low_info": "3/14/52/24 (9.4분), 25/21/25/71 (19.1분)"
+  "groups_high_medium_low_info": "3/14/52/24 (9.4분), 25/21/25/71 (19.1분)",
+  "subqc3_12-24_bundles": "묶음 142 -> 137, medium 21 -> 14 (subqc 의 틀린 medium 11 -> 0). 다른 도구 결과는 같은 실행 재사용"
  },
  "estimated": {
   "values": {},
@@ -45,13 +48,14 @@
  ],
  "license": "",
  "implementation": {
-  "method": "도구를 별도 프로세스로 실행(하나가 죽어도 계속), 형식 자동 판별(travel: overlapqc --sub-swap, lecture: --max-rin 0.95), 1.5초·같은 편집점 묶기.",
+  "method": "도구를 별도 프로세스로 실행(하나가 죽어도 계속), 형식 자동 판별(travel: overlapqc --sub-swap, lecture: --max-rin 0.95), 1.5초·같은 편집점 묶기. 12-29: cutaudit 머리M/머리T·ghostqc head/dup 은 도구 심각도, subqc split low·asr_num medium·숨은 자막 low·lecture asr info.",
   "code": "analyze/qcall.py",
   "preset": "<job> [--mp4 <완성.mp4>] [--format auto|lecture|travel] [--jobs 2] [--reuse]"
  },
  "tests": [
   "tests/test_qcall.py",
-  "2026-12-29 04시 kb2 재실행: 합성 시험 ALL OK (실제 영상·원본 시험은 환경 변수 없어 건너뜀)"
+  "2026-12-29 04시 kb2 재실행: 합성 시험 ALL OK (실제 영상·원본 시험은 환경 변수 없어 건너뜀)",
+  "2026-12-29 lab(a3eff92)에서 tests/test_qcall.py 재실행: 합성 시험 ALL OK (실제 영상·원본 시험은 환경 변수 없어 건너뜀)"
  ],
  "qc": {
   "report": "docs/QC.md",
@@ -65,11 +69,15 @@
  ],
  "stable_version": "",
  "applied_in": [],
- "performance": "CPU 만, GPU 단계 없음",
+ "performance": "CPU 만, GPU 단계 없음 / 12-24 medium 21 -> 14",
  "history": [
   {
    "at": "2026-12-29",
    "change": "최초 구현, docs/QC.md"
+  },
+  {
+   "at": "2026-12-29",
+   "change": "새 종류 심각도 반영, b 없는 ghostqc 항목 KeyError 수정(a3eff92)"
   }
  ]
 }
