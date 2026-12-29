@@ -184,7 +184,7 @@ def audit_head(clips, subs, srcs=None):
             mine = lambda w: not (prev and prev["src"] == c["src"] and min(w["e"], prev["b"]) - max(w["s"], prev["a"]) >= (w["e"] - w["s"]) / 2)   # 바로 앞 클립이 들려주는 단어(그 줄 끝)는 뺌
             pl = [x["w"] for x in S(prev).words if x["s"] < prev["b"]][-3:] if prev else []   # 앞 클립 마지막 stt 단어 3개(끝에 다음 문장 첫말 '자' 가 붙는 일이 있음)
             G = [(w, u) for w in src.words if w["s"] < p - .05 and w["e"] > p - .3 and mine(w) for u in [edge_line(subs, c["T"], w["w"], prev_last=pl)] if u]
-            if G and G[-1][0]["e"] - p < HEAD_E and FINAL(G[-1][0]["w"]):
+            if G and G[-1][0]["e"] - p < HEAD_E and FINAL(G[-1][0]["w"]) and norm(G[-1][0]["w"]) != "다":   # qc6: 홀로 선 '다' 는 부사('다 들어왔죠') — qc6 표본 오탐 4곳(S011·S123·S133·S181) 빠지고 참 1곳(S057) 잃음
                 o = lag_at(src, p)
                 for w, u in G:
                     R0, R1 = w["s"] + o, w["e"] + o

@@ -50,6 +50,10 @@ SOFT = float(os.environ.get("CUTAUDIT_SOFT", 20))   # 들어옴 쉼 보조 문�
 SEV = {"ok": 0, "low": 1, "medium": 2, "high": 3}
 FINAL = lambda w: bool(re.search(r"[.?!]$", w.strip()) or re.search(r"(다|요|죠)$", re.sub(r"[^0-9A-Za-z가-힣]", "", w)))   # 받아쓰기 문장 끝말(…다·…요·…죠·부호)
 HEAD = os.environ.get("CUTAUDIT_HEAD", "1") != "0"   # 들어옴 머리 검사(judge_head: M 첫 음절 잘림·T 앞 단어 꼬리) 끄기 = 0
+# qc6 손질(환경 변수로 원래 값 되돌릴 수 있음): M 조용함 문턱·길이, T 쉼 최소, T3 덩어리 최대, T3 가로지름 여유, T1 덩어리 초과 시 T2/T3 로 넘김
+MQ = float(os.environ.get("CUTAUDIT_MQ", 35)); MQR = int(os.environ.get("CUTAUDIT_MQR", 20))
+TP1 = float(os.environ.get("CUTAUDIT_TP1", .25)); TP23 = float(os.environ.get("CUTAUDIT_TP23", .2))
+TBMAX = float(os.environ.get("CUTAUDIT_TBMAX", .8)); XM = float(os.environ.get("CUTAUDIT_XM", .1)); T1FALL = os.environ.get("CUTAUDIT_T1FALL", "1") == "1"
 
 
 def pcm(path, sr=SR):
@@ -228,9 +232,9 @@ def gap_onset(src, y, lag):
     f1 = next((k for k in range(i - 1, i - 13, -1) if 0 <= k < len(lv) and lv[k] > top - 25), None)
     if f1 is None: return None
     k, quiet = f1, 0
-    while k > max(0, f1 - 66) and quiet < 20:
-        k -= 1; quiet = quiet + 1 if lv[k] < top - 35 else 0
-    if quiet < 20: return None
+    while k > max(0, f1 - 66) and quiet < MQR:
+        k -= 1; quiet = quiet + 1 if lv[k] < top - MQ else 0
+    if quiet < MQR: return None
     f0 = k + quiet
     if (f1 - f0) / 100 > .45 or (lv[f0:f1 + 1] > top - 25).sum() < 5: return None   # 0.05초 미만 = 딸깍·입소리
     if lv[f0:f1 + 1].max() < top - 20: return None   # qc5 추가(ed 에는 없음): 큰 숨소리(꼭대기 −23.5dB) 를 첫 음절로 본 오탐 1곳을 거름. 실제 첫 음절 4곳은 꼭대기 −11dB 이상
@@ -269,26 +273,28 @@ def judge_head(src, y, lag=None):
         q = run_below(lv, r, min(n, r + 60), top - SOFT, 8) if r is not None else None
         if q is None: return ok
         k2 = after(q); blob, pause = (q - i) / 100, ((k2 if k2 is not None else q + 300) - q) / 100
-        if blob > .5 or blob < .05 or pause < .25 or pause <= blob:   # 0.05초 미만 = 딸깍·숨(공개 12-21-19 968.333 0.01초 오탐)
+        if blob > .5 and T1FALL: pass   # qc6: 0.5초 넘는 꼬리(문장 끝말 통째)는 아래 T2/T3 로(S090 '있습니다.')
+        elif blob > .5 or blob < .05 or pause < TP1 or pause <= blob:   # 0.05초 미만 = 딸깍·숨(공개 12-21-19 968.333 0.01초 오탐)
             return ok | dict(blob=blob, pause=pause)
-        on = (k2 if k2 is not None else q + 30) / 100
-        w = next((w for w in src.words if w["s"] + lag < y - .03 and y < w["e"] + lag <= on + .1), None)
-        return dict(mode="T", sev="high" if w else "medium", fix=round(max(q / 100 + .03, on - .10), 2), lp=round(lp, 1), ly=round(ly, 1),
-                    blob=blob, pause=pause, word=w and w["w"], how="음절 사이")
+        else:
+            on = (k2 if k2 is not None else q + 30) / 100
+            w = next((w for w in src.words if w["s"] + lag < y - .03 and y < w["e"] + lag <= on + .1), None)
+            return dict(mode="T", sev="high" if w else "medium", fix=round(max(q / 100 + .03, on - .10), 2), lp=round(lp, 1), ly=round(ly, 1),
+                        blob=blob, pause=pause, word=w and w["w"], how="음절 사이")
     # T2: 앞말에 0.2초 안으로 붙은 문장 끝 낱말 하나가 통째로 머리에 옴(쉼이 방 소음이라 judge_in C 가 못 잡음, 공개 12-25-19 676.6 '켜두세요')
     # T3: 말 한가운데서 시작했는데 0.4~0.8초 뒤에야 문장이 끝나고 쉼(judge_in B 는 0.4초 안 쉼만 봄 → A 로 보고 앞으로 당기라 함, 공개 12-25-19 476.567 '고르시면 됩니다')
     # 둘 다 받아쓰기 문장 끝말이 덩어리 끝에 맞아야 함(파형만으로는 '네, …' 같은 짧은 첫말과 못 가름) → high, 아니면 ok
-    if ly <= -20:
+    if ly <= -20 and not (T1FALL and lp >= -20):
         r = next((k for k in range(i, min(n, i + 20)) if lv[k] > top - 20), None)
         if r is None or not (lv[max(0, r - 20):max(0, r - 3)] > top - 20).any(): return ok   # 앞말이 0.2초 안에 없으면 새 문장 시작
         how, lo = "낱말", .05
     else:
         r, how, lo = i, "말 가운데", .41
-        if not any(w["s"] + lag < y - .03 and w["e"] + lag > y + .03 for w in src.words): return ok
-    q = run_below(lv, r, min(n, r + 80), top - SOFT, 8)
+        if not any(w["s"] + lag < y + XM and w["e"] + lag > y + .03 for w in src.words): return ok
+    q = run_below(lv, r, min(n, r + round(TBMAX * 100) + 5), top - SOFT, 8)   # qc6: 찾는 창을 덩어리 최대에 맞춤(원래 0.8초 고정)
     if q is None: return ok
     k2 = after(q); blob, pause = (q - i) / 100, ((k2 if k2 is not None else q + 300) - q) / 100
-    if not (lo <= blob <= .8) or pause < .3 or (lv[r:q] > top - 15).sum() < 5: return ok | dict(blob=blob, pause=pause)   # 또렷한 말소리 0.05초 미만 = 숨·잡음(공개 12-27-19 687.6, Whisper 머리 '자' 만 들림)
+    if not (lo <= blob <= TBMAX) or pause < TP23 or (lv[r:q] > top - 15).sum() < 5: return ok | dict(blob=blob, pause=pause)   # 또렷한 말소리 0.05초 미만 = 숨·잡음(공개 12-27-19 687.6, Whisper 머리 '자' 만 들림)
     fw = next((w for w in src.words if FINAL(w["w"]) and w["s"] + lag < q / 100 and q / 100 - .25 <= w["e"] + lag <= q / 100 + .15 and w["e"] + lag > y + .05), None)
     if fw is None: return ok | dict(blob=blob, pause=pause)
     on = (k2 if k2 is not None else q + 30) / 100
