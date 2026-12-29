@@ -2,7 +2,7 @@
   "id": "DT-30",
   "name": "원형 돋보기 스포트라이트",
   "category": "overlay",
-  "status": "분석 완료",
+  "status": "구현 완료",
   "version": "0.1.0",
   "analyzed_at": "2026-12-16",
   "agent": "knowledge-keeper(daily 258항목 정리, 후속 확인)",
@@ -45,10 +45,13 @@
   "license": "",
   "implementation": {
     "method": "구현 없음(연구 기록만)",
-    "code": "",
-    "preset": ""
+    "code": "effects/wings/Lens.tsx (lens)",
+    "preset": "",
+    "doc": "research/findings/2026-12-29_new_effects5.md"
   },
-  "tests": [],
+  "tests": [
+    "node tests/test_lens.mjs"
+  ],
   "qc": {
     "report": "",
     "result": ""
@@ -66,6 +69,10 @@
     {
       "at": "2026-12-16",
       "change": "품질 마무리: purpose 를 daily 항목 '넣는 법'의 첫 완결 문장으로 교체, 원본에 없는 avoid_when 에 가설 표시(DT-01 은 원본 주의로 교체)"
+    },
+    {
+      "at": "2026-12-29",
+      "change": "효과 구현·설치기 등록(68개판)"
     }
   ]
 }

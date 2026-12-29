@@ -156,4 +156,8 @@ for a, b in (("loop", "pile"), ("loop", "checklist"), ("pile", "growth"), ("rank
 for a, b in (("level", "namecard"), ("level", "question"), ("loop", "brand"), ("rank", "namecard"), ("checklist", "brand")):
     assert not clashes(E(a), E(b)) and not clashes(E(b), E(a)), (a, b)
 assert not clashes(E("level"), E("pip")) and clashes(E("level"), E("pip", side="left")), "level 은 오른쪽 pip 과만 같이"
+# 5차 효과(12-29): income = 옆 패널, tier = 화면 전체 (Income.tsx SIDE_BUSY·Tier.tsx 와 같은 쪽)
+for a, b in (("income", "pile"), ("income", "loop"), ("income", "checklist"), ("income", "income"), ("tier", "rank"), ("tier", "checklist"), ("tier", "income"), ("tier", "tier"), ("level", "income"), ("level", "tier")):
+    assert clashes(E(a), E(b)) and clashes(E(b), E(a)), (a, b)
+assert not clashes(E("income"), E("namecard")) and not clashes(E("namecard"), E("income")), "income 은 아래 이름 카드와 같이 (SIDE_BUSY 에 없음)"
 print("plan_effects ok")

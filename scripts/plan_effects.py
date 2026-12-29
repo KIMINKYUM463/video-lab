@@ -19,8 +19,8 @@ PRESETS = Path(os.environ.get("VLAB_PRESETS") or Path(__file__).resolve().parent
 rules = lambda name: json.loads((PRESETS / name).read_text(encoding="utf-8"))
 
 FPS = 30
-PANELS = {"checklist", "stack", "stepbar", "scorebar", "countlist", "digits", "myth", "tip", "bars", "promptcard", "growth", "pip", "loop", "pile", "table", "chips", "compare"}  # 같은 시간에 하나만
-CENTER = {"pricetag", "define", "quad", "rank", "toolmap"}  # 화면 가운데(rank·toolmap 은 화면 전체)를 다 쓰는 카드: 패널·서로와 같은 시간 금지 (dict·teaser 의 아래 띠 겹침은 효과가 렌더 때 직접 멈춘다)
+PANELS = {"checklist", "stack", "stepbar", "scorebar", "countlist", "digits", "myth", "tip", "bars", "promptcard", "growth", "pip", "loop", "pile", "income", "table", "chips", "compare"}  # 같은 시간에 하나만
+CENTER = {"pricetag", "define", "quad", "rank", "toolmap", "tier"}  # 화면 가운데(rank·toolmap·tier 는 화면 전체)를 다 쓰는 카드: 패널·서로와 같은 시간 금지 (dict·teaser 의 아래 띠 겹침은 효과가 렌더 때 직접 멈춘다. lens·click·factcheck 는 좌표·반론 판단이 필요해 자동 배치 안 함 — 겹침은 각 .tsx 가 멈춘다)
 CORNER = {"title", "brand", "step", "timecall", "badge", "level"}  # 위쪽 이름·단계 효과: level(왼쪽 위 배지)과 같은 시간 금지 (Level.tsx LEVEL_BUSY, 오른쪽 pip 은 됨)
 MAX_PANELS_PER_MIN = 3
 NUM_KO = {"일": 1, "이": 2, "삼": 3, "사": 4, "오": 5, "육": 6, "칠": 7, "팔": 8, "구": 9, "십": 10, "백": 100, "천": 1000}
